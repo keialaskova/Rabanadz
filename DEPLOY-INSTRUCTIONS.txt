@@ -1,0 +1,26 @@
+RABANANDZ EATERY — DEPLOY THE POS REDESIGN
+
+IMPORTANT: These files are already arranged for the ROOT of your existing GitHub repository.
+Do NOT upload the enclosing folder as a subfolder.
+
+1. Open the existing repository used by https://keialaskova.github.io/Rabanadz/.
+2. At the repository's top level, replace the existing index.html and sw.js with the files in this ZIP.
+3. Also upload/replace manifest.webmanifest, the icon files, and inventory-import-template.xlsx at the same top level.
+4. Commit the changes to the branch/folder configured for GitHub Pages.
+5. Wait until the GitHub Pages deployment completes.
+6. On the tablet, open the site and do a full reload. If the old page still appears, close all tabs for the app, reopen the same URL, and clear the site's stored cache/service worker from browser site settings if necessary.
+
+The ZIP's root must look like this:
+  index.html
+  sw.js
+  manifest.webmanifest
+  icon-192.png
+  icon-512.png
+  icon-maskable-512.png
+  inventory-import-template.xlsx
+  README.md
+  DEPLOY-INSTRUCTIONS.txt
+
+Do not delete the repository or change its URL. This app stores records in browser local storage on this device. Back up the app's records before replacing the files. Do not clear site data/local storage as part of cache troubleshooting, because that can remove locally stored records.
+
+The cashier screen should hide the workspace navigation and the sales history table. Sales History is a separate workspace page.
