@@ -1,35 +1,9 @@
-RABANAD’S EATERY — BRAND REFRESH AND POS UPDATE
+RABANAD’S EATERY — FULL REDESIGN
 
-IMPORTANT: These files are arranged for the ROOT of your existing GitHub repository.
-Do NOT upload an enclosing folder as a subfolder.
+1. Export your existing app backup first.
+2. Extract all files in this ZIP.
+3. Upload the files directly into the root of your existing GitHub repository.
+4. Commit the changes and wait for GitHub Pages to deploy.
+5. Reload the app. Do not clear browser site data.
 
-1. Open the existing repository used by https://keialaskova.github.io/Rabanadz/.
-2. Back up your store records from the app before replacing files.
-3. At the repository top level, replace index.html and sw.js with the files in this ZIP.
-4. Also upload/replace manifest.webmanifest, rabanads-eatery-logo.png, icon-192.png, icon-512.png, icon-maskable-512.png, inventory-import-template.xlsx, README.md, and this instruction file at the same top level.
-5. Commit the changes to the branch/folder configured for GitHub Pages.
-6. On the tablet, open the site and do a full reload. If the old page still appears, close all tabs for the app, reopen the same URL, and allow the new service-worker version to activate.
-
-WHAT CHANGED
-- The approved Rabanad’s Eatery storefront logo appears in the app header, sidebar, dashboard, POS header, receipt, and app icons.
-- The interface now uses the espresso-brown and warm-cream brand palette.
-- The POS still includes the GCash category with Cash In and Cash Out services.
-- GCash services can be combined with store products in one checkout and one receipt.
-- Shared GCash fee ranges remain editable under Settings > GCash service fee rates.
-- POS GCash services remain listed in Sales History and the GCash Tracker.
-- Company & Group Accounts retain separate company pages and individual person accounts.
-- The service-worker cache is now rabanads-brand-pos-v4.
-
-ZIP ROOT CONTENTS
-  index.html
-  sw.js
-  manifest.webmanifest
-  rabanads-eatery-logo.png
-  icon-192.png
-  icon-512.png
-  icon-maskable-512.png
-  inventory-import-template.xlsx
-  README.md
-  DEPLOY-INSTRUCTIONS.txt
-
-Do not delete the repository or change its URL. This app stores records in browser local storage on this device. Do not clear site data/local storage as a cache troubleshooting step, because that can remove locally stored records.
+This update preserves the app’s existing localStorage keys. It does not add authentication; the source app has no login/authentication backend.
