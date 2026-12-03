@@ -42,6 +42,28 @@ main{min-width:0;padding:30px clamp(20px,3.2vw,48px) 60px;max-width:1800px;width
 @media(max-width:850px){.layout{grid-template-columns:1fr}nav{position:relative;top:0;height:auto;min-height:0;padding:9px 12px;display:flex;align-items:center;gap:5px;overflow-x:auto;white-space:nowrap}.sidebar-brand,.navlabel,.nav-divider,.sidebar-note{display:none}.navbtn{width:auto;flex:0 0 auto;margin:0;padding:10px 13px;font-size:12px}.navbtn:before{display:none}header{padding:0 16px}.posgrid{grid-template-columns:1fr}.posgrid>.panel:nth-child(2){position:static}.moneygrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){header{height:64px}.today{display:none}.header-open-pos{padding:9px 11px}.brand{font-size:15px}.brand:before{width:33px;height:33px}.layout{min-height:calc(100vh - 64px)}main{padding:19px 13px 42px}.welcome{align-items:flex-start;margin:0 0 18px;flex-direction:column}.welcome h1{font-size:26px}.stats{gap:9px}.stat{padding:15px}.stat strong{font-size:20px}.panel{padding:16px;border-radius:16px}.formrow{flex-wrap:wrap}.formrow>*{flex:1 1 100%}.moneygrid{gap:8px}.moneybox{padding:12px}.moneybox b{font-size:17px}.productgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.pos-screen-head{padding:11px;align-items:flex-start}.pos-head-actions{flex-wrap:wrap;justify-content:flex-end}.shift-switcher{flex-wrap:wrap;justify-content:center}.shift-caption{width:100%;text-align:center;padding:2px 4px 0}.pos-screen-title h1{font-size:23px}.pos-mode main{padding:9px}.pos-mode #sales.active{min-height:calc(100vh - 18px)}#home .welcome{padding:21px}#home .welcome:after{display:none}}
 @media print{header,nav,.pos-screen-head,.btn{display:none!important}.receipt{border:0;box-shadow:none}}
+
+/* Dedicated Company and Individual account pages */
+.company-card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:14px;margin-top:16px}
+.company-tile{background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:18px;text-align:left;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:13px;min-height:154px;transition:.16s}
+.company-tile:hover{border-color:#a8c1aa;transform:translateY(-2px)}
+.company-tile-top{display:flex;align-items:center;gap:12px}
+.company-icon{width:42px;height:42px;border-radius:13px;background:var(--green-soft);color:var(--green);display:grid;place-items:center;font-size:19px;font-weight:800;flex:0 0 auto}
+.company-tile-name{font:800 15px 'Manrope';color:var(--ink);overflow-wrap:anywhere}
+.company-tile-note{font-size:11px;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+.company-tile-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
+.company-tile-metrics{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.page-back{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;color:var(--green);font-size:12px;font-weight:800;padding:5px 0;margin:0 0 17px}
+.person-list-row{display:flex;align-items:center;gap:13px;padding:14px 0;border-top:1px solid var(--line)}
+.person-avatar{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:var(--green-soft);color:var(--green);font:800 14px 'Manrope';flex:0 0 auto}
+.person-open{border:0;background:transparent;color:var(--green);font-size:12px;font-weight:800;padding:8px 10px}
+.account-debt-card{border:1px solid var(--line);border-radius:14px;padding:15px;margin:10px 0;background:var(--surface)}
+.account-payment-list{font-size:11px;color:var(--muted);border-top:1px solid var(--line);margin-top:10px;padding-top:9px}
+.account-payment-list div{padding:3px 0}
+.account-actions{display:flex;gap:7px;flex-wrap:wrap}
+@media(max-width:700px){.company-card-grid{grid-template-columns:1fr 1fr;gap:9px}.company-tile{padding:13px;min-height:148px}.person-list-row{align-items:flex-start}.person-list-row .person-open{padding:8px 4px}}
+@media(max-width:420px){.company-card-grid{grid-template-columns:1fr}}
+
 </style></head>
 <body><div class="app">
 <header><div class="brand">Rabanandz <span>Eatery</span></div><div class="header-tools"><div class="today" id="headerDate"></div><button class="theme-toggle" id="themeToggle" type="button">☾ Night mode</button><button class="header-open-pos" onclick="showPage('sales')" type="button">Open cashier ↗</button></div></header>
@@ -108,7 +130,7 @@ main{min-width:0;padding:30px clamp(20px,3.2vw,48px) 60px;max-width:1800px;width
 <section class="section" id="categories"><div class="welcome"><h1>Item Categories</h1><p>Organize products into simple groups.</p></div><div class="panel"><h2>Add category</h2><form class="formrow" id="categoryForm"><input class="field" id="categoryName" placeholder="Category name" required=""/><button class="btn">Add</button></form><div id="categoryRows"></div></div></section>
 <section class="section" id="employees"><div class="welcome"><h1>Employees</h1><p>Keep a simple list of your store employees. No employee accounts or login roles.</p></div><div class="panel"><div class="panelhead"><h2>Employee list</h2><button class="btn" onclick="openEmployeeModal()">+ Add employee</button></div><div id="employeeRows"></div></div></section>
 <section class="section" id="externalAccounts">
-  <div class="welcome"><div><h1>Company &amp; Group Accounts</h1><p>Organize people by the company or group they come from. Every person has their own separate debt balance and payment history.</p></div><span class="pill" id="externalOutstanding">₱0.00 outstanding</span></div>
+  <div class="welcome"><div><h1>Company &amp; Group Accounts</h1><p>Choose a company to open its own page. Each person keeps an individual balance and payment history.</p></div><span class="pill" id="externalOutstanding">₱0.00 outstanding</span></div>
   <div class="stats">
     <div class="card stat"><small>Companies / groups</small><strong id="externalGroupCount">0</strong></div>
     <div class="card stat"><small>Individual people</small><strong id="externalPersonCount">0</strong></div>
@@ -116,24 +138,41 @@ main{min-width:0;padding:30px clamp(20px,3.2vw,48px) 60px;max-width:1800px;width
     <div class="card stat"><small>Open individual debt records</small><strong id="externalOpenDebtCount">0</strong></div>
   </div>
   <div class="panel">
-    <div class="panelhead"><div><h2>1. Add a company or group</h2><div class="sub">Examples: Carwash, Delivery Team, Contractor Group. This is only an organizational label.</div></div></div>
-    <form id="externalGroupForm"><div class="formrow"><input class="field" id="externalGroupName" placeholder="Company / group name (e.g. Carwash)" required/><input class="field" id="externalGroupNote" placeholder="Description (optional)"/></div><button class="btn">+ Add company / group</button></form>
-    <div id="externalGroupRows" style="margin-top:12px"></div>
+    <div class="panelhead"><div><h2>Companies and groups</h2><div class="sub">Open a company to manage only the people connected to it.</div></div></div>
+    <form id="externalGroupForm"><div class="formrow"><input class="field" id="externalGroupName" placeholder="Company / group name (e.g. Carwash)" required/><input class="field" id="externalGroupNote" placeholder="Description (optional)"/></div><button class="btn" type="submit">+ Add company / group</button></form>
+    <div class="toolbar"><input class="field" id="externalAccountSearch" placeholder="Search company or group..."/></div>
+    <div id="externalGroupRows" class="company-card-grid"></div>
+  </div>
+  <div class="panel" style="background:#f7faf6;border-style:dashed"><b>Important:</b> Company/group names are only organizational labels. Debt belongs to each individual person, not to the company as a shared account. These accounts are separate from Employees, Employee Utang and Employee Salary.</div>
+</section>
+<section class="section" id="externalCompanyPage">
+  <button class="page-back" type="button" onclick="returnToCompanyList()">← All companies</button>
+  <div class="welcome"><div><h1 id="externalCompanyTitle">Company</h1><p id="externalCompanyDescription">People and individual accounts in this company.</p></div><div class="account-actions"><button class="btn secondary" type="button" onclick="renameSelectedExternalGroup()">Rename</button><button class="btn danger" type="button" onclick="deleteSelectedExternalGroup()">Delete</button></div></div>
+  <div class="stats">
+    <div class="card stat"><small>People in this company</small><strong id="externalCompanyPeopleCount">0</strong></div>
+    <div class="card stat"><small>Total borrowed</small><strong id="externalCompanyBorrowed">₱0.00</strong></div>
+    <div class="card stat"><small>Total paid</small><strong id="externalCompanyPaid">₱0.00</strong></div>
+    <div class="card stat"><small>Individual balances outstanding</small><strong id="externalCompanyBalance">₱0.00</strong></div>
   </div>
   <div class="panel">
-    <div class="panelhead"><div><h2>2. Add an individual person</h2><div class="sub">The person owns their own account. The company name simply helps you organize the list.</div></div></div>
-    <form id="externalPersonForm"><div class="formrow"><select class="field" id="externalPersonGroup" required></select><input class="field" id="externalPersonName" placeholder="Individual's full name" required/></div><div class="formrow"><input class="field" id="externalPersonContact" placeholder="Contact number (optional)"/><input class="field" id="externalPersonNote" placeholder="Note (optional)"/></div><button class="btn">+ Add person</button></form>
+    <div class="panelhead"><div><h2>Add a person to this company</h2><div class="sub">This creates an individual account under the company page.</div></div></div>
+    <form id="externalPersonForm"><input id="externalPersonGroup" type="hidden"/><div class="formrow"><input class="field" id="externalPersonName" placeholder="Individual's full name" required/><input class="field" id="externalPersonContact" placeholder="Contact number (optional)"/></div><div class="formrow"><input class="field" id="externalPersonNote" placeholder="Note (optional)"/></div><button class="btn" type="submit">+ Add person</button></form>
   </div>
-  <div class="panel">
-    <div class="panelhead"><div><h2>3. Record an individual's debt</h2><div class="sub">Choose the person, then record the amount they personally owe.</div></div></div>
-    <form id="externalDebtForm"><div class="formrow"><select class="field" id="externalDebtPerson" required></select><input class="field" id="externalDebtAmount" type="number" min="0.01" step="0.01" placeholder="Debt amount (₱)" required/></div><div class="formrow"><input class="field" id="externalDebtDate" type="date" required/><input class="field" id="externalDebtNote" placeholder="Purchase / description (optional)"/></div><button class="btn">Save individual debt</button></form>
+  <div class="panel"><div class="panelhead"><div><h2>People in this company</h2><div class="sub">Select a person to open their own debt and payment page.</div></div><span class="pill" id="externalCompanyPersonCountPill">0 people</span></div><div id="externalCompanyPeopleRows"></div></div>
+</section>
+<section class="section" id="externalPersonPage">
+  <button class="page-back" type="button" onclick="returnToSelectedExternalCompany()">← Back to company</button>
+  <div class="welcome"><div><h1 id="externalPersonTitle">Individual account</h1><p id="externalPersonSubtitle">Personal debt and payment history.</p></div><div class="account-actions"><button class="btn secondary" type="button" onclick="editSelectedExternalPerson()">Edit person</button><button class="btn secondary" type="button" onclick="moveSelectedExternalPerson()">Move company</button><button class="btn danger" type="button" onclick="deleteSelectedExternalPerson()">Delete person</button></div></div>
+  <div class="stats">
+    <div class="card stat"><small>Total borrowed</small><strong id="externalPersonBorrowed">₱0.00</strong></div>
+    <div class="card stat"><small>Total paid</small><strong id="externalPersonPaid">₱0.00</strong></div>
+    <div class="card stat"><small>Remaining balance</small><strong id="externalPersonBalance">₱0.00</strong></div>
+    <div class="card stat"><small>Debt records</small><strong id="externalPersonDebtCount">0</strong></div>
   </div>
-  <div class="panel">
-    <div class="panelhead"><div><h2>People and individual debt accounts</h2><div class="sub">Expand a company/group to see its people. Expand a person to see their own debt records and payment history.</div></div></div>
-    <div class="toolbar"><input class="field" id="externalAccountSearch" placeholder="Search company or person..."/></div>
-    <div id="externalAccountRows"></div>
+  <div class="panel"><div class="panelhead"><div><h2>Record a debt</h2><div class="sub">The amount will be added to this person's account only.</div></div></div>
+    <form id="externalDebtForm"><input id="externalDebtPerson" type="hidden"/><div class="formrow"><input class="field" id="externalDebtAmount" type="number" min="0.01" step="0.01" placeholder="Debt amount (₱)" required/><input class="field" id="externalDebtDate" type="date" required/></div><div class="formrow"><input class="field" id="externalDebtNote" placeholder="Purchase / description (optional)"/></div><button class="btn" type="submit">Save individual debt</button></form>
   </div>
-  <div class="panel" style="background:#f7faf6;border-style:dashed"><b>Important:</b> Company/group names do not carry a shared debt balance. Debts and payments are recorded against each individual person only. These accounts are separate from your own Employees, Employee Utang and Employee Salary records.</div>
+  <div class="panel"><div class="panelhead"><div><h2>Debt and payment history</h2><div class="sub">Every debt record and payment is listed separately below.</div></div></div><div id="externalPersonDebtRows"></div></div>
 </section>
 <section class="section" id="utang"><div class="welcome"><h1>Employee Utang</h1><p>Track employee advances or credit and record payments.</p></div><div class="panel"><h2>Record employee utang</h2><form id="utangForm"><div class="formrow"><select class="field" id="utangEmployee" required=""></select><input class="field" id="utangAmount" min=".01" placeholder="Amount (₱)" required="" step=".01" type="number"/></div><div class="formrow"><input class="field" id="utangDate" required="" type="date"/><input class="field" id="utangNote" placeholder="Note (optional)"/></div><button class="btn">Add utang</button></form></div><div class="panel"><div class="panelhead"><div><h2>Employee debt trackers</h2><div class="sub">Each employee has a separate balance and payment history.</div></div><span class="pill" id="utangOutstanding">₱0.00</span></div><div id="utangRows"></div></div></section>
 <section class="section" id="salary"><div class="welcome"><h1>Employee Salary</h1><p>Record salary payments and see payment history.</p></div><div class="panel"><h2>Record salary payment</h2><form id="salaryForm"><div class="formrow"><select class="field" id="salaryEmployee" required=""></select><input class="field" id="salaryAmount" min=".01" placeholder="Amount (₱)" required="" step=".01" type="number"/></div><div class="formrow"><input class="field" id="salaryDate" required="" type="date"/><input class="field" id="salaryPeriod" placeholder="Period (e.g. Nov 1–15)"/></div><button class="btn">Save salary payment</button></form></div><div class="panel"><h2>Salary history</h2><div id="salaryRows"></div></div></section>
@@ -152,7 +191,7 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('mystore_'+k))??d}
 let items=load('items',[]),categories=load('categories',['General','Food','Beverages','Household']),sales=load('sales',[]),employees=load('employees',[]),utang=load('utang',[]),salary=load('salary',[]),expenses=load('expenses',[]),shiftClosings=load('shiftClosings',[]),gcashEntries=load('gcashEntries',[]),gcashOpeningBalance=Number(load('gcashOpeningBalance',0)||0),dayShiftStart=load('dayShiftStart','06:00'),nightShiftStart=load('nightShiftStart','18:00'),heldOrders=load('heldOrders',[]),defaultShift=load('defaultShift','Day Shift'),activeShift=load('activeShift',load('defaultShift','Day Shift')),externalGroups=load('externalGroups',[]),externalPeople=load('externalPeople',[]),externalDebts=load('externalDebts',[]);
 if(!['Day Shift','Night Shift'].includes(defaultShift))defaultShift='Day Shift';if(!['Day Shift','Night Shift'].includes(activeShift))activeShift=defaultShift;
 function persist(){keys.forEach(k=>save(k,({items,categories,sales,employees,utang,salary,expenses,shiftClosings,gcashEntries,gcashOpeningBalance,dayShiftStart,nightShiftStart,heldOrders,activeShift,defaultShift,externalGroups,externalPeople,externalDebts})[k]));renderAll()}
-function showPage(page){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===page));document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.page===page));document.body.classList.toggle('pos-mode',page==='sales');if(page==='sales'){refreshActiveShift();renderPosProducts();renderPosCart();renderHeldOrders()}if(page==='salesHistory')renderSales();if(page==='daily')renderDaily();if(page==='monthly')renderMonthly();if(page==='closing')renderClosing();if(page==='gcash')renderGcash();if(page==='externalAccounts'){fillExternalPersonSelects();renderExternalAccounts()}if(page==='settings')renderShiftSettings();window.scrollTo(0,0)}
+function showPage(page){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===page));const navPage=['externalCompanyPage','externalPersonPage'].includes(page)?'externalAccounts':page;document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.page===navPage));document.body.classList.toggle('pos-mode',page==='sales');if(page==='sales'){refreshActiveShift();renderPosProducts();renderPosCart();renderHeldOrders()}if(page==='salesHistory')renderSales();if(page==='daily')renderDaily();if(page==='monthly')renderMonthly();if(page==='closing')renderClosing();if(page==='gcash')renderGcash();if(['externalAccounts','externalCompanyPage','externalPersonPage'].includes(page)){fillExternalPersonSelects();renderExternalAccounts();renderExternalCompanyPage();renderExternalPersonPage()}if(page==='settings')renderShiftSettings();window.scrollTo(0,0)}
 document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
 
 function closeModal(id){$(id).classList.remove('show')}
@@ -216,10 +255,8 @@ function renderSalary(){$('salaryRows').innerHTML=salary.map(x=>{let emp=employe
 
 // Company & Group Accounts: group labels organize people; debts always belong to individuals.
 function fillExternalPersonSelects(){
-  const groupOpts=externalGroups.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('');
-  const personOpts=externalPeople.map(p=>{const g=externalGroups.find(x=>x.id===p.groupId);return `<option value="${esc(p.id)}">${esc(p.name)}${g?' · '+esc(g.name):''}</option>`}).join('');
-  if($('externalPersonGroup'))$('externalPersonGroup').innerHTML=groupOpts||'<option value="">Add a company/group first</option>';
-  if($('externalDebtPerson'))$('externalDebtPerson').innerHTML=personOpts||'<option value="">Add a person first</option>';
+  // The company and person forms now use hidden IDs scoped by their dedicated pages.
+  // Those IDs are assigned when the corresponding page is rendered.
 }
 function externalPersonTotals(personId){
   const records=externalDebts.filter(d=>d.personId===personId);
@@ -231,14 +268,14 @@ $('externalGroupForm').onsubmit=e=>{
   externalGroups.push({id:'xg-'+Date.now(),name,note:$('externalGroupNote').value.trim(),createdAt:new Date().toISOString()});$('externalGroupName').value='';$('externalGroupNote').value='';persist();
 };
 $('externalPersonForm').onsubmit=e=>{
-  e.preventDefault();const groupId=$('externalPersonGroup').value,name=$('externalPersonName').value.trim();if(!groupId||!name){alert('Add a company/group and enter the person name first.');return}
-  externalPeople.push({id:'xp-'+Date.now(),groupId,name,contact:$('externalPersonContact').value.trim(),note:$('externalPersonNote').value.trim(),createdAt:new Date().toISOString()});
-  $('externalPersonName').value='';$('externalPersonContact').value='';$('externalPersonNote').value='';persist();
+  e.preventDefault();const groupId=selectedExternalGroupId||$('externalPersonGroup').value,name=$('externalPersonName').value.trim();if(!groupId||!externalGroups.some(g=>g.id===groupId)||!name){alert('Open a company page and enter the person name first.');return}
+  const personId='xp-'+Date.now();externalPeople.push({id:personId,groupId,name,contact:$('externalPersonContact').value.trim(),note:$('externalPersonNote').value.trim(),createdAt:new Date().toISOString()});
+  $('externalPersonName').value='';$('externalPersonContact').value='';$('externalPersonNote').value='';selectedExternalPersonId=null;persist();showPage('externalCompanyPage');
 };
 $('externalDebtForm').onsubmit=e=>{
-  e.preventDefault();const personId=$('externalDebtPerson').value,amount=Number($('externalDebtAmount').value);if(!personId||!Number.isFinite(amount)||amount<=0){alert('Choose a person and enter a valid debt amount.');return}
+  e.preventDefault();const personId=selectedExternalPersonId||$('externalDebtPerson').value,amount=Number($('externalDebtAmount').value);if(!personId||!externalPeople.some(p=>p.id===personId)||!Number.isFinite(amount)||amount<=0){alert('Open an individual account and enter a valid debt amount.');return}
   externalDebts.unshift({id:'xd-'+Date.now(),personId,amount,paid:0,balance:amount,date:$('externalDebtDate').value||today(),note:$('externalDebtNote').value.trim(),payments:[],createdAt:new Date().toISOString()});
-  $('externalDebtAmount').value='';$('externalDebtNote').value='';persist();
+  $('externalDebtAmount').value='';$('externalDebtNote').value='';persist();showPage('externalPersonPage');
 };
 function renameExternalGroup(id){const g=externalGroups.find(x=>x.id===id);if(!g)return;const name=prompt('Company / group name:',g.name);if(!name||!name.trim())return;const clean=name.trim();if(externalGroups.some(x=>x.id!==id&&x.name.toLowerCase()===clean.toLowerCase())){alert('That company/group name already exists.');return}g.name=clean;persist()}
 function deleteExternalGroup(id){const g=externalGroups.find(x=>x.id===id);if(!g)return;if(externalPeople.some(p=>p.groupId===id)){alert('This group still has people. Move or remove its people before deleting the group. Existing debt records are never deleted automatically.');return}if(confirm('Delete this empty company/group?')){externalGroups=externalGroups.filter(x=>x.id!==id);persist()}}
@@ -247,28 +284,37 @@ function moveExternalPerson(id){const p=externalPeople.find(x=>x.id===id);if(!p)
 function deleteExternalPerson(id){const p=externalPeople.find(x=>x.id===id);if(!p)return;if(externalDebts.some(d=>d.personId===id)){alert('This person has debt or payment history. Keep the account to preserve its records. You can move the person to another group instead.');return}if(confirm('Delete this person?')){externalPeople=externalPeople.filter(x=>x.id!==id);persist()}}
 function recordExternalPayment(id){const d=externalDebts.find(x=>x.id===id);if(!d)return;const balance=Number(d.balance??(Number(d.amount||0)-Number(d.paid||0)));if(balance<=0){alert('This debt is already fully paid.');return}const raw=prompt('Enter payment amount (₱):',balance.toFixed(2));if(raw===null)return;const amount=Number(raw);if(!Number.isFinite(amount)||amount<=0){alert('Enter a valid payment amount.');return}if(amount>balance+0.000001){alert('Payment cannot be greater than the remaining balance.');return}const note=prompt('Payment note (optional):','')||'';d.paid=Number(d.paid||0)+amount;d.balance=Math.max(0,balance-amount);if(!Array.isArray(d.payments))d.payments=[];d.payments.push({id:'xpmt-'+Date.now(),amount,date:today(),note:note.trim(),createdAt:new Date().toISOString()});persist()}
 function deleteExternalDebt(id){const d=externalDebts.find(x=>x.id===id);if(!d)return;if(!confirm('Delete this individual debt record and its payment history? This cannot be undone.'))return;externalDebts=externalDebts.filter(x=>x.id!==id);persist()}
+let selectedExternalGroupId=null,selectedExternalPersonId=null;
+function openExternalCompany(id){selectedExternalGroupId=id;selectedExternalPersonId=null;showPage('externalCompanyPage')}
+function openExternalPerson(id){const person=externalPeople.find(p=>p.id===id);if(!person)return;selectedExternalPersonId=id;selectedExternalGroupId=person.groupId;showPage('externalPersonPage')}
+function returnToCompanyList(){selectedExternalPersonId=null;selectedExternalGroupId=null;showPage('externalAccounts')}
+function returnToSelectedExternalCompany(){const person=externalPeople.find(p=>p.id===selectedExternalPersonId);if(person)selectedExternalGroupId=person.groupId;selectedExternalPersonId=null;showPage('externalCompanyPage')}
+function renameSelectedExternalGroup(){if(selectedExternalGroupId)renameExternalGroup(selectedExternalGroupId)}
+function deleteSelectedExternalGroup(){if(!selectedExternalGroupId)return;const id=selectedExternalGroupId;deleteExternalGroup(id);if(!externalGroups.some(g=>g.id===id))returnToCompanyList()}
+function editSelectedExternalPerson(){if(selectedExternalPersonId)editExternalPerson(selectedExternalPersonId)}
+function moveSelectedExternalPerson(){if(!selectedExternalPersonId)return;moveExternalPerson(selectedExternalPersonId);const person=externalPeople.find(p=>p.id===selectedExternalPersonId);if(person)selectedExternalGroupId=person.groupId;renderExternalPersonPage()}
+function deleteSelectedExternalPerson(){if(!selectedExternalPersonId)return;const id=selectedExternalPersonId;deleteExternalPerson(id);if(!externalPeople.some(p=>p.id===id)){selectedExternalPersonId=null;showPage('externalCompanyPage')}}
 function renderExternalAccounts(){
   const search=($('externalAccountSearch')?.value||'').trim().toLowerCase();
   const totalBalance=externalDebts.reduce((a,d)=>a+Number(d.balance??(Number(d.amount||0)-Number(d.paid||0))),0);
   const openCount=externalDebts.filter(d=>Number(d.balance??(Number(d.amount||0)-Number(d.paid||0)))>0).length;
   $('externalGroupCount').textContent=externalGroups.length;$('externalPersonCount').textContent=externalPeople.length;$('externalBalanceTotal').textContent=money(totalBalance);$('externalOpenDebtCount').textContent=openCount;$('externalOutstanding').textContent=money(totalBalance)+' individual outstanding';
-  $('externalGroupRows').innerHTML=externalGroups.length?externalGroups.map(g=>{const people=externalPeople.filter(p=>p.groupId===g.id),balance=people.reduce((sum,p)=>sum+externalPersonTotals(p.id).balance,0);return `<div class="rowitem"><div class="grow"><b>${esc(g.name)}</b><small>${people.length} individual(s) · Their combined view only: ${money(balance)} outstanding</small>${g.note?`<small>${esc(g.note)}</small>`:''}</div><button class="btn ghost" type="button" onclick="renameExternalGroup('${g.id}')">Rename</button><button class="btn ghost" type="button" onclick="deleteExternalGroup('${g.id}')">Delete</button></div>`}).join(''):'<div class="empty">No companies or groups yet. Add one above, for example Carwash.</div>';
-  const matchedGroups=externalGroups.filter(g=>{const people=externalPeople.filter(p=>p.groupId===g.id);return !search||g.name.toLowerCase().includes(search)||people.some(p=>(p.name+' '+(p.contact||'')).toLowerCase().includes(search))});
-  $('externalAccountRows').innerHTML=matchedGroups.map((g,gi)=>{
-    const people=externalPeople.filter(p=>p.groupId===g.id&&(!search||g.name.toLowerCase().includes(search)||(p.name+' '+(p.contact||'')).toLowerCase().includes(search)));
-    const groupBalance=people.reduce((a,p)=>a+externalPersonTotals(p.id).balance,0);
-    const peopleHtml=people.map(p=>{
-      const t=externalPersonTotals(p.id);
-      const debts=t.records.map(d=>{
-        const balance=Number(d.balance??(Number(d.amount||0)-Number(d.paid||0)));
-        const payments=Array.isArray(d.payments)?d.payments:[];
-        const paymentHtml=payments.length?`<div class="external-payment-list"><b>Payment history</b>${payments.map(pm=>`<div>${esc(pm.date||'')} · ${money(pm.amount)}${pm.note?' · '+esc(pm.note):''}</div>`).join('')}</div>`:(Number(d.paid||0)>0?`<div class="external-payment-list">Previously paid: ${money(d.paid)}. Earlier payment details were not recorded.</div>`:'');
-        return `<div class="external-debt-row"><div class="grow"><b>${money(d.amount)} · ${esc(d.date||'')}</b><small>${d.note?esc(d.note)+' · ':''}Paid ${money(d.paid)} · Remaining <b class="${balance>0?'negative':'positive'}">${money(balance)}</b></small>${paymentHtml}</div><div class="external-inline-actions">${balance>0?`<button class="btn secondary" type="button" onclick="recordExternalPayment('${d.id}')">Record payment</button>`:'<span class="pill">Paid in full</span>'}<button class="btn ghost" type="button" onclick="deleteExternalDebt('${d.id}')">Delete record</button></div></div>`;
-      }).join('')||'<div class="empty" style="margin:8px 0">No debt records for this person yet.</div>';
-      return `<details class="external-person-card"><summary class="external-person-summary"><div class="grow"><b>${esc(p.name)}</b><small>${esc(p.contact||'No contact')} · ${t.records.length} debt record(s)</small></div><span class="pill">Borrowed ${money(t.borrowed)}</span><span class="pill">Paid ${money(t.paid)}</span><b class="${t.balance>0?'negative':'positive'}">Balance ${money(t.balance)}</b></summary><div style="padding:0 13px 12px"><div class="external-inline-actions" style="padding:4px 0 9px"><button class="btn ghost" type="button" onclick="editExternalPerson('${p.id}')">Edit person</button><button class="btn ghost" type="button" onclick="moveExternalPerson('${p.id}')">Move group</button><button class="btn ghost" type="button" onclick="deleteExternalPerson('${p.id}')">Delete person</button></div>${debts}</div></details>`;
-    }).join('');
-    return `<details class="external-group-card" ${gi===0?'open':''}><summary class="external-group-summary"><div class="grow"><b>${esc(g.name)}</b><small>${people.length} individual(s) in this group</small></div><span class="pill">Group view ${money(groupBalance)}</span><span class="pill">Individual accounts only</span></summary><div class="external-people-wrap">${peopleHtml||'<div class="empty" style="margin:10px 0">No people in this company/group yet. Add an individual above.</div>'}</div></details>`;
-  }).join('')||'<div class="empty">No matching people or groups. Add a company/group and then add each person separately.</div>';
+  const groups=externalGroups.filter(g=>!search||g.name.toLowerCase().includes(search)||(g.note||'').toLowerCase().includes(search));
+  $('externalGroupRows').innerHTML=groups.map(g=>{const people=externalPeople.filter(p=>p.groupId===g.id),totals=people.reduce((a,p)=>{const t=externalPersonTotals(p.id);a.borrowed+=t.borrowed;a.paid+=t.paid;a.balance+=t.balance;return a},{borrowed:0,paid:0,balance:0});return `<button class="company-tile" type="button" onclick="openExternalCompany('${g.id}')"><div class="company-tile-top"><div class="company-icon">▦</div><div class="grow"><div class="company-tile-name">${esc(g.name)}</div><div class="company-tile-note">${esc(g.note||'Company / group account')}</div></div></div><div class="company-tile-bottom"><div class="company-tile-metrics"><span>${people.length} ${people.length===1?'person':'people'}</span><span>·</span><span>${money(totals.balance)} due</span></div><span class="pill">Open →</span></div></button>`}).join('')||'<div class="empty" style="grid-column:1/-1">No companies or groups found. Add a company above to create its own page.</div>';
+}
+function renderExternalCompanyPage(){
+  if(!$('externalCompanyPage'))return;const g=externalGroups.find(x=>x.id===selectedExternalGroupId);if(!g)return;
+  const people=externalPeople.filter(p=>p.groupId===g.id);const totals=people.reduce((a,p)=>{const t=externalPersonTotals(p.id);a.borrowed+=t.borrowed;a.paid+=t.paid;a.balance+=t.balance;return a},{borrowed:0,paid:0,balance:0});
+  $('externalCompanyTitle').textContent=g.name;$('externalCompanyDescription').textContent=g.note||'Individual accounts belonging to this company or group. Every person has a separate debt history.';
+  $('externalCompanyPeopleCount').textContent=people.length;$('externalCompanyBorrowed').textContent=money(totals.borrowed);$('externalCompanyPaid').textContent=money(totals.paid);$('externalCompanyBalance').textContent=money(totals.balance);$('externalCompanyPersonCountPill').textContent=people.length+' '+(people.length===1?'person':'people');
+  $('externalPersonGroup').value=g.id;
+  $('externalCompanyPeopleRows').innerHTML=people.map(p=>{const t=externalPersonTotals(p.id);const initial=(p.name||'?').trim().charAt(0).toUpperCase();return `<div class="person-list-row"><div class="person-avatar">${esc(initial)}</div><div class="grow"><b>${esc(p.name)}</b><small style="display:block;color:var(--muted);font-size:11px">${esc(p.contact||'No contact')} · ${t.records.length} debt record(s) · Balance <b class="${t.balance>0?'negative':'positive'}">${money(t.balance)}</b></small></div><button class="person-open" type="button" onclick="openExternalPerson('${p.id}')">View account →</button></div>`}).join('')||'<div class="empty">No people have been added to this company yet. Add the first person using the form above.</div>';
+}
+function renderExternalPersonPage(){
+  if(!$('externalPersonPage'))return;const p=externalPeople.find(x=>x.id===selectedExternalPersonId);if(!p)return;const g=externalGroups.find(x=>x.id===p.groupId);const t=externalPersonTotals(p.id);
+  $('externalPersonTitle').textContent=p.name;$('externalPersonSubtitle').textContent=(g?g.name+' · ':'')+(p.contact||'No contact number')+(p.note?' · '+p.note:'');
+  $('externalPersonBorrowed').textContent=money(t.borrowed);$('externalPersonPaid').textContent=money(t.paid);$('externalPersonBalance').textContent=money(t.balance);$('externalPersonDebtCount').textContent=t.records.length;$('externalDebtPerson').value=p.id;
+  $('externalPersonDebtRows').innerHTML=t.records.map(d=>{const balance=Number(d.balance??(Number(d.amount||0)-Number(d.paid||0)));const payments=Array.isArray(d.payments)?d.payments:[];const paymentHtml=payments.length?`<div class="account-payment-list"><b>Payment history</b>${payments.map(pm=>`<div>${esc(pm.date||'')} · ${money(pm.amount)}${pm.note?' · '+esc(pm.note):''}</div>`).join('')}</div>`:(Number(d.paid||0)>0?`<div class="account-payment-list">Previously paid: ${money(d.paid)}. Earlier payment details were not recorded.</div>`:'');return `<div class="account-debt-card"><div class="rowitem" style="border:0;padding:0"><div class="grow"><b>${money(d.amount)} · ${esc(d.date||'')}</b><small>${d.note?esc(d.note)+' · ':''}Paid ${money(d.paid)} · Remaining <b class="${balance>0?'negative':'positive'}">${money(balance)}</b></small></div>${balance>0?`<button class="btn secondary" type="button" onclick="recordExternalPayment('${d.id}')">Record payment</button>`:'<span class="pill">Paid in full</span>'}</div>${paymentHtml}<div class="account-actions" style="margin-top:10px"><button class="btn ghost" type="button" onclick="deleteExternalDebt('${d.id}')">Delete debt record</button></div></div>`}).join('')||'<div class="empty">No debt records for this person yet. Use the form above to add their first debt.</div>';
 }
 $('externalAccountSearch').oninput=renderExternalAccounts;
 $('externalDebtDate').value=today();
@@ -301,7 +347,7 @@ function importInventoryFile(){let file=$('inventoryImportFile')?.files?.[0];if(
 if(ext==='csv'){let reader=new FileReader();reader.onload=()=>{let text=String(reader.result||''),rows=text.split(/\r?\n/).filter(Boolean).map(line=>line.split(',').map(v=>v.trim().replace(/^"|"$/g,'')));processRows(rows)};reader.readAsText(file);return}
 if(ext==='xlsx'||ext==='xls'){if(!window.XLSX){if(status)status.textContent='Excel reader is unavailable. Export the workbook as CSV and upload the CSV file, or reconnect to load the Excel reader.';alert('Excel reader is not available. Please export this workbook as CSV and import the CSV.');return}let reader=new FileReader();reader.onload=e=>{let book=XLSX.read(e.target.result,{type:'array'}),sheet=book.Sheets[book.SheetNames[0]],rows=XLSX.utils.sheet_to_json(sheet,{header:1,defval:''});processRows(rows)};reader.readAsArrayBuffer(file);return}alert('Choose an .xlsx, .xls or .csv file.')}
 
-function renderAll(){renderPosProducts();renderPosCart();fillCategorySelects();fillEmployeeSelects();renderSalesForm();renderItems();renderCategories();renderInventory();renderSales();renderEmployees();renderExternalAccounts();fillExternalPersonSelects();renderUtang();renderSalary();renderHome();renderDaily();renderMonthly();renderExpenses();renderClosing();renderGcash()}
+function renderAll(){renderPosProducts();renderPosCart();fillCategorySelects();fillEmployeeSelects();renderSalesForm();renderItems();renderCategories();renderInventory();renderSales();renderEmployees();fillExternalPersonSelects();renderExternalAccounts();renderExternalCompanyPage();renderExternalPersonPage();renderUtang();renderSalary();renderHome();renderDaily();renderMonthly();renderExpenses();renderClosing();renderGcash()}
 $('backupBtn').onclick=()=>{let data={app:'Rabanandz Eatery',version:3,exportedAt:new Date().toISOString(),items,categories,sales,employees,utang,salary,expenses,shiftClosings,gcashEntries,gcashOpeningBalance,dayShiftStart,nightShiftStart,heldOrders,activeShift,defaultShift,externalGroups,externalPeople,externalDebts};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='rabanandz-eatery-backup-'+today()+'.json';a.click();URL.revokeObjectURL(url)};
 $('restoreBtn').onclick=()=>{let f=$('restoreFile').files[0];if(!f){alert('Choose a backup file first.');return}if(!confirm('Restore will replace the current MyStore records. Continue?'))return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!['MyStore','Rabanandz Eatery'].includes(d.app)||!Array.isArray(d.items)||!Array.isArray(d.sales))throw Error('Invalid backup');items=d.items;categories=Array.isArray(d.categories)?d.categories:[];sales=d.sales;employees=Array.isArray(d.employees)?d.employees:[];utang=Array.isArray(d.utang)?d.utang:[];salary=Array.isArray(d.salary)?d.salary:[];expenses=Array.isArray(d.expenses)?d.expenses:[];shiftClosings=Array.isArray(d.shiftClosings)?d.shiftClosings:[];gcashEntries=Array.isArray(d.gcashEntries)?d.gcashEntries:[];gcashOpeningBalance=Number(d.gcashOpeningBalance||0);dayShiftStart=d.dayShiftStart||'06:00';nightShiftStart=d.nightShiftStart||'18:00';heldOrders=Array.isArray(d.heldOrders)?d.heldOrders:[];defaultShift=['Day Shift','Night Shift'].includes(d.defaultShift)?d.defaultShift:'Day Shift';activeShift=['Day Shift','Night Shift'].includes(d.activeShift)?d.activeShift:defaultShift;externalGroups=Array.isArray(d.externalGroups)?d.externalGroups:[];externalPeople=Array.isArray(d.externalPeople)?d.externalPeople:[];externalDebts=Array.isArray(d.externalDebts)?d.externalDebts:[];persist();alert('Backup restored successfully.')}catch(err){alert('Could not restore this file. Please choose a valid Rabanandz Eatery backup.')}};r.readAsText(f)};
 $('themeToggle').onclick=()=>applyStoreTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');

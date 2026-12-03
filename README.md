@@ -1,15 +1,19 @@
-# Rabanandz Eatery — Manual Shift Selector Update
+# Rabanandz Eatery — Company & Group Account Pages Update
 
-This update changes shift selection from automatic time-based detection to manual selection.
+## Company & Group Accounts
+- Company & Group Accounts opens on a dedicated company/group list.
+- Selecting a company opens its own full page with the people assigned to it.
+- Selecting a person opens a separate individual account page.
+- The individual page shows that person's total borrowed, paid, remaining balance, debt records, and payment history.
+- New people are added from the company page; new debt is added from the person's page.
+- Company totals are summaries only. The company/group itself does not own a shared debt balance.
+- Employee records, Employee Utang and Employee Salary remain separate.
 
-## What changed
-- Day Shift and Night Shift buttons are shown in the upper cashier header.
-- The cashier no longer displays an automatic shift selector in the payment panel.
-- Selecting a shift updates product prices using each product’s Day/Night price.
-- Shift selection is saved in this browser and is recorded with sales.
-- Settings also allows the admin to apply the active shift from a selector; applying it sets the saved default.
-- A shift cannot be switched while a cart is open; complete or hold the current order first. Held orders restore their original shift when resumed.
-- Existing localStorage keys and business records are preserved; old time-schedule fields remain harmlessly for backward compatibility.
+## Existing records
+The update retains the existing localStorage field names and record shapes (`externalGroups`, `externalPeople`, and `externalDebts`). No migration or data reset is performed. The service-worker cache name is updated so installed browsers can fetch the revised interface.
 
 ## Publishing
-Extract all files and replace the matching files in the root of the existing GitHub Pages repository. Keep the repository and URL unchanged. Back up business data before publishing.
+1. Download a backup from the app before replacing the live files.
+2. Extract all files in this ZIP.
+3. Upload/replace the files at the root of the existing GitHub Pages repository.
+4. Open the published site and refresh it. If an installed PWA still shows the previous screen, close it fully and reopen it after the new service-worker version is installed.
