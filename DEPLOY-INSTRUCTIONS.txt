@@ -1,9 +1,11 @@
-RABANAD’S EATERY — GCASH WALLET LEDGER UPDATE
+RABANAD’S EATERY — CIRCULAR LOGO ACROSS EVERY PAGE
 
 1. Back up your current app from Settings before replacing files.
 2. Extract this ZIP.
 3. Upload the contents directly into the root of the existing GitHub repository.
 4. Replace the existing files when prompted, then commit the changes.
-5. Open the site after GitHub Pages deployment. If the old version remains, close the tab and reopen the site once so the updated service-worker cache loads.
+5. Open the site after GitHub Pages deploys. Close and reopen the tab once so the updated service-worker cache loads.
 
-Do not clear browser site data. The app continues using the same localStorage data keys.
+Do not clear browser site data. The app continues using the existing localStorage data keys.
+The supplied animated circular logo is used in page headings and branding. PWA icons use a still frame
+of the same logo for compatibility with home-screen icon requirements.

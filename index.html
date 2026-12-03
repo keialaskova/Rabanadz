@@ -211,15 +211,66 @@ body.pos-mode #sales .pos-screen-title{margin-top:0!important}
 @media(max-width:700px){#inventory .inventory-card-list{grid-template-columns:1fr}.stock-card{grid-template-columns:38px minmax(0,1fr) auto;padding:10px}.stock-card-mark{width:38px;height:38px}}
 @media(max-width:390px){.brand-wordmark{display:none}.home-hero-logo{width:74px;height:74px}.module-icon{width:34px;height:34px}.module-card{min-height:96px}.pos-brand{gap:7px}.pos-head-actions{max-width:190px}.shift-switcher{max-width:185px}.productgrid{grid-template-columns:1fr}}
 </style>
+<style id="rabanads-shared-circular-brand">
+/* Shared animated circular Rabanad's brand mark — applied to every page */
+.brand img,
+.sidebar-mark,
+.home-hero-logo,
+.pos-logo,
+.receipt-logo {
+  object-fit: contain !important;
+  border-radius: 50% !important;
+  background: #fff4df !important;
+  border: 1px solid #d9b98f !important;
+  padding: 2px;
+}
+.section > .welcome:not(.dashboard-welcome) {
+  position: relative;
+  padding-right: 4px;
+}
+.section > .welcome:not(.dashboard-welcome)::after {
+  content: "";
+  display: block;
+  flex: 0 0 76px;
+  width: 76px;
+  height: 76px;
+  align-self: center;
+  margin-left: 12px;
+  background: url("rabanads-eatery-logo.gif") center / contain no-repeat;
+  border-radius: 50%;
+  box-shadow: 0 5px 16px rgba(66, 29, 10, .12);
+}
+.home-hero-logo {
+  width: 132px;
+  height: 132px;
+  border-radius: 50% !important;
+  box-shadow: 0 8px 20px rgba(66, 29, 10, .15);
+}
+.pos-logo { width: 58px; height: 58px; border-radius: 50% !important; }
+.brand img { border-radius: 50% !important; }
+.sidebar-mark { border-radius: 50% !important; }
+.receipt-logo { width: 96px; height: 96px; border-radius: 50% !important; }
+@media (max-width: 720px) {
+  .section > .welcome:not(.dashboard-welcome)::after {
+    flex-basis: 60px; width: 60px; height: 60px; margin-left: 6px;
+  }
+  .home-hero-logo { width: 82px; height: 82px; }
+}
+@media (max-width: 420px) {
+  .section > .welcome:not(.dashboard-welcome)::after {
+    flex-basis: 48px; width: 48px; height: 48px;
+  }
+}
+</style>
 </head>
 <body><div class="app">
 <header class="app-header">
 <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" onclick="document.body.classList.toggle('nav-open')">☰</button>
-<div class="brand"><img src="rabanads-eatery-logo.png" alt="Rabanad’s Eatery logo"/><div class="brand-wordmark"><strong>Rabanad’s</strong><span>Eatery</span></div></div>
+<div class="brand"><img src="rabanads-eatery-logo.gif" alt="Rabanad’s Eatery logo"/><div class="brand-wordmark"><strong>Rabanad’s</strong><span>Eatery</span></div></div>
 <div class="header-tools"><div class="today" id="headerDate"></div><button class="theme-toggle" id="themeToggle" type="button">☾ Night mode</button><button class="header-open-pos" onclick="showPage('sales')" type="button">Open cashier ↗</button></div>
 </header>
 <div class="layout"><button class="nav-backdrop" type="button" aria-label="Close navigation" onclick="document.body.classList.remove('nav-open')"></button><nav>
-<div class="sidebar-brand"><img class="sidebar-mark" src="rabanads-eatery-logo.png" alt=""/><div><strong>Rabanad’s Eatery</strong><small>STORE MANAGEMENT</small></div></div>
+<div class="sidebar-brand"><img class="sidebar-mark" src="rabanads-eatery-logo.gif" alt=""/><div><strong>Rabanad’s Eatery</strong><small>STORE MANAGEMENT</small></div></div>
 <div class="navlabel">OVERVIEW</div>
 <button class="navbtn active" data-icon="⌂" data-page="home">Dashboard</button>
 <div class="navlabel">STORE OPERATIONS</div>
@@ -247,7 +298,7 @@ body.pos-mode #sales .pos-screen-title{margin-top:0!important}
 <section class="section active" id="home">
 <div class="welcome dashboard-welcome">
  <div class="welcome-copy"><div class="eyebrow">RABANAD’S EATERY · STORE MANAGEMENT</div><h1>Good day, Admin! <span class="wave">✦</span></h1><p>Your store at a glance. Choose a section below to get started.</p><div class="welcome-date" id="dashboardDate"></div></div>
- <img alt="Rabanad’s Eatery logo" class="home-hero-logo" src="rabanads-eatery-logo.png"/>
+ <img alt="Rabanad’s Eatery logo" class="home-hero-logo" src="rabanads-eatery-logo.gif"/>
 </div>
 <div class="stats dashboard-stats">
  <div class="card stat"><span class="stat-icon">▣</span><small>Today’s Sales</small><strong id="dashSales">₱0.00</strong></div>
@@ -278,7 +329,7 @@ body.pos-mode #sales .pos-screen-title{margin-top:0!important}
 </section>
 <section class="section" id="inventory"><div class="welcome"><h1>Inventory</h1><p>Monitor current stock, stock value, and items that need restocking.</p></div><div class="stats"><div class="card stat"><small>Total units</small><strong id="invUnits">0</strong></div><div class="card stat"><small>Stock value</small><strong id="invValue">₱0.00</strong></div><div class="card stat"><small>Low stock</small><strong id="invLow">0</strong></div><div class="card stat"><small>Products</small><strong id="invProducts">0</strong></div></div><div class="panel"><div class="panelhead"><h2>Stock overview</h2><button class="btn" onclick="showPage('items')">Manage items</button></div><div class="inventory-card-list" id="inventoryCardRows"></div><div class="tablewrap"><table><thead><tr><th>Item</th><th>Category</th><th>Stock</th><th>Cost</th><th>Day price</th><th>Night price</th><th>Stock value</th><th>Status</th></tr></thead><tbody id="inventoryRows"></tbody></table></div></div></section>
 <section class="section" id="sales">
-<div class="pos-screen-head"><div class="pos-brand"><img class="pos-logo" src="rabanads-eatery-logo.png" alt="Rabanad’s Eatery logo"/><div><strong>Rabanad’s Eatery</strong><small>Customer checkout counter</small></div></div><div class="pos-head-actions"><div class="shift-switcher" role="group" aria-label="Choose active shift"><span class="shift-caption">ACTIVE SHIFT</span><button class="shift-choice" id="dayShiftButton" type="button" aria-pressed="false" onclick="setActiveShift('Day Shift')">☀ Day Shift</button><button class="shift-choice" id="nightShiftButton" type="button" aria-pressed="false" onclick="setActiveShift('Night Shift')">☾ Night Shift</button></div><button class="btn secondary" onclick="showPage('home')" type="button">Exit cashier</button></div></div>
+<div class="pos-screen-head"><div class="pos-brand"><img class="pos-logo" src="rabanads-eatery-logo.gif" alt="Rabanad’s Eatery logo"/><div><strong>Rabanad’s Eatery</strong><small>Customer checkout counter</small></div></div><div class="pos-head-actions"><div class="shift-switcher" role="group" aria-label="Choose active shift"><span class="shift-caption">ACTIVE SHIFT</span><button class="shift-choice" id="dayShiftButton" type="button" aria-pressed="false" onclick="setActiveShift('Day Shift')">☀ Day Shift</button><button class="shift-choice" id="nightShiftButton" type="button" aria-pressed="false" onclick="setActiveShift('Night Shift')">☾ Night Shift</button></div><button class="btn secondary" onclick="showPage('home')" type="button">Exit cashier</button></div></div>
 <div class="pos-screen-title"><h1>Sales counter</h1><p>Select products, review the order, then collect payment.</p></div>
 <div class="posgrid">
 <div class="panel"><div class="panelhead"><div><h2>Choose products or GCash services</h2><div class="sub">Select a product, or choose GCash to add Cash In / Cash Out to this order</div></div><span class="pill" id="posProductCount">0 products</span></div>
@@ -447,7 +498,7 @@ function updateChange(){let service=posCart.find(x=>x.type==='gcash_service'),me
 function clearCart(){posCart=[];$('cashReceived').value='';$('salePaymentMethod').disabled=false;renderPosCart()}
 function completePosSale(){let total=cartTotal(),paid=Number($('cashReceived').value||0),service=posCart.find(x=>x.type==='gcash_service'),paymentMethod=service?service.paymentMethod:$('salePaymentMethod').value;if(!posCart.length||paid<total){alert('Please add items and enter an amount received equal to or greater than the total.');return}for(let line of posCart){if(line.type==='gcash_service')continue;let item=items.find(x=>x.id===line.id);if(!item||item.stock<line.qty){alert('Stock changed for '+line.name+'. Please review the order.');return}}
 let tx=String(Date.now()),date=today(),change=paymentMethod==='GCash'?0:paid-total,shift=getActiveShift(),receiptLines=posCart.map(x=>({...x}));let productLines=posCart.filter(line=>line.type!=='gcash_service').map(line=>{let item=items.find(x=>x.id===line.id);let sale={id:tx+'-'+line.id+'-'+Math.random(),transactionId:tx,itemId:item.id,itemName:item.name,qty:line.qty,unitPrice:line.price,unitCost:Number(item.cost),total:line.qty*line.price,cost:line.qty*Number(item.cost),date,shift,note:'POS checkout',cashReceived:paid,change,paymentMethod};item.stock-=line.qty;return sale});sales.unshift(...productLines);let serviceLines=posCart.filter(line=>line.type==='gcash_service').map(line=>({id:tx+'-'+line.id,type:line.serviceType,amount:Number(line.price),cashAmount:line.serviceType==='Customer Cash In'?Number(line.price)+Number(line.fee):Number(line.price),fee:Number(line.fee),date,shift,note:'POS checkout',source:'POS',transactionId:tx,paymentMethod:line.paymentMethod}));gcashEntries.unshift(...serviceLines);let receipt={id:tx,date,shift,paymentMethod,lines:receiptLines,subtotal:total,total,paid,change};persist();showReceipt(receipt);posCart=[];$('cashReceived').value='';$('salePaymentMethod').disabled=false;renderPosCart();renderPosProducts()}
-function showReceipt(r){$('receiptPanel').style.display='block';$('receiptContent').innerHTML=`<div class="receipt" id="printableReceipt"><div class="receipt-logo-wrap"><img class="receipt-logo" src="rabanads-eatery-logo.png" alt="Rabanad’s Eatery"/></div><p class="receipt-heading">SALES RECEIPT</p><p>${r.date}</p><p>${r.shift||'Shift not specified'}</p><p>Payment: ${r.paymentMethod||'Cash'}</p><p>Receipt #${r.id}</p><hr>${r.lines.map(x=>x.type==='gcash_service'?`<div class="rline"><span>${x.serviceType==='Customer Cash Out'?'Cash given to customer':'GCash sent to customer'}</span><b>${money(x.price)}</b></div><div class="rline"><span>GCash service fee</span><b>${money(x.fee)}</b></div>`:`<div class="rline"><span>${esc(x.name)} × ${x.qty}</span><b>${money(x.price*x.qty)}</b></div>`).join('')}<hr><div class="rline"><span>Subtotal</span><b>${money(r.subtotal)}</b></div><div class="rline rgrand"><span>TOTAL</span><b>${money(r.total)}</b></div><div class="rline"><span>${r.paymentMethod==='GCash'?'GCash received':'Cash received'}</span><b>${money(r.paid)}</b></div><div class="rline"><span>CHANGE</span><b>${money(r.change)}</b></div><hr><p>Thank you for your purchase!</p></div>`}
+function showReceipt(r){$('receiptPanel').style.display='block';$('receiptContent').innerHTML=`<div class="receipt" id="printableReceipt"><div class="receipt-logo-wrap"><img class="receipt-logo" src="rabanads-eatery-logo.gif" alt="Rabanad’s Eatery"/></div><p class="receipt-heading">SALES RECEIPT</p><p>${r.date}</p><p>${r.shift||'Shift not specified'}</p><p>Payment: ${r.paymentMethod||'Cash'}</p><p>Receipt #${r.id}</p><hr>${r.lines.map(x=>x.type==='gcash_service'?`<div class="rline"><span>${x.serviceType==='Customer Cash Out'?'Cash given to customer':'GCash sent to customer'}</span><b>${money(x.price)}</b></div><div class="rline"><span>GCash service fee</span><b>${money(x.fee)}</b></div>`:`<div class="rline"><span>${esc(x.name)} × ${x.qty}</span><b>${money(x.price*x.qty)}</b></div>`).join('')}<hr><div class="rline"><span>Subtotal</span><b>${money(r.subtotal)}</b></div><div class="rline rgrand"><span>TOTAL</span><b>${money(r.total)}</b></div><div class="rline"><span>${r.paymentMethod==='GCash'?'GCash received':'Cash received'}</span><b>${money(r.paid)}</b></div><div class="rline"><span>CHANGE</span><b>${money(r.change)}</b></div><hr><p>Thank you for your purchase!</p></div>`}
 function printReceipt(){let content=$('printableReceipt');if(!content)return;let w=window.open('','_blank','width=420,height=700');if(!w){alert('Please allow pop-ups to print the receipt.');return}let printable=content.cloneNode(true);printable.querySelectorAll('img').forEach(img=>{img.src=new URL(img.getAttribute('src'),location.href).href});w.document.write('<html><head><title>Receipt</title><style>body{font:13px monospace;padding:18px;color:#222}.receipt{max-width:360px;margin:auto}.receipt-logo-wrap{text-align:center}.receipt-logo{width:96px;height:96px;object-fit:contain;display:block;margin:0 auto 8px}.receipt-heading{text-align:center;font-weight:bold;letter-spacing:2px}.rline{display:flex;justify-content:space-between;padding:5px 0}.rgrand{font-weight:bold;border-top:1px dashed #777;padding-top:8px}hr{border:0;border-top:1px dashed #777}</style></head><body>'+printable.outerHTML+'</body></html>');w.document.close();w.focus();w.print();w.close()}
 function deleteSale(id){let s=sales.find(x=>x.id===id);if(!s||!confirm('Delete this sale and return its quantity to stock?'))return;let it=items.find(x=>x.id===s.itemId);if(it)it.stock+=s.qty;sales=sales.filter(x=>x.id!==id);persist()}
 function tableSales(arr){if(!arr.length)return '<div class="empty">No sales recorded for this period.</div>';return `<div class="tablewrap"><table><thead><tr><th>Date</th><th>Shift</th><th>Payment</th><th>Item</th><th>Qty</th><th>Unit price</th><th>Total</th></tr></thead><tbody>${arr.map(s=>`<tr><td>${s.date}</td><td>${esc(s.shift||'Unassigned')}</td><td>${esc(s.paymentMethod||'Cash')}</td><td>${esc(s.itemName)}</td><td>${s.qty}</td><td>${money(s.unitPrice)}</td><td><b>${money(s.total)}</b></td></tr>`).join('')}</tbody></table></div>`}

@@ -17,3 +17,9 @@ This update keeps the approved brown-and-cream redesign and replaces the standal
 5. Reload the app. Do not clear site data.
 
 This is a local-first app. Browser localStorage is not a replacement for a secure multi-user database or server-side audit log.
+
+
+## Circular animated brand mark
+The supplied circular Rabanad's Eatery GIF is used in the global header, sidebar, dashboard,
+cashier/POS, receipt, and as a compact mark alongside every section heading. The PWA home-screen
+icons use a still frame of the same artwork for compatibility.
