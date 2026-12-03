@@ -23,3 +23,7 @@ This is a local-first app. Browser localStorage is not a replacement for a secur
 The supplied circular Rabanad's Eatery GIF is used in the global header, sidebar, dashboard,
 cashier/POS, receipt, and as a compact mark alongside every section heading. The PWA home-screen
 icons use a still frame of the same artwork for compatibility.
+
+
+ANIMATED BACKGROUND WATERMARK UPDATE
+A large circular animated Rabanad’s logo now sits behind every app page as a low-opacity watermark. The POS uses a lower opacity for readability. The watermark respects reduced-motion settings by using the still logo image.

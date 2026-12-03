@@ -261,6 +261,34 @@ body.pos-mode #sales .pos-screen-title{margin-top:0!important}
     flex-basis: 48px; width: 48px; height: 48px;
   }
 }
+
+/* Large animated circular logo watermark behind every app page */
+body{position:relative;isolation:isolate;background:#f7efe5}
+body::before{
+  content:"";position:fixed;z-index:0;pointer-events:none;
+  width:clamp(300px,76vmin,900px);height:clamp(300px,76vmin,900px);
+  left:50%;top:53%;transform:translate(-50%,-50%);
+  background:url("rabanads-eatery-logo.gif") center/contain no-repeat;
+  border-radius:50%;opacity:.105;mix-blend-mode:multiply;
+  animation:rabanadsWatermarkFloat 54s ease-in-out infinite alternate;
+}
+.app{position:relative;z-index:1;background:transparent}
+.layout,.layout main{background:transparent}
+.section{background:transparent}
+/* Keep the watermark understated on the focused cashier screen. */
+body.pos-mode::before{opacity:.065;width:clamp(280px,68vmin,760px)}
+@keyframes rabanadsWatermarkFloat{
+  from{transform:translate(-50%,-50%) rotate(-5deg) scale(.98)}
+  to{transform:translate(-50%,-50%) rotate(5deg) scale(1.02)}
+}
+@media(max-width:700px){
+  body::before{width:92vw;height:92vw;top:54%;opacity:.09}
+  body.pos-mode::before{width:88vw;height:88vw;opacity:.055}
+}
+@media(prefers-reduced-motion:reduce){
+  body::before{animation:none;background-image:url("rabanads-eatery-logo.png")}
+}
+
 </style>
 </head>
 <body><div class="app">
