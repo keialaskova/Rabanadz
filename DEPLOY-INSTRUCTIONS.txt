@@ -1,9 +1,9 @@
-RABANAD’S EATERY — FULL REDESIGN
+RABANAD’S EATERY — GCASH WALLET LEDGER UPDATE
 
-1. Export your existing app backup first.
-2. Extract all files in this ZIP.
-3. Upload the files directly into the root of your existing GitHub repository.
-4. Commit the changes and wait for GitHub Pages to deploy.
-5. Reload the app. Do not clear browser site data.
+1. Back up your current app from Settings before replacing files.
+2. Extract this ZIP.
+3. Upload the contents directly into the root of the existing GitHub repository.
+4. Replace the existing files when prompted, then commit the changes.
+5. Open the site after GitHub Pages deployment. If the old version remains, close the tab and reopen the site once so the updated service-worker cache loads.
 
-This update preserves the app’s existing localStorage keys. It does not add authentication; the source app has no login/authentication backend.
+Do not clear browser site data. The app continues using the same localStorage data keys.

@@ -1,12 +1,19 @@
-# Rabanad’s Eatery — Full UI Redesign
+# Rabanad’s Eatery — Full Redesign + GCash Wallet Ledger
 
-This version rebuilds the dashboard navigation, POS workspace, module cards, inventory/report surfaces, and warm brown/cream branding while preserving existing JavaScript page IDs and localStorage data keys.
+This update keeps the approved brown-and-cream redesign and replaces the standalone GCash Cash In/Cash Out tracker form with a wallet ledger. The POS remains responsible for customer Cash In and Cash Out services and automatically records their wallet movements.
+
+## GCash Wallet
+- Starting GCash balance can be set from the wallet page.
+- Add Balance and Remove Balance forms record amount, date, shift, and reason/reference.
+- Remaining balance is calculated from the starting balance, manual additions/removals, POS customer services, and product sales paid using GCash.
+- History supports transaction type, shift, date-range, and text filters.
+- Existing GCash entry and sales storage keys are preserved. Legacy Cash In/Cash Out entries remain in the ledger.
 
 ## Deploy
 1. Export a backup from the current app.
 2. Extract the ZIP.
-3. Upload the files directly to the repository root (not the containing folder).
-4. Commit and let GitHub Pages deploy.
+3. Upload the files directly to your repository root (not the enclosing folder).
+4. Commit and allow GitHub Pages to deploy.
 5. Reload the app. Do not clear site data.
 
-Note: the existing app has no authenticated login flow. This redesign does not add a fake login screen or pretend to provide secure multi-user authentication.
+This is a local-first app. Browser localStorage is not a replacement for a secure multi-user database or server-side audit log.
