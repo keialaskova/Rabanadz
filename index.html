@@ -69,9 +69,11 @@ main{min-width:0}.welcome{margin:4px 0 22px}.welcome h1{font-size:30px;letter-sp
 .theme-toggle{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 11px;font-size:12px;font-weight:650;white-space:nowrap}
 .header-tools{display:flex;align-items:center;gap:12px;justify-content:flex-end;flex-wrap:wrap}
 @media(max-width:500px){header{align-items:flex-start;gap:10px}.header-tools{gap:7px}.today{font-size:11px}}
+
+.enhancement-note{font-size:12px;color:var(--muted)}#posCategoryChips .btn{padding:7px 10px}#posServiceFields{margin-top:10px}#posUnifiedBreakdown{margin-top:9px}.producttile small{line-height:1.4}.producttile{min-height:74px}.rowitem .btn{flex-shrink:0}
 </style></head>
 <body><div class="app">
-<header><div class="brand">my<span>store</span>.</div><div class="header-tools"><button class="theme-toggle" id="themeToggle" type="button">☾ Night mode</button><div class="today" id="headerDate"></div></div></header>
+<header><div class="brand">Rabanandz <span>Eatery</span></div><div class="header-tools"><button class="theme-toggle" id="themeToggle" type="button">☾ Night mode</button><div class="today" id="headerDate"></div></div></header>
 <div class="layout"><nav>
 <div class="navlabel">WORKSPACE</div>
 <button class="navbtn active" data-page="home">⌂ Dashboard</button>
@@ -202,4 +204,424 @@ $('themeToggle').onclick=()=>applyStoreTheme(document.documentElement.dataset.th
 $('headerDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
 renderAll();
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
-</script></body></html>
+</script><script>
+/* Rabanandz Eatery enhanced POS, shifts, cash drawer and controls */
+(function(){
+  const $ = id => document.getElementById(id);
+  const money = n => '₱' + Number(n || 0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const today = () => new Date().toLocaleDateString('en-CA');
+  const safeLoad = (key, fallback) => { try { return JSON.parse(localStorage.getItem('mystore_'+key)) ?? fallback; } catch { return fallback; } };
+  const basePersist = window.persist;
+  // Expose the app's top-level lexical stores through window accessors so this
+  // extension can keep using the original localStorage-backed data arrays.
+  ['items','categories','sales','employees','utang','salary','expenses','shiftClosings','gcashEntries','gcashOpeningBalance','posCart'].forEach(key=>{
+    try{Object.defineProperty(window,key,{configurable:true,get:()=>eval(key),set:value=>{eval(key+' = value')}});}catch{}
+  });
+  let extra = safeLoad('appExtras',{});
+  extra.feeTiers ||= [
+    {min:5,max:99,fee:5},
+    {min:100,max:299,fee:10},
+    {min:300,max:499,fee:null},
+    {min:500,max:500,fee:15},
+    {min:501,max:999,fee:null},
+    {min:1000,max:null,fee:null}
+  ];
+  extra.dayStart ||= '08:00';
+  extra.nightStart ||= '20:00';
+  extra.addOns ||= [];
+  extra.heldOrders ||= [];
+  extra.cashOpenings ||= [];
+  extra.cashMovements ||= [];
+  extra.handovers ||= [];
+  extra.activity ||= [];
+  extra.currentOperator ||= {name:'Owner',role:'Admin'};
+  extra.importLog ||= [];
+  extra.activeCategory ||= '';
+  let serviceMode='none';
+  let serviceFieldsMode=null;
+  let parsedImport=[];
+  let activeShiftCache='';
+
+  function saveExtra(){ localStorage.setItem('mystore_appExtras',JSON.stringify(extra)); }
+  function logActivity(action, detail=''){
+    extra.activity.unshift({id:String(Date.now())+Math.random(),date:new Date().toISOString(),operator:extra.currentOperator?.name||'Owner',role:extra.currentOperator?.role||'Admin',action,detail});
+    extra.activity=extra.activity.slice(0,800);
+    saveExtra();
+  }
+  function isAdmin(){ return (extra.currentOperator?.role||'Admin')==='Admin'; }
+  function requireAdmin(action){ if(isAdmin()) return true; alert('Admin permission is required for '+action+'. Ask an admin to sign in.'); return false; }
+  function persistEnhanced(){
+    if(typeof basePersist==='function') basePersist();
+    saveExtra();
+    renderExtraViews();
+  }
+  window.persist = persistEnhanced;
+
+  function toMins(v){const p=String(v||'00:00').split(':').map(Number);return (p[0]||0)*60+(p[1]||0)}
+  function activeShiftAt(date=new Date()){
+    const n=date.getHours()*60+date.getMinutes(), d=toMins(extra.dayStart), night=toMins(extra.nightStart);
+    const inDay=d<night ? n>=d&&n<night : n>=d||n<night;
+    return inDay?'Day Shift':'Night Shift';
+  }
+  function activeShift(){return activeShiftAt();}
+  function shiftPrice(item,shift=activeShift()){
+    if(!item)return 0;
+    const value=shift==='Day Shift'?(item.dayPrice ?? item.price):(item.nightPrice ?? item.price);
+    return Number(value ?? 0);
+  }
+  function getTier(amount){return extra.feeTiers.find(t=>amount>=Number(t.min)&& (t.max===null||t.max===undefined||t.max===''||amount<=Number(t.max)) && t.fee!==null && t.fee!==undefined && t.fee!=='')||null;}
+  function feeFor(amount){const tier=getTier(amount);return tier?Number(tier.fee):null;}
+  function solveCashIn(cashReceived,mealTotal){
+    let remainder=Number(cashReceived)-Number(mealTotal);
+    if(remainder<=0)return {fee:null,transfer:0,valid:false};
+    let fee=feeFor(remainder);
+    if(fee===null)return {fee:null,transfer:0,valid:false};
+    for(let i=0;i<8;i++){
+      const transfer=remainder-fee;
+      const next=feeFor(transfer);
+      if(next===null)return {fee:null,transfer:0,valid:false};
+      if(next===fee)return {fee,transfer,valid:transfer>0};
+      fee=next;
+    }
+    return {fee:null,transfer:0,valid:false};
+  }
+  function currentGcashBalance(){
+    const oldEntries=(window.gcashEntries||[]).reduce((sum,x)=>{
+      if(typeof x.balanceDelta==='number')return sum+x.balanceDelta;
+      if(x.type==='Customer Cash In')return sum-Number(x.amount||0);
+      if(x.type==='Customer Cash Out')return sum+Number(x.amount||0);
+      if(x.type==='Cash In')return sum+Number(x.amount||0);
+      if(x.type==='Cash Out')return sum-Number(x.amount||0);
+      return sum;
+    },0);
+    const normalGcashSales=(window.sales||[]).filter(s=>s.paymentMethod==='GCash'&&!s.combinedTransaction).reduce((sum,s)=>sum+Number(s.total||0),0);
+    return Number(window.gcashOpeningBalance||0)+oldEntries+normalGcashSales;
+  }
+  function activeOperatorLabel(){return `${extra.currentOperator?.name||'Owner'} · ${extra.currentOperator?.role||'Admin'}`;}
+
+  // Add new navigation pages without replacing existing modules.
+  const nav=document.querySelector('nav');
+  if(nav && !$('handoverNav')){
+    const section=document.createElement('div');section.className='navlabel';section.textContent='OPERATIONS';nav.appendChild(section);
+    [['handoverNav','handover','⇄ Shift Handover'],['activityNav','activity','≡ Activity Log'],['settingsNav','settings','⚙ Settings']].forEach(([id,page,label])=>{
+      const b=document.createElement('button');b.id=id;b.className='navbtn';b.dataset.page=page;b.textContent=label;b.onclick=()=>window.showPage(page);nav.appendChild(b);
+    });
+  }
+  const headerTools=document.querySelector('.header-tools');
+  if(headerTools && !$('operatorBtn')){
+    const op=document.createElement('button');op.id='operatorBtn';op.className='theme-toggle';op.type='button';op.textContent=activeOperatorLabel();op.onclick=switchOperator;headerTools.insertBefore(op,headerTools.firstChild);
+  }
+
+  // Replace the old manual-shift POS with a combined Store + GCash checkout.
+  const salesSection=$('sales');
+  if(salesSection){
+    salesSection.innerHTML=`
+      <div class="welcome"><h1>Sales / Unified POS</h1><p>Store products and GCash services in one order and one receipt.</p></div>
+      <div class="stats"><div class="card stat"><small>Active shift · automatic</small><strong id="activeShiftLabel">—</strong></div><div class="card stat"><small>Current GCash balance</small><strong id="posGcashBalance">₱0.00</strong></div><div class="card stat"><small>Cash drawer · active shift</small><strong id="posCashBalance">₱0.00</strong></div><div class="card stat"><small>Items in current order</small><strong id="posItemCount">0</strong></div></div>
+      <div class="posgrid"><div>
+        <div class="panel"><div class="panelhead"><div><h2>Store products</h2><div class="sub">Prices switch automatically with the active shift.</div></div><span class="pill" id="activePriceShift">Day Shift prices</span></div>
+          <input class="field" id="posSearch" placeholder="Search products..." oninput="renderPosProducts()"><div id="posCategoryChips" class="toolbar"></div><div id="posProducts" class="productgrid"></div>
+          <div class="panelhead" style="margin-top:18px"><div><h2>Available add-ons</h2><div class="sub">Tap an extra to add it to this order.</div></div></div><div id="posAddOns" class="productgrid"></div>
+        </div>
+        <div class="panel"><div class="panelhead"><h2>Held orders</h2><span class="pill" id="heldOrderCount">0 saved</span></div><div id="heldOrderRows"></div></div>
+      </div><div>
+        <div class="panel"><div class="panelhead"><div><h2>Current order</h2><div class="sub">Product and GCash services can be combined.</div></div><button class="btn ghost" onclick="clearCart()">Clear</button></div>
+          <div id="posCart"><div class="empty">No items added yet.</div></div>
+          <div class="checkout"><div class="checkoutline"><span>Total quantity</span><b id="posQtyTotal">0</b></div><div class="checkoutline"><span>Store subtotal</span><b id="posSubtotal">₱0.00</b></div>
+            <label class="sub" for="posServiceMode">GCash service (optional)</label><select class="field" id="posServiceMode" onchange="updateUnifiedPreview()"><option value="none">Store purchase only</option><option value="cashout">GCash cash-out + store purchase</option><option value="cashin">Cash-in + store purchase</option></select>
+            <div id="posServiceFields"></div><div id="posUnifiedBreakdown"></div>
+            <div id="standardPaymentFields"><label class="sub" for="salePaymentMethod">Payment method</label><select class="field" id="salePaymentMethod" onchange="updateUnifiedPreview()"><option value="Cash">Cash</option><option value="GCash">GCash</option></select><label class="sub" for="cashReceived">Amount received</label><input class="field" id="cashReceived" type="number" min="0" step="0.01" placeholder="Enter amount received" oninput="updateUnifiedPreview()"></div>
+            <div class="checkoutline total"><span>Customer pays / sends</span><b id="posTotal">₱0.00</b></div><div class="checkoutline change"><span id="posReceiveLabel">Change</span><b id="posChange">₱0.00</b></div>
+            <button class="btn" style="width:100%;margin-top:12px" id="completeSaleBtn" onclick="completeUnifiedSale()">Complete transaction & receipt</button><button class="btn secondary" style="width:100%;margin-top:8px" onclick="holdCurrentOrder()">Hold this order</button><div class="sub" id="paymentMessage" style="margin-top:8px">Add products or a GCash service to begin.</div>
+          </div>
+        </div>
+      </div></div>
+      <div class="panel" id="receiptPanel" style="display:none"><div class="panelhead"><h2>Receipt</h2><button class="btn secondary" onclick="printReceipt()">Print receipt</button></div><div id="receiptContent"></div></div>
+      <div class="panel"><div class="panelhead"><h2>Sales history</h2><span class="pill" id="salesCount">0 records</span></div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Shift</th><th>Payment / service</th><th>Item</th><th>Qty</th><th>Unit price</th><th>Total</th><th></th></tr></thead><tbody id="salesRows"></tbody></table></div></div>`;
+  }
+
+  // Add dual prices to the existing item editor.
+  if($('itemPrice')){
+    const row=$('itemPrice').closest('.formrow');
+    if(row){row.innerHTML=`<div><label>Day Shift price (₱)</label><input class="field" id="itemDayPrice" type="number" min="0" step=".01" required></div><div><label>Night Shift price (₱)</label><input class="field" id="itemNightPrice" type="number" min="0" step=".01" required></div><input id="itemPrice" type="hidden">`;}
+  }
+  // Employee access details (PIN values are stored locally; this is device-level protection only).
+  const employeeForm=$('employeeForm');
+  if(employeeForm && !$('employeeRole')){
+    employeeForm.querySelector('.modalactions')?.insertAdjacentHTML('beforebegin',`<label>Access role</label><select class="field" id="employeeRole"><option value="Cashier">Cashier</option><option value="Admin">Admin</option></select><label>Login PIN (4–8 digits; optional)</label><input class="field" id="employeePin" type="password" inputmode="numeric" minlength="4" maxlength="8" pattern="[0-9]{4,8}" placeholder="Set a PIN for this employee">`);
+  }
+
+  // Create supporting pages.
+  const main=document.querySelector('main');
+  if(main && !$('settings')){
+    main.insertAdjacentHTML('beforeend',`
+      <section class="section" id="settings"><div class="welcome"><h1>POS & Store Settings</h1><p>Configure shift pricing, GCash fees, add-ons, access and cash drawer tools.</p></div>
+        <div class="panel"><div class="panelhead"><div><h2>Automatic shift schedule</h2><div class="sub">POS prices follow the local device time.</div></div><span class="pill" id="settingsActiveShift">—</span></div><div class="formrow"><div><label>Day Shift starts</label><input class="field" id="dayStart" type="time"></div><div><label>Night Shift starts</label><input class="field" id="nightStart" type="time"></div></div><button class="btn" onclick="saveShiftSchedule()">Save shift schedule</button><p class="sub">Default schedule: Day Shift 08:00–19:59; Night Shift 20:00–07:59. You can change these times.</p></div>
+        <div class="panel"><div class="panelhead"><div><h2>Shared GCash service fee rates</h2><div class="sub">The same table applies to Cash-in and Cash-out.</div></div><button class="btn secondary" onclick="addFeeTier()">+ Add range</button></div><div class="tablewrap"><table><thead><tr><th>Minimum (₱)</th><th>Maximum (₱)</th><th>Fee (₱)</th><th></th></tr></thead><tbody id="feeTierRows"></tbody></table></div><button class="btn" style="margin-top:10px" onclick="saveFeeTiers()">Save fee table</button><p class="sub">Preloaded confirmed rates: ₱5–₱99 = ₱5, ₱100–₱299 = ₱10, and exactly ₱500 = ₱15 (from your example). Enter the missing fee values for other ranges before using them.</p></div>
+        <div class="panel"><div class="panelhead"><div><h2>POS add-ons</h2><div class="sub">Extras such as extra rice or toppings can be added to an order.</div></div></div><form id="addonForm" class="formrow"><input class="field" id="addonName" placeholder="Add-on name" required><input class="field" id="addonPrice" type="number" min="0" step=".01" placeholder="Price ₱" required><button class="btn">Add</button></form><div id="addonRows"></div></div>
+        <div class="panel"><div class="panelhead"><div><h2>Bulk inventory import</h2><div class="sub">Upload the Rabanandz Excel template (.xlsx) or a CSV file.</div></div><span class="pill">Preview before import</span></div><div class="toolbar"><select class="field" id="importDuplicateMode"><option value="skip">Skip products that already exist</option><option value="update">Update matching products and replace stock</option></select><input class="field" id="inventoryImportFile" type="file" accept=".xlsx,.csv,.txt"></div><div class="toolbar"><a class="btn secondary" href="./inventory-import-template.xlsx" download>Download Excel template</a><button class="btn" onclick="previewInventoryImport()">Preview inventory file</button></div><div id="importPreview" style="margin-top:12px"></div></div>
+        <div class="panel"><div class="panelhead"><div><h2>Cash drawer</h2><div class="sub">Track starting float, cash received, payouts and manual adjustments.</div></div><span class="pill" id="drawerShiftBadge">—</span></div><div class="moneygrid"><div class="moneybox"><small>Opening float</small><b id="drawerOpening">₱0.00</b></div><div class="moneybox"><small>Expected cash</small><b id="drawerExpected">₱0.00</b></div><div class="moneybox"><small>Cash movements</small><b id="drawerMovesTotal">₱0.00</b></div></div><form id="drawerOpenForm"><div class="formrow"><input class="field" id="drawerOpenAmount" type="number" min="0" step=".01" placeholder="Opening cash float (₱)" required><button class="btn">Set / update opening float</button></div></form><form id="drawerAdjustForm"><div class="formrow"><select class="field" id="drawerAdjustType"><option value="in">Add cash</option><option value="out">Remove cash</option></select><input class="field" id="drawerAdjustAmount" type="number" min=".01" step=".01" placeholder="Amount ₱" required><input class="field" id="drawerAdjustReason" placeholder="Reason" required><button class="btn secondary">Record adjustment</button></div></form><div id="drawerHistory"></div></div>
+        <div class="panel"><h2>Operator access</h2><p class="sub">Employees can sign in with a PIN and role. Cashiers can process POS transactions; Admins can manage products, fees, imports, cash adjustments and backups.</p><div class="rowitem"><div class="grow"><b id="currentOperatorLabel">Owner · Admin</b><small>Current operator on this device</small></div><button class="btn secondary" onclick="switchOperator()">Switch operator</button></div><label>Owner / Admin PIN (optional)</label><input class="field" id="adminPinInput" type="password" inputmode="numeric" minlength="4" maxlength="8" placeholder="Set owner PIN"><button class="btn secondary" style="margin-top:8px" onclick="saveAdminPin()">Save owner PIN</button><p class="sub">This is a local-device PIN check, not secure cloud authentication. Do not reuse important personal PINs.</p></div>
+      </section>
+      <section class="section" id="handover"><div class="welcome"><h1>Shift Handover</h1><p>Record cash, GCash balance and notes when responsibility passes to the next shift.</p></div><div class="panel"><div class="moneygrid"><div class="moneybox"><small>Time-based active shift</small><b id="handoverActiveShift">—</b></div><div class="moneybox"><small>Expected cash</small><b id="handoverExpectedCash">₱0.00</b></div><div class="moneybox"><small>Current GCash balance</small><b id="handoverGcash">₱0.00</b></div></div><form id="handoverForm"><div class="formrow"><input class="field" id="handoverDate" type="date" required><select class="field" id="handoverFrom"><option>Day Shift</option><option>Night Shift</option></select><select class="field" id="handoverTo"><option>Night Shift</option><option>Day Shift</option></select></div><div class="formrow"><input class="field" id="handoverOutgoing" placeholder="Outgoing employee"><input class="field" id="handoverIncoming" placeholder="Incoming employee"></div><div class="formrow"><div><label>Actual cash counted (₱)</label><input class="field" id="handoverCash" type="number" min="0" step=".01" required></div><div><label>Actual GCash balance (₱)</label><input class="field" id="handoverGcashActual" type="number" min="0" step=".01" required></div></div><textarea class="field" id="handoverNotes" rows="3" placeholder="Pending orders, shortages, restocking needs or other notes"></textarea><button class="btn" style="margin-top:10px">Save shift handover</button></form></div><div class="panel"><div class="panelhead"><h2>Handover history</h2><span class="pill" id="handoverCount">0 records</span></div><div id="handoverRows"></div></div></section>
+      <section class="section" id="activity"><div class="welcome"><h1>Activity Log</h1><p>Review important actions recorded in this browser.</p></div><div class="panel"><div class="panelhead"><h2>Recent activity</h2><span class="pill" id="activityCount">0 records</span></div><div id="activityRows"></div></div></section>`);
+  }
+
+  // User switching and permission checks.
+  window.saveAdminPin=function(){if(!requireAdmin('owner PIN changes'))return;const v=$('adminPinInput').value.trim();if(v&&!/^\d{4,8}$/.test(v)){alert('PIN must contain 4 to 8 digits.');return;}extra.adminPin=v;logActivity('Owner PIN updated',v?'Owner PIN enabled':'Owner PIN removed');saveExtra();$('adminPinInput').value='';alert('Owner PIN setting saved.');};
+  window.switchOperator=function(){
+    const pin=prompt('Enter your employee PIN:'); if(pin===null||!String(pin).trim())return;
+    const found=(window.employees||[]).find(e=>e.pin&&String(e.pin)===String(pin));
+    if(found){if((found.role||'Cashier')==='Cashier'&&!extra.adminPin&&!window.employees.some(x=>x.role==='Admin'&&x.pin)){alert('Set an Owner PIN or create an Admin employee with a PIN before signing in as a cashier.');return;}extra.currentOperator={id:found.id,name:found.name,role:found.role||'Cashier'};sessionStorage.setItem('rabanandz_operator',JSON.stringify(extra.currentOperator));logActivity('Operator sign-in',found.name+' · '+extra.currentOperator.role);if($('operatorBtn'))$('operatorBtn').textContent=activeOperatorLabel();renderExtraViews();alert('Signed in as '+found.name+'.');return;}
+    if(extra.adminPin && pin===extra.adminPin){extra.currentOperator={name:'Owner',role:'Admin'};sessionStorage.setItem('rabanandz_operator',JSON.stringify(extra.currentOperator));if($('operatorBtn'))$('operatorBtn').textContent=activeOperatorLabel();logActivity('Operator sign-in','Owner · Admin');renderExtraViews();return;}
+    alert('PIN not recognized. Set an employee PIN in Employees or use the admin PIN.');
+  };
+  try{const session=JSON.parse(sessionStorage.getItem('rabanandz_operator')||'null');if(session)extra.currentOperator=session;}catch{}
+  if($('operatorBtn'))$('operatorBtn').textContent=activeOperatorLabel();
+
+  // Extend employee editor for access role and PIN.
+  const baseOpenEmployee=window.openEmployeeModal;
+  window.openEmployeeModal=function(id){if(!requireAdmin('employee access changes'))return;baseOpenEmployee(id);if(id){const e=window.employees.find(x=>x.id===id);$('employeeRole').value=e?.role||'Cashier';$('employeePin').value=e?.pin||'';}else{$('employeeRole').value='Cashier';$('employeePin').value='';}};
+  if(employeeForm){employeeForm.onsubmit=e=>{e.preventDefault();if(!requireAdmin('employee changes'))return;let id=$('employeeId').value,old=id?window.employees.find(x=>x.id===id):null;let pin=$('employeePin').value.trim();if(pin&&!/^\d{4,8}$/.test(pin)){alert('PIN must contain 4 to 8 digits.');return;}if(pin&&window.employees.some(x=>x.id!==id&&String(x.pin||'')===pin)){alert('That PIN is already used by another employee.');return;}let obj={id:id||String(Date.now()),name:$('employeeName').value.trim(),contact:$('employeeContact').value.trim(),role:$('employeeRole').value,pin};if(old)Object.assign(old,obj);else window.employees.push(obj);closeModal('employeeModal');logActivity(old?'Employee updated':'Employee added',obj.name+' · '+obj.role);persistEnhanced();};}
+
+  // Shift pricing item editor.
+  const baseOpenItem=window.openItemModal;
+  window.openItemModal=function(id){if(!requireAdmin('product editing'))return;baseOpenItem(id);if(id){const x=window.items.find(v=>v.id===id);$('itemDayPrice').value=x?.dayPrice??x?.price??0;$('itemNightPrice').value=x?.nightPrice??x?.price??0;}else{$('itemDayPrice').value=0;$('itemNightPrice').value=0;}};
+  if($('itemForm'))$('itemForm').onsubmit=e=>{e.preventDefault();if(!requireAdmin('product editing'))return;let id=$('itemId').value,old=id?window.items.find(x=>x.id===id):null;let day=Number($('itemDayPrice').value),night=Number($('itemNightPrice').value);if(day<0||night<0||!Number.isFinite(day)||!Number.isFinite(night)){alert('Enter valid shift prices.');return;}const obj={id:id||String(Date.now()),name:$('itemName').value.trim(),category:$('itemCategory').value,stock:Number($('itemStock').value),low:Number($('itemLow').value),cost:Number($('itemCost').value),price:day,dayPrice:day,nightPrice:night,...(old?.sku?{sku:old.sku}:{}),...(old?.barcode?{barcode:old.barcode}:{})};if(old)Object.assign(old,obj);else window.items.push(obj);closeModal('itemModal');logActivity(old?'Product updated':'Product added',obj.name+' · Day '+money(day)+' / Night '+money(night));persistEnhanced();};
+
+  // POS cart and pricing.
+  window.renderPosProducts=function(){
+    if(!$('posProducts'))return;
+    const q=($('posSearch')?.value||'').trim().toLowerCase();
+    const cats=['All',...(window.categories||[])];
+    $('posCategoryChips').innerHTML=cats.map(c=>`<button class="btn ${((extra.activeCategory||'All')===c)?'':'secondary'}" onclick="setPosCategory('${esc(c)}')">${esc(c)}</button>`).join('');
+    const list=(window.items||[]).filter(x=>(!q||x.name.toLowerCase().includes(q))&&((!extra.activeCategory||extra.activeCategory==='All')||x.category===extra.activeCategory));
+    const shift=activeShift();
+    $('posProducts').innerHTML=list.map(x=>`<button class="producttile" ${x.stock<=0?'disabled':''} onclick="addToCart('${x.id}')"><b>${esc(x.name)}</b><small>${money(shiftPrice(x,shift))} · ${x.stock} in stock</small></button>`).join('')||'<div class="empty">No products found. Add products in Item List.</div>';
+    $('activeShiftLabel').textContent=shift;$('activePriceShift').textContent=shift+' prices';
+    $('posGcashBalance').textContent=money(currentGcashBalance());$('posCashBalance').textContent=money(drawerExpected(today(),shift));
+    $('posAddOns').innerHTML=extra.addOns.map(a=>`<button class="producttile" onclick="addOnToCart('${a.id}')"><b>＋ ${esc(a.name)}</b><small>${money(a.price)} · add-on</small></button>`).join('')||'<div class="sub">No add-ons configured yet. Add them in Settings.</div>';
+    renderHeldOrders();
+  };
+  window.setPosCategory=function(c){extra.activeCategory=c;saveExtra();renderPosProducts();};
+  window.addToCart=function(id){const item=window.items.find(x=>x.id===id);if(!item||item.stock<=0)return;const line=window.posCart.find(x=>x.id===id&&!x.addon);if(line){if(line.qty>=item.stock){alert('Not enough stock available.');return;}line.qty++;}else window.posCart.push({id:item.id,name:item.name,price:shiftPrice(item,activeShift()),qty:1,shiftPrice:activeShift(),addon:false});renderPosCart();};
+  window.addOnToCart=function(id){const a=extra.addOns.find(x=>x.id===id);if(!a)return;const line=window.posCart.find(x=>x.id===id&&x.addon);if(line)line.qty++;else window.posCart.push({id:a.id,name:a.name,price:Number(a.price),qty:1,addon:true,shiftPrice:activeShift()});renderPosCart();};
+  window.changeCartQty=function(id,delta){const line=window.posCart.find(x=>x.id===id);if(!line)return;line.qty+=delta;if(line.qty<=0)window.posCart=window.posCart.filter(x=>x!==line);else if(!line.addon){const item=window.items.find(x=>x.id===id);if(item&&line.qty>item.stock){line.qty=item.stock;alert('Quantity limited to available stock.');}}renderPosCart();};
+  window.cartTotal=function(){return window.posCart.reduce((a,x)=>a+Number(x.price)*Number(x.qty),0);};
+  window.renderPosCart=function(){
+    if(!$('posCart'))return;
+    $('posCart').innerHTML=window.posCart.length?window.posCart.map(x=>`<div class="cartline"><div class="grow"><b>${esc(x.name)}</b><small>${money(x.price)} each · ${money(x.price*x.qty)}${x.addon?' · Add-on':' · '+esc(x.shiftPrice||'')}</small></div><div class="qtytools"><button onclick="changeCartQty('${x.id}',-1)">−</button><b>${x.qty}</b><button onclick="changeCartQty('${x.id}',1)">+</button></div></div>`).join(''):'<div class="empty">No items added yet.</div>';
+    $('posSubtotal').textContent=money(window.cartTotal());$('posQtyTotal').textContent=window.posCart.reduce((a,x)=>a+x.qty,0);$('posItemCount').textContent=$('posQtyTotal').textContent;updateUnifiedPreview();
+  };
+  window.clearCart=function(){if(window.posCart.length&&!confirm('Clear the current order?'))return;window.posCart.length=0;if($('cashReceived'))$('cashReceived').value='';if($('posServiceMode'))$('posServiceMode').value='none';serviceFieldsMode=null;renderPosCart();};
+  window.updateUnifiedPreview=function(){
+    if(!$('posServiceFields'))return;
+    const mode=$('posServiceMode').value,store=window.cartTotal();
+    $('standardPaymentFields').style.display=mode==='none'?'block':'none';
+    if(serviceFieldsMode!==mode){
+      serviceFieldsMode=mode;
+      if(mode==='cashout'){
+        $('posServiceFields').innerHTML=`<label class="sub">Cash-out amount the customer wants (₱)</label><input class="field" id="posServiceAmount" type="number" min="5" step="1" placeholder="Example: 500" oninput="updateUnifiedPreview()"><div class="sub">Customer sends: cash-out amount + fee + store total. Customer receives the requested cash amount.</div>`;
+      }else if(mode==='cashin'){
+        $('posServiceFields').innerHTML=`<label class="sub">Cash received from customer (₱)</label><input class="field" id="posCashGiven" type="number" min="1" step="1" placeholder="Example: 500" oninput="updateUnifiedPreview()"><div class="sub">Meal total and fee are deducted first; the remaining amount is sent to the customer's GCash.</div>`;
+      }else $('posServiceFields').innerHTML='';
+    }
+    const out=$('posUnifiedBreakdown');let total=store,change=0,label='Change',message='';let valid=window.posCart.length>0;
+    if(mode==='cashout'){
+      const amount=Number($('posServiceAmount')?.value||0),fee=amount?feeFor(amount):null;
+      total=amount+Number(fee||0)+store;change=amount;label='Cash to give customer';
+      valid=valid&&amount>=5&&fee!==null&&drawerExpected(today(),activeShift())>=amount;
+      out.innerHTML=`<div class="moneygrid"><div class="moneybox"><small>Cash-out</small><b>${money(amount)}</b></div><div class="moneybox"><small>Service fee</small><b>${fee===null?'Fee not set':money(fee)}</b></div><div class="moneybox"><small>Meal / products</small><b>${money(store)}</b></div></div><div class="checkoutline"><span>Customer sends through GCash</span><b>${money(total)}</b></div>`;
+      message=fee===null?'Set a fee for this amount in Settings.':drawerExpected(today(),activeShift())<amount?'Not enough cash is available in the drawer for this cash-out.':`Release ${money(amount)} cash to the customer after the GCash payment is confirmed.`;
+    }else if(mode==='cashin'){
+      const cash=Number($('posCashGiven')?.value||0),calc=solveCashIn(cash,store);total=cash;change=calc.transfer;label='GCash to send';
+      valid=valid&&cash>store&&calc.valid&&currentGcashBalance()>=calc.transfer;
+      out.innerHTML=`<div class="moneygrid"><div class="moneybox"><small>Cash received</small><b>${money(cash)}</b></div><div class="moneybox"><small>Store total</small><b>${money(store)}</b></div><div class="moneybox"><small>Service fee</small><b>${calc.fee===null?'Fee not set':money(calc.fee)}</b></div></div><div class="checkoutline"><span>GCash to send customer</span><b>${money(calc.transfer)}</b></div>`;
+      message=calc.valid?`Send ${money(calc.transfer)} to the customer's GCash after receiving the cash.`:'Enter a cash amount and ensure the fee range is configured and the GCash balance is sufficient.';
+    }else{
+      const method=$('salePaymentMethod')?.value||'Cash',paid=Number($('cashReceived')?.value||0);total=store;change=method==='Cash'?Math.max(0,paid-store):0;label='Change';valid=valid&&store>0&&paid>=store;
+      out.innerHTML='';message=!store?'Add products to the order.':paid<store?'Enter enough payment to cover the total.':'Payment amount is sufficient.';
+    }
+    $('posTotal').textContent=money(total);$('posChange').textContent=money(change);$('posReceiveLabel').textContent=label;$('completeSaleBtn').disabled=!valid;$('completeSaleBtn').style.opacity=valid?'1':'.5';$('paymentMessage').textContent=message;
+    return {mode,store,total,change,valid,message};
+  };
+
+  // Held orders preserve the exact prices from the time they were placed on hold.
+  window.holdCurrentOrder=function(){if(!window.posCart.length){alert('Add products before holding an order.');return;}extra.heldOrders.unshift({id:String(Date.now()),date:today(),shift:activeShift(),lines:JSON.parse(JSON.stringify(window.posCart)),mode:$('posServiceMode').value,serviceAmount:Number($('posServiceAmount')?.value||$('posCashGiven')?.value||0),paymentMethod:$('salePaymentMethod')?.value||'Cash',paid:Number($('cashReceived')?.value||0)});window.posCart.length=0;if($('cashReceived'))$('cashReceived').value='';$('posServiceMode').value='none';serviceFieldsMode=null;updateUnifiedPreview();saveExtra();renderPosCart();renderHeldOrders();logActivity('Order held','Order '+extra.heldOrders[0].id);alert('Order saved. You can resume it from Held Orders.');};
+  window.resumeHeldOrder=function(id){if(window.posCart.length&&!confirm('Replace the current order with the held order?'))return;const h=extra.heldOrders.find(x=>x.id===id);if(!h)return;window.posCart=JSON.parse(JSON.stringify(h.lines));extra.heldOrders=extra.heldOrders.filter(x=>x.id!==id);$('posServiceMode').value=h.mode||'none';serviceFieldsMode=null;updateUnifiedPreview();if(h.mode==='cashout'&&$('posServiceAmount'))$('posServiceAmount').value=h.serviceAmount;if(h.mode==='cashin'&&$('posCashGiven'))$('posCashGiven').value=h.serviceAmount;if($('salePaymentMethod'))$('salePaymentMethod').value=h.paymentMethod||'Cash';if($('cashReceived'))$('cashReceived').value=h.paid||'';saveExtra();renderHeldOrders();renderPosCart();logActivity('Order resumed','Order '+id);};
+  window.deleteHeldOrder=function(id){if(!confirm('Delete this held order?'))return;extra.heldOrders=extra.heldOrders.filter(x=>x.id!==id);saveExtra();renderHeldOrders();logActivity('Held order deleted',id);};
+  window.renderHeldOrders=function(){if(!$('heldOrderRows'))return;$('heldOrderCount').textContent=extra.heldOrders.length+' saved';$('heldOrderRows').innerHTML=extra.heldOrders.map(h=>`<div class="rowitem"><div class="grow"><b>${h.lines.reduce((a,x)=>a+x.qty,0)} items · ${money(h.lines.reduce((a,x)=>a+x.price*x.qty,0))}</b><small>${h.date} · held during ${esc(h.shift)} · ${h.mode==='none'?'Store only':esc(h.mode)}</small></div><button class="btn secondary" onclick="resumeHeldOrder('${h.id}')">Resume</button><button class="btn ghost" onclick="deleteHeldOrder('${h.id}')">Delete</button></div>`).join('')||'<div class="empty">No held orders.</div>';};
+
+  // Cash drawer calculations.
+  function openingFor(date,shift){return [...extra.cashOpenings].reverse().find(x=>x.date===date&&x.shift===shift)?.amount||0;}
+  function drawerMovements(date,shift){return extra.cashMovements.filter(x=>x.date===date&&x.shift===shift);}
+  function drawerExpected(date,shift,openingOverride){
+    const open=openingOverride!==undefined&&openingOverride!==null?Number(openingOverride):Number(openingFor(date,shift));
+    let tracked=drawerMovements(date,shift).reduce((s,x)=>s+(x.direction==='in'?1:-1)*Number(x.amount||0),0);
+    let legacySales=(window.sales||[]).filter(x=>x.date===date&&x.shift===shift&&!x.cashDrawerTracked&&(x.paymentMethod||'Cash')==='Cash').reduce((s,x)=>s+Number(x.total||0),0);
+    let legacyService=(window.gcashEntries||[]).filter(x=>x.date===date&&x.shift===shift&&!x.combinedTransaction&&!x.cashDrawerTracked).reduce((s,x)=>s+(x.type==='Customer Cash In'?1:x.type==='Customer Cash Out'?-1:0)*Number(x.cashAmount||0),0);
+    let ex=(window.expenses||[]).filter(x=>x.date===date&&x.shift===shift).reduce((s,x)=>s+Number(x.amount||0),0);
+    let whole=shift==='Day Shift'?(window.expenses||[]).filter(x=>x.date===date&&x.shift==='Whole Day').reduce((s,x)=>s+Number(x.amount||0),0):0;
+    // New tracked POS transactions already contain their cash movements; old records remain included.
+    return open+tracked+legacySales+legacyService-ex-whole;
+  }
+  function drawerExpectedForCurrent(date=today(),shift=activeShift()){return drawerExpected(date,shift);}
+  window.drawerExpected=drawerExpectedForCurrent;
+  function recordCashMovement(direction,amount,kind,note,date=today(),shift=activeShift(),tracked=true){extra.cashMovements.unshift({id:String(Date.now())+Math.random(),date,shift,direction,amount:Number(amount),kind,note,operator:extra.currentOperator?.name||'Owner',tracked});}
+  function renderCashDrawer(){if(!$('drawerExpected'))return;const shift=activeShift(),date=today(),opening=openingFor(date,shift),moves=drawerMovements(date,shift);$('drawerShiftBadge').textContent=shift;$('drawerOpening').textContent=money(opening);$('drawerExpected').textContent=money(drawerExpected(date,shift));$('drawerMovesTotal').textContent=money(moves.reduce((a,x)=>a+(x.direction==='in'?1:-1)*Number(x.amount||0),0));$('drawerHistory').innerHTML=moves.map(x=>`<div class="rowitem"><div class="grow"><b>${x.direction==='in'?'＋':'−'} ${money(x.amount)} · ${esc(x.kind)}</b><small>${x.date} · ${esc(x.shift)} · ${esc(x.note||'')}</small></div></div>`).join('')||'<div class="empty">No cash movements recorded for this shift.</div>';$('drawerOpenAmount').value=opening||'';}
+  if($('drawerOpenForm'))$('drawerOpenForm').onsubmit=e=>{e.preventDefault();if(!requireAdmin('opening cash float'))return;const date=today(),shift=activeShift(),amount=Number($('drawerOpenAmount').value);if(amount<0)return;const ix=extra.cashOpenings.findIndex(x=>x.date===date&&x.shift===shift);const obj={id:String(Date.now()),date,shift,amount,operator:extra.currentOperator?.name||'Owner'};if(ix>=0)extra.cashOpenings[ix]=obj;else extra.cashOpenings.push(obj);logActivity('Cash drawer opening float saved',shift+' · '+money(amount));persistEnhanced();};
+  if($('drawerAdjustForm'))$('drawerAdjustForm').onsubmit=e=>{e.preventDefault();if(!requireAdmin('cash drawer adjustment'))return;const amount=Number($('drawerAdjustAmount').value),direction=$('drawerAdjustType').value,reason=$('drawerAdjustReason').value.trim();if(amount<=0||!reason){alert('Enter a valid amount and reason.');return;}recordCashMovement(direction,amount,direction==='in'?'Manual cash addition':'Manual cash removal',reason);$('drawerAdjustAmount').value='';$('drawerAdjustReason').value='';logActivity('Cash drawer adjusted',(direction==='in'?'Added ':'Removed ')+money(amount)+' · '+reason);persistEnhanced();};
+
+  // Combined transaction completion, sales lines, GCash ledger, drawer, receipt.
+  window.completeUnifiedSale=function(){
+    const calc=updateUnifiedPreview();if(!calc.valid){alert(calc.message||'Please complete the transaction details.');return;}
+    const mode=calc.mode,store=calc.store,shift=activeShift(),date=today(),tx=String(Date.now()),lines=window.posCart.map(line=>({...line}));
+    for(const line of lines){if(!line.addon){const it=window.items.find(x=>x.id===line.id);if(!it||it.stock<line.qty){alert('Stock changed for '+line.name+'. Review the order.');return;}}}
+    let paymentMethod,paid,change=0,service=null,customerTotal=calc.total,fee=0;
+    if(mode==='cashout'){
+      const amount=Number($('posServiceAmount').value),f=feeFor(amount);fee=Number(f);paymentMethod='Combined GCash Cash-out';paid=customerTotal;service={type:'Customer Cash Out',amount,balanceDelta:customerTotal,cashAmount:amount,fee,storeAmount:store,customerPayment:customerTotal,combinedTransaction:true,transactionId:tx};
+      recordCashMovement('out',amount,'GCash cash-out payout','Cash paid to customer for combined purchase',date,shift,true);
+    }else if(mode==='cashin'){
+      const cash=Number($('posCashGiven').value),result=solveCashIn(cash,store);if(!result.valid||currentGcashBalance()<result.transfer){alert('GCash balance is insufficient or the fee range is not configured.');return;}fee=Number(result.fee);paymentMethod='Combined Cash-in';paid=cash;service={type:'Customer Cash In',amount:result.transfer,balanceDelta:-result.transfer,cashAmount:cash,fee,storeAmount:store,customerPayment:cash,combinedTransaction:true,transactionId:tx};
+      recordCashMovement('in',cash,'Combined cash-in payment','Customer cash received for store + GCash cash-in',date,shift,true);
+    }else{
+      paymentMethod=$('salePaymentMethod').value;paid=Number($('cashReceived').value||0);change=paymentMethod==='Cash'?paid-store:0;
+      if(paymentMethod==='Cash')recordCashMovement('in',store,'POS cash sale','Cash received for store sale',date,shift,true);
+    }
+    const salesLines=[];
+    for(const line of lines){
+      if(!line.addon){const item=window.items.find(x=>x.id===line.id);item.stock-=line.qty;salesLines.push({id:tx+'-'+line.id+'-'+Math.random(),transactionId:tx,itemId:item.id,itemName:item.name,qty:line.qty,unitPrice:line.price,unitCost:Number(item.cost||0),total:line.qty*line.price,cost:line.qty*Number(item.cost||0),date,shift,note:'Unified POS',cashReceived:paid,change,paymentMethod,combinedTransaction:mode!=='none',cashDrawerTracked:true,priceShift:line.shiftPrice||shift});}
+      else salesLines.push({id:tx+'-'+line.id+'-'+Math.random(),transactionId:tx,itemId:null,itemName:line.name+' (Add-on)',qty:line.qty,unitPrice:line.price,unitCost:0,total:line.qty*line.price,cost:0,date,shift,note:'POS add-on',cashReceived:paid,change,paymentMethod,combinedTransaction:mode!=='none',cashDrawerTracked:true,addon:true,priceShift:line.shiftPrice||shift});
+    }
+    window.sales.unshift(...salesLines);
+    if(service){service.id=tx+'-gcash';service.date=date;service.shift=shift;service.note=mode==='cashout'?'Combined cash-out + store purchase':'Combined cash-in + store purchase';window.gcashEntries.unshift(service);}
+    const receipt={id:tx,date,shift,paymentMethod,lines,subtotal:store,total:customerTotal,paid,change,mode,fee,service, cashOut:mode==='cashout'?Number($('posServiceAmount').value):0,cashIn:mode==='cashin'?Number(solveCashIn(Number($('posCashGiven').value),store).transfer):0};
+    logActivity('POS transaction completed',tx+' · '+paymentMethod+' · '+money(customerTotal));
+    persistEnhanced();showReceipt(receipt);window.posCart.length=0;$('cashReceived')&&($('cashReceived').value='');$('posServiceMode').value='none';$('posSearch').value='';renderPosProducts();renderPosCart();updateUnifiedPreview();
+  };
+  window.showReceipt=function(r){$('receiptPanel').style.display='block';let detail='';if(r.mode==='cashout')detail=`<div class="rline"><span>GCash cash-out requested</span><b>${money(r.cashOut)}</b></div><div class="rline"><span>Service fee</span><b>${money(r.fee)}</b></div><div class="rline"><span>Store purchase</span><b>${money(r.subtotal)}</b></div><div class="rline"><span>GCash sent by customer</span><b>${money(r.total)}</b></div><div class="rline"><span>Cash released</span><b>${money(r.cashOut)}</b></div>`;else if(r.mode==='cashin')detail=`<div class="rline"><span>Cash received</span><b>${money(r.paid)}</b></div><div class="rline"><span>Store purchase</span><b>${money(r.subtotal)}</b></div><div class="rline"><span>Service fee</span><b>${money(r.fee)}</b></div><div class="rline"><span>GCash sent to customer</span><b>${money(r.cashIn)}</b></div>`;else detail=`<div class="rline"><span>${r.paymentMethod==='GCash'?'GCash received':'Cash received'}</span><b>${money(r.paid)}</b></div><div class="rline"><span>Change</span><b>${money(r.change)}</b></div>`;
+    $('receiptContent').innerHTML=`<div class="receipt" id="printableReceipt"><h3>RABANANDZ EATERY</h3><p>SALES RECEIPT</p><p>${r.date}</p><p>${r.shift}</p><p>${esc(r.paymentMethod)}</p><p>Receipt #${r.id}</p><hr>${r.lines.map(x=>`<div class="rline"><span>${esc(x.name)} × ${x.qty}<small> (${esc(x.shiftPrice||'shift')} price)</small></span><b>${money(x.price*x.qty)}</b></div>`).join('')}<hr><div class="rline"><span>Store subtotal</span><b>${money(r.subtotal)}</b></div>${detail}<div class="rline rgrand"><span>${r.mode==='cashout'?'Customer GCash payment':r.mode==='cashin'?'Customer cash payment':'TOTAL'}</span><b>${money(r.total)}</b></div><hr><p>Thank you for your purchase!</p></div>`;
+  };
+  const gSection=$('gcash');if(gSection&&!$('gcashFeeIncome')){const grid=gSection.querySelector('.moneygrid');if(grid)grid.insertAdjacentHTML('beforeend','<div class="moneybox"><small>Service fee income</small><b id="gcashFeeIncome">₱0.00</b></div>');}
+  window.renderGcash=function(){
+    if(!$('gcashRows'))return;
+    const entries=window.gcashEntries||[];
+    const sum=(test)=>entries.filter(test).reduce((a,x)=>a+Number(x.amount||0),0);
+    const cin=sum(x=>x.type==='Customer Cash In'),cout=sum(x=>x.type==='Customer Cash Out'),gsales=(window.sales||[]).filter(x=>x.paymentMethod==='GCash'&&!x.combinedTransaction).reduce((a,x)=>a+Number(x.total||0),0);
+    $('gcashInTotal').textContent=money(cin);$('gcashOutTotal').textContent=money(cout);$('gcashSalesTotal').textContent=money(gsales);$('gcashBalance').textContent=money(currentGcashBalance());if($('gcashOpeningBalance'))$('gcashOpeningBalance').value=window.gcashOpeningBalance;
+    const rows=[...entries.map(x=>({...x,kind:x.note||x.type})),...(window.sales||[]).filter(x=>x.paymentMethod==='GCash'&&!x.combinedTransaction).map(x=>({id:x.id,date:x.date,shift:x.shift,kind:'Store sale paid using GCash',amount:x.total,note:x.itemName+' × '+x.qty,auto:true}))].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+    $('gcashCount').textContent=rows.length+' records';if($('gcashFeeIncome'))$('gcashFeeIncome').textContent=money(entries.reduce((a,x)=>a+Number(x.fee||0),0));$('gcashRows').innerHTML=rows.map(x=>`<div class="rowitem"><div class="grow"><b>${esc(x.kind)} · ${money(x.amount)}</b><small>${x.date||''} · ${esc(x.shift||'Unassigned')}${x.cashAmount!==undefined?' · Cash '+money(x.cashAmount)+' · Fee '+money(x.fee||0):''}${x.customerPayment!==undefined?' · Customer payment '+money(x.customerPayment)+' · Store '+money(x.storeAmount||0):''}${x.note?' · '+esc(x.note):''}</small></div>${x.auto?'<span class="pill">POS sale</span>':'<span class="pill">Recorded</span>'}</div>`).join('')||'<div class="empty">No GCash transactions yet.</div>';
+  };
+
+  // Shared GCash fee editor.
+  window.addFeeTier=function(){extra.feeTiers.push({min:0,max:0,fee:null});renderFeeTiers();};
+  function renderFeeTiers(){if(!$('feeTierRows'))return;$('feeTierRows').innerHTML=extra.feeTiers.map((t,i)=>`<tr><td><input class="field" id="feeMin${i}" type="number" min="0" value="${t.min}"></td><td><input class="field" id="feeMax${i}" type="number" min="0" value="${t.max??''}" placeholder="No limit"></td><td><input class="field" id="feeVal${i}" type="number" min="0" step=".01" value="${t.fee??''}" placeholder="Set fee"></td><td><button class="btn ghost" onclick="removeFeeTier(${i})">Remove</button></td></tr>`).join('');}
+  window.removeFeeTier=function(i){if(!requireAdmin('GCash fee editing'))return;extra.feeTiers.splice(i,1);renderFeeTiers();};
+  window.saveFeeTiers=function(){if(!requireAdmin('GCash fee editing'))return;const tiers=extra.feeTiers.map((t,i)=>({min:Number($('feeMin'+i).value),max:$('feeMax'+i).value===''?null:Number($('feeMax'+i).value),fee:$('feeVal'+i).value===''?null:Number($('feeVal'+i).value)}));for(const t of tiers){if(t.min<0||(t.max!==null&&t.max<t.min)||(t.fee!==null&&t.fee<0)){alert('Please check the fee ranges.');return;}}tiers.sort((a,b)=>a.min-b.min);for(let i=1;i<tiers.length;i++){const prev=tiers[i-1];if(prev.max===null||tiers[i].min<=prev.max){alert('Fee ranges overlap. Please make each range unique.');return;}}extra.feeTiers=tiers;logActivity('GCash service fee table updated',tiers.length+' ranges');persistEnhanced();alert('Shared Cash-in / Cash-out fee table saved.');};
+  window.saveShiftSchedule=function(){if(!requireAdmin('shift schedule changes'))return;const d=$('dayStart').value,n=$('nightStart').value;if(!d||!n||toMins(d)>=toMins(n)){alert('Day Shift must start before Night Shift.');return;}extra.dayStart=d;extra.nightStart=n;logActivity('Shift schedule updated','Day '+d+' · Night '+n);persistEnhanced();renderPosProducts();alert('Shift schedule saved. POS prices will switch automatically at the configured times.');};
+  if($('addonForm'))$('addonForm').onsubmit=e=>{e.preventDefault();if(!requireAdmin('add-on setup'))return;extra.addOns.push({id:'addon-'+Date.now(),name:$('addonName').value.trim(),price:Number($('addonPrice').value)});$('addonName').value='';$('addonPrice').value='';logActivity('POS add-on added',extra.addOns.at(-1).name);persistEnhanced();};
+  window.deleteAddon=function(id){if(!requireAdmin('add-on setup'))return;extra.addOns=extra.addOns.filter(x=>x.id!==id);logActivity('POS add-on removed',id);persistEnhanced();};
+
+  // CSV and XLSX import (native browser parser; no external library needed).
+  function parseCsv(text){const rows=[];let row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'&&text[i+1]==='"'){cell+='"';i++;}else if(c==='"')quoted=false;else cell+=c;}else if(c==='"')quoted=true;else if(c===','){row.push(cell);cell='';}else if(c==='\n'){row.push(cell.replace(/\r$/,''));if(row.some(x=>x.trim()))rows.push(row);row=[];cell='';}else cell+=c;}row.push(cell.replace(/\r$/,''));if(row.some(x=>x.trim()))rows.push(row);return rows;}
+  async function unzipEntry(bytes,name){
+    const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);let eocd=-1;for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;}}if(eocd<0)throw new Error('Invalid Excel workbook.');
+    const count=dv.getUint16(eocd+10,true),cdOffset=dv.getUint32(eocd+16,true);let p=cdOffset;
+    for(let i=0;i<count;i++){if(dv.getUint32(p,true)!==0x02014b50)break;const method=dv.getUint16(p+10,true),size=dv.getUint32(p+20,true),nameLen=dv.getUint16(p+28,true),extraLen=dv.getUint16(p+30,true),commentLen=dv.getUint16(p+32,true),local=dv.getUint32(p+42,true),fname=new TextDecoder().decode(bytes.slice(p+46,p+46+nameLen));p+=46+nameLen+extraLen+commentLen;if(fname!==name)continue;const localName=dv.getUint16(local+26,true),localExtra=dv.getUint16(local+28,true),start=local+30+localName+localExtra,compressed=bytes.slice(start,start+size);if(method===0)return compressed;if(method===8){if(!window.DecompressionStream)throw new Error('This browser cannot read compressed Excel files. Save the workbook as CSV and import that instead.');const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return new Uint8Array(await new Response(stream).arrayBuffer());}throw new Error('Unsupported Excel compression method.');}
+    throw new Error('Could not find '+name+' in the workbook.');
+  }
+  function colIndex(ref){const letters=String(ref).replace(/[0-9]/g,'');let n=0;for(const ch of letters)n=n*26+ch.charCodeAt(0)-64;return n-1;}
+  async function parseXlsx(file){const bytes=new Uint8Array(await file.arrayBuffer());const nodes=(root,name)=>Array.from(root.getElementsByTagNameNS('*',name));const sharedBytes=await unzipEntry(bytes,'xl/sharedStrings.xml').catch(()=>null);let shared=[];if(sharedBytes){const xml=new DOMParser().parseFromString(new TextDecoder().decode(sharedBytes),'application/xml');shared=nodes(xml,'si').map(si=>nodes(si,'t').map(t=>t.textContent).join(''));}
+    const sheetBytes=await unzipEntry(bytes,'xl/worksheets/sheet1.xml');const xml=new DOMParser().parseFromString(new TextDecoder().decode(sheetBytes),'application/xml');const rowNodes=nodes(xml,'row');return rowNodes.map(r=>{const vals=[];nodes(r,'c').forEach(c=>{const ix=colIndex(c.getAttribute('r')),type=c.getAttribute('t');let v='';if(type==='s')v=shared[Number(nodes(c,'v')[0]?.textContent||0)]||'';else if(type==='inlineStr')v=nodes(c,'t').map(t=>t.textContent).join('');else v=nodes(c,'v')[0]?.textContent||'';vals[ix]=v;});return vals;});
+  }
+  function normalizeImportRows(rows){if(!rows.length)throw new Error('The file is empty.');const h=rows[0].map(x=>String(x||'').trim().toLowerCase());const idx=(...names)=>h.findIndex(x=>names.includes(x));const c={name:idx('product name','item name','product'),category:idx('category'),cost:idx('cost price (php)','cost price','cost'),day:idx('day shift price (php)','day shift price','selling price (php)','selling price','price'),night:idx('night shift price (php)','night shift price'),stock:idx('opening stock','stock','quantity'),low:idx('low stock alert','low stock alert at','low at'),unit:idx('unit'),sku:idx('sku (optional)','sku'),barcode:idx('barcode (optional)','barcode'),desc:idx('description (optional)','description')};if(c.name<0||c.category<0||c.stock<0)throw new Error('Required columns are missing. Use the Rabanandz Inventory Import Template.');const parsed=rows.slice(1).filter(r=>r[c.name]&&String(r[c.name]).trim()).map(r=>({name:String(r[c.name]).trim(),category:String(r[c.category]||'General').trim()||'General',cost:c.cost>=0?Number(r[c.cost]||0):0,dayPrice:c.day>=0?Number(r[c.day]||0):0,nightPrice:c.night>=0&&r[c.night]!==''?Number(r[c.night]):Number(r[c.day]||0),stock:Number(r[c.stock]||0),low:c.low>=0?Number(r[c.low]||5):5,unit:c.unit>=0?String(r[c.unit]||'unit'):'unit',sku:c.sku>=0?String(r[c.sku]||'').trim():'',barcode:c.barcode>=0?String(r[c.barcode]||'').trim():'',description:c.desc>=0?String(r[c.desc]||''):''}));for(const x of parsed){if(!Number.isFinite(x.dayPrice)||!Number.isFinite(x.nightPrice)||!Number.isFinite(x.cost)||!Number.isInteger(x.stock)||!Number.isInteger(x.low)||x.dayPrice<0||x.nightPrice<0||x.cost<0||x.stock<0||x.low<0)throw new Error('Check prices, costs, and stock values. Prices/cost must be 0 or more; stock and low-stock alert must be whole numbers.');}if(!parsed.length)throw new Error('No product rows were found below the header.');return parsed;}
+  window.previewInventoryImport=async function(){if(!requireAdmin('inventory import'))return;const file=$('inventoryImportFile').files[0];if(!file){alert('Choose an Excel or CSV file first.');return;}try{let rows;if(/\.xlsx$/i.test(file.name))rows=await parseXlsx(file);else rows=parseCsv(await file.text());parsedImport=normalizeImportRows(rows);$('importPreview').innerHTML=`<div class="moneygrid"><div class="moneybox"><small>Products to import</small><b>${parsedImport.length}</b></div><div class="moneybox"><small>New categories</small><b>${new Set(parsedImport.map(x=>x.category).filter(c=>!window.categories.includes(c))).size}</b></div><div class="moneybox"><small>Duplicate matches</small><b>${parsedImport.filter(x=>window.items.some(y=>(x.sku&&y.sku===x.sku)||(!x.sku&&y.name.toLowerCase()===x.name.toLowerCase()&&y.category===x.category))).length}</b></div></div><div class="tablewrap"><table><thead><tr><th>Product</th><th>Category</th><th>Day</th><th>Night</th><th>Stock</th><th>SKU</th></tr></thead><tbody>${parsedImport.slice(0,12).map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.category)}</td><td>${money(x.dayPrice)}</td><td>${money(x.nightPrice)}</td><td>${x.stock}</td><td>${esc(x.sku)}</td></tr>`).join('')}</tbody></table></div>${parsedImport.length>12?`<p class="sub">Showing first 12 of ${parsedImport.length} products.</p>`:''}<button class="btn" style="margin-top:10px" onclick="confirmInventoryImport()">Confirm import</button>`;}catch(err){$('importPreview').innerHTML=`<p class="negative">${esc(err.message)}</p>`;}};
+  window.confirmInventoryImport=function(){if(!requireAdmin('inventory import'))return;const mode=$('importDuplicateMode').value;let added=0,updated=0,skipped=0;for(const r of parsedImport){let old=window.items.find(y=>(r.sku&&y.sku===r.sku)||(!r.sku&&y.name.toLowerCase()===r.name.toLowerCase()&&y.category===r.category));if(old){if(mode==='update'){Object.assign(old,{name:r.name,category:r.category,cost:r.cost,dayPrice:r.dayPrice,nightPrice:r.nightPrice,price:r.dayPrice,stock:r.stock,low:r.low,sku:r.sku||old.sku,barcode:r.barcode||old.barcode,unit:r.unit,description:r.description});updated++;}else skipped++;}else{window.items.push({id:'itm-'+Date.now()+'-'+Math.random(),...r,price:r.dayPrice});added++;}if(!window.categories.includes(r.category))window.categories.push(r.category);}logActivity('Inventory import completed',`Added ${added}, updated ${updated}, skipped ${skipped}`);parsedImport=[];$('importPreview').innerHTML=`<div class="pill">Import complete · ${added} added · ${updated} updated · ${skipped} skipped</div>`;persistEnhanced();};
+
+  // Shift handover and closing calculations.
+  function renderHandover(){if(!$('handoverForm'))return;const shift=activeShift(),date=today();$('handoverDate').value=date;$('handoverFrom').value=shift;$('handoverTo').value=shift==='Day Shift'?'Night Shift':'Day Shift';$('handoverActiveShift').textContent=shift;$('handoverExpectedCash').textContent=money(drawerExpected(date,shift));$('handoverGcash').textContent=money(currentGcashBalance());$('handoverCash').value=drawerExpected(date,shift).toFixed(2);$('handoverGcashActual').value=currentGcashBalance().toFixed(2);$('handoverOutgoing').value=extra.currentOperator?.name||'';$('handoverCount').textContent=extra.handovers.length+' records';$('handoverRows').innerHTML=extra.handovers.map(h=>`<div class="rowitem"><div class="grow"><b>${esc(h.from)} → ${esc(h.to)} · ${h.date}</b><small>Outgoing ${esc(h.outgoing||'—')} · Incoming ${esc(h.incoming||'—')} · Cash ${money(h.cash)} (difference ${money(h.cashDifference||0)}) · GCash ${money(h.gcash)} (difference ${money(h.gcashDifference||0)}) · ${esc(h.notes||'No notes')}</small></div></div>`).join('')||'<div class="empty">No handovers recorded yet.</div>';}
+  if($('handoverForm'))$('handoverForm').onsubmit=e=>{e.preventDefault();const h={id:String(Date.now()),date:$('handoverDate').value,from:$('handoverFrom').value,to:$('handoverTo').value,outgoing:$('handoverOutgoing').value.trim(),incoming:$('handoverIncoming').value.trim(),cash:Number($('handoverCash').value),gcash:Number($('handoverGcashActual').value),expectedCash:drawerExpected($('handoverDate').value,$('handoverFrom').value),cashDifference:Number($('handoverCash').value)-drawerExpected($('handoverDate').value,$('handoverFrom').value),gcashDifference:Number($('handoverGcashActual').value)-currentGcashBalance(),notes:$('handoverNotes').value.trim()};extra.handovers.unshift(h);logActivity('Shift handover recorded',h.from+' → '+h.to+' · Cash '+money(h.cash)+' · GCash '+money(h.gcash));$('handoverNotes').value='';persistEnhanced();alert('Shift handover saved.');};
+  window.closingNumbers=function(date,shift,opening){const expected=drawerExpected(date,shift,opening);const n={shiftSales:(window.sales||[]).filter(x=>x.date===date&&x.shift===shift).reduce((a,x)=>a+Number(x.total||0),0),gcashSales:(window.sales||[]).filter(x=>x.date===date&&x.shift===shift&&x.paymentMethod==='GCash').reduce((a,x)=>a+Number(x.total||0),0),shiftExpenses:(window.expenses||[]).filter(x=>x.date===date&&x.shift===shift).reduce((a,x)=>a+Number(x.amount||0),0),wholeDayExpenses:(window.expenses||[]).filter(x=>x.date===date&&x.shift==='Whole Day').reduce((a,x)=>a+Number(x.amount||0),0),expected};return n;};
+
+  // Activity and supporting settings render.
+  function renderExtraViews(){
+    if($('operatorBtn'))$('operatorBtn').textContent=activeOperatorLabel();
+    if($('currentOperatorLabel'))$('currentOperatorLabel').textContent=activeOperatorLabel();
+    if($('dayStart'))$('dayStart').value=extra.dayStart;
+    if($('adminPinInput'))$('adminPinInput').value='';
+    if($('gcashServiceShift')){$('gcashServiceShift').value=activeShift();$('gcashServiceShift').disabled=true;}
+    if($('nightStart'))$('nightStart').value=extra.nightStart;
+    if($('settingsActiveShift'))$('settingsActiveShift').textContent=activeShift();
+    renderFeeTiers();
+    if($('addonRows'))$('addonRows').innerHTML=extra.addOns.map(a=>`<div class="rowitem"><div class="grow"><b>${esc(a.name)}</b><small>${money(a.price)}</small></div><button class="btn ghost" onclick="deleteAddon('${a.id}')">Delete</button></div>`).join('')||'<div class="empty">No add-ons added yet.</div>';
+    renderCashDrawer();renderHandover();
+    if($('activityRows')){$('activityCount').textContent=extra.activity.length+' records';$('activityRows').innerHTML=extra.activity.slice(0,150).map(x=>`<div class="rowitem"><div class="grow"><b>${esc(x.action)}</b><small>${new Date(x.date).toLocaleString()} · ${esc(x.operator)} (${esc(x.role)})${x.detail?' · '+esc(x.detail):''}</small></div></div>`).join('')||'<div class="empty">No activity logged yet.</div>';}
+  }
+  window.renderExtraViews=renderExtraViews;
+  window.showPage=function(page){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===page));document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.page===page));if(page==='daily')window.renderDaily?.();if(page==='monthly')window.renderMonthly?.();if(page==='closing'){window.renderClosing?.();renderCashDrawer();}if(page==='gcash')window.renderGcash?.();if(page==='settings'||page==='handover'||page==='activity')renderExtraViews();if(page==='sales'){renderPosProducts();renderPosCart();}};
+  // Apply dual-price display to product inventory lists.
+  window.renderItems=function(){if(!$('itemRows'))return;const q=$('itemSearch').value.toLowerCase(),cat=$('itemCategoryFilter').value,arr=window.items.filter(x=>x.name.toLowerCase().includes(q)&&(!cat||x.category===cat));$('itemRows').innerHTML=arr.length?arr.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.category)}</td><td>${x.stock}</td><td>${money(x.cost)}</td><td>${money(x.dayPrice??x.price)} / ${money(x.nightPrice??x.price)}</td><td>${x.low}</td><td class="actions"><button class="btn ghost" onclick="openItemModal('${x.id}')">Edit</button><button class="btn ghost" onclick="delItem('${x.id}')">Delete</button></td></tr>`).join(''):'<tr><td colspan="7">No items found.</td></tr>';};
+  window.renderEmployees=function(){if(!$('employeeRows'))return;$('employeeRows').innerHTML=window.employees.map(e=>{const records=window.utang.filter(x=>x.employeeId===e.id),balance=records.reduce((a,x)=>a+x.balance,0);return `<div class="rowitem"><div class="grow"><b>${esc(e.name)}</b><small>${esc(e.contact||'No contact')} · ${esc(e.role||'Cashier')} · ${e.pin?'PIN enabled':'No PIN'} · Outstanding: ${money(balance)}</small></div><button class="btn secondary" onclick="showPage('utang')">Debt tracker</button><button class="btn ghost" onclick="openEmployeeModal('${e.id}')">Edit</button><button class="btn ghost" onclick="deleteEmployeeEnhanced('${e.id}')">Delete</button></div>`}).join('')||'<div class="empty">No employees added yet.</div>';};
+  window.deleteEmployeeEnhanced=function(id){if(!requireAdmin('employee deletion'))return;const e=window.employees.find(x=>x.id===id);if(!e)return;if(!confirm('Delete '+e.name+'?'))return;window.employees=window.employees.filter(x=>x.id!==id);logActivity('Employee deleted',e.name);persistEnhanced();};
+  window.renderInventory=function(){if(!$('inventoryRows'))return;let units=window.items.reduce((a,x)=>a+x.stock,0),value=window.items.reduce((a,x)=>a+x.stock*x.cost,0),low=window.items.filter(x=>x.stock<=x.low);$('invUnits').textContent=units;$('invValue').textContent=money(value);$('invLow').textContent=low.length;$('invProducts').textContent=window.items.length;$('inventoryRows').innerHTML=window.items.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.category)}</td><td>${x.stock}</td><td>${money(x.cost)}</td><td>${money(x.dayPrice??x.price)} / ${money(x.nightPrice??x.price)}</td><td>${money(x.stock*x.cost)}</td><td>${x.stock<=x.low?'<span class="pill">Low</span>':'<span class="pill">In stock</span>'}</td></tr>`).join('')||'<tr><td colspan="7">No products added yet.</td></tr>';};
+  window.renderSales=function(){if(!$('salesRows'))return;$('salesCount').textContent=window.sales.length+' records';$('salesRows').innerHTML=window.sales.length?window.sales.map(s=>`<tr><td>${s.date}</td><td>${esc(s.shift||'Unassigned')}${s.priceShift?' · '+esc(s.priceShift)+' price':''}</td><td>${esc(s.paymentMethod||'Cash')}</td><td>${esc(s.itemName)}</td><td>${s.qty}</td><td>${money(s.unitPrice)}</td><td><b>${money(s.total)}</b></td><td class="actions"><button class="btn ghost" onclick="deleteSale('${s.id}')">Void</button></td></tr>`).join(''):'<tr><td colspan="8">No sales yet.</td></tr>';};
+  window.deleteExpense=function(id){if(!requireAdmin('expense deletion'))return;const x=window.expenses.find(v=>v.id===id);if(!x||!confirm('Delete expense '+x.name+'?'))return;window.expenses=window.expenses.filter(v=>v.id!==id);logActivity('Expense deleted',x.name+' · '+money(x.amount));persistEnhanced();};
+  window.deleteSale=function(id){if(!requireAdmin('voiding sales'))return;const s=window.sales.find(x=>x.id===id);if(!s)return;const reason=prompt('Reason for voiding this sale:');if(reason===null||!reason.trim())return;if(!confirm('Void this sale and return its stock?'))return;const it=window.items.find(x=>x.id===s.itemId);if(it)it.stock+=s.qty;window.sales=window.sales.filter(x=>x.id!==id);logActivity('Sale voided',s.itemName+' × '+s.qty+' · '+reason.trim());persistEnhanced();};
+
+  const baseDaily=window.renderDaily,baseMonthly=window.renderMonthly;
+  window.renderDaily=function(){if(typeof baseDaily==='function')baseDaily();const date=$('dailyDate')?.value||today(),fees=(window.gcashEntries||[]).filter(x=>x.date===date).reduce((a,x)=>a+Number(x.fee||0),0);if($('dailySummary'))$('dailySummary').insertAdjacentHTML('afterbegin',`<div class="moneybox"><small>GCash service fee income</small><b>${money(fees)}</b></div>`);};
+  window.renderMonthly=function(){if(typeof baseMonthly==='function')baseMonthly();const month=$('monthDate')?.value||today().slice(0,7),fees=(window.gcashEntries||[]).filter(x=>(x.date||'').startsWith(month)).reduce((a,x)=>a+Number(x.fee||0),0);if($('monthlySummary'))$('monthlySummary').insertAdjacentHTML('afterbegin',`<div class="moneybox"><small>GCash service fee income</small><b>${money(fees)}</b></div>`);};
+
+  // Backup includes all new settings and operations data; old backups remain restorable.
+  const oldBackup=$('backupBtn')?.onclick;
+  if($('backupBtn'))$('backupBtn').onclick=()=>{if(!requireAdmin('backups'))return;const data={app:'Rabanandz Eatery',version:3,exportedAt:new Date().toISOString(),items:window.items,categories:window.categories,sales:window.sales,employees:window.employees,utang:window.utang,salary:window.salary,expenses:window.expenses,shiftClosings:window.shiftClosings,gcashEntries:window.gcashEntries,gcashOpeningBalance:window.gcashOpeningBalance,appExtras:extra};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='rabanandz-eatery-backup-'+today()+'.json';a.click();URL.revokeObjectURL(url);logActivity('Backup downloaded','Version 3');};
+  if($('restoreBtn'))$('restoreBtn').onclick=()=>{if(!requireAdmin('restoring backups'))return;const f=$('restoreFile').files[0];if(!f){alert('Choose a backup file first.');return;}if(!confirm('Restore will replace current records in this browser. Download a backup first. Continue?'))return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!['MyStore','Rabanandz Eatery'].includes(d.app)||!Array.isArray(d.items)||!Array.isArray(d.sales))throw Error('Invalid backup');for(const k of ['items','categories','sales','employees','utang','salary','expenses','shiftClosings','gcashEntries'])if(Array.isArray(d[k]))localStorage.setItem('mystore_'+k,JSON.stringify(d[k]));if(d.gcashOpeningBalance!==undefined)localStorage.setItem('mystore_gcashOpeningBalance',JSON.stringify(d.gcashOpeningBalance));if(d.appExtras)localStorage.setItem('mystore_appExtras',JSON.stringify(d.appExtras));alert('Backup restored. Reload the app to apply the restored data.');location.reload();}catch(err){alert('Could not restore backup: '+err.message);}};r.readAsText(f);};
+
+  // Update legacy form handlers to use automatic shift and dynamic product prices.
+  window.renderSalesForm=function(){if(!$('quickSaleForm'))return;const s=activeShift();const opts=window.items.map(x=>`<option value="${x.id}">${esc(x.name)} · ${money(shiftPrice(x,s))} · Stock ${x.stock}</option>`).join('');$('quickSaleForm').innerHTML=`<form id="quickForm"><div class="formrow"><select class="field" id="quickItem" required>${opts||'<option value="">Add items first</option>'}</select><input class="field" id="quickQty" type="number" min="1" value="1" required style="max-width:100px"></div><div class="formrow"><input class="field" id="quickDate" type="date" value="${today()}" required><span class="pill">${s} · automatic</span></div><input class="field" id="quickNote" placeholder="Optional note"><button class="btn">Record sale</button></form>`;$('quickForm').onsubmit=e=>{e.preventDefault();if(!requireAdmin('quick sale'))return;const id=$('quickItem').value,item=window.items.find(x=>x.id===id),qty=Number($('quickQty').value);if(!item||qty<1||qty>item.stock){alert('Check the selected item and available quantity.');return;}const unit=shiftPrice(item,s),sale={id:String(Date.now()),itemId:id,itemName:item.name,qty,unitPrice:unit,unitCost:item.cost,total:unit*qty,cost:item.cost*qty,date:$('quickDate').value,shift:s,note:$('quickNote').value,paymentMethod:'Cash',cashDrawerTracked:false};item.stock-=qty;window.sales.unshift(sale);logActivity('Quick sale recorded',item.name+' × '+qty);persistEnhanced();};};
+
+  window.saveGcashOpeningBalance=function(){if(!requireAdmin('GCash opening balance changes'))return;const v=Number($('gcashOpeningBalance').value);if(!Number.isFinite(v)||v<0){alert('Enter a valid starting balance.');return;}window.gcashOpeningBalance=v;logActivity('GCash opening balance updated',money(v));persistEnhanced();};
+  window.deleteGcashEntry=function(id){if(!requireAdmin('GCash record deletion'))return;if(!confirm('Delete this GCash entry?'))return;window.gcashEntries=window.gcashEntries.filter(x=>x.id!==id);logActivity('GCash record deleted',id);persistEnhanced();};
+  window.delItem=function(id){if(!requireAdmin('product deletion'))return;const item=window.items.find(x=>x.id===id);if(!item||!confirm('Delete '+item.name+'? Existing sales history will remain.'))return;window.items=window.items.filter(x=>x.id!==id);logActivity('Product deleted',item.name);persistEnhanced();};
+  window.renameCategory=function(i){if(!requireAdmin('category changes'))return;const old=window.categories[i];const v=prompt('New category name:',old);if(!v||!v.trim())return;window.categories[i]=v.trim();window.items.forEach(x=>{if(x.category===old)x.category=v.trim();});logActivity('Category renamed',old+' → '+v.trim());persistEnhanced();};
+  window.deleteCategory=function(i){if(!requireAdmin('category deletion'))return;const c=window.categories[i];if(window.items.some(x=>x.category===c)){alert('Move or delete the items in this category first.');return;}if(confirm('Delete '+c+'?')){window.categories.splice(i,1);logActivity('Category deleted',c);persistEnhanced();}};
+  if($('categoryForm'))$('categoryForm').onsubmit=e=>{e.preventDefault();if(!requireAdmin('category changes'))return;const c=$('categoryName').value.trim();if(c&&!window.categories.some(x=>x.toLowerCase()===c.toLowerCase())){window.categories.push(c);logActivity('Category added',c);} $('categoryName').value='';persistEnhanced();};
+  if($('gcashServiceForm'))$('gcashServiceForm').onsubmit=e=>{e.preventDefault();if(!requireAdmin('manual GCash service entries'))return;const type=$('gcashServiceType').value,amount=Number($('gcashServiceAmount').value),fee=Number($('gcashServiceFee').value),cash=type==='Customer Cash In'?amount+fee:amount-fee;if(amount<=0||feeFor(amount)===null||fee<0||(type==='Customer Cash Out'&&fee>amount)){alert('Enter an amount with a configured service fee range in Settings.');return;}if(type==='Customer Cash Out'&&drawerExpected($('gcashServiceDate').value,activeShift())<cash){alert('Not enough cash is available in the drawer for this cash-out.');return;}if(type==='Customer Cash In'&&currentGcashBalance()<amount){alert('GCash balance is insufficient for this cash-in.');return;}const balanceDelta=type==='Customer Cash In'?-amount:amount;const date=$('gcashServiceDate').value,shift=activeShift();window.gcashEntries.unshift({id:String(Date.now())+Math.random(),type,amount,cashAmount:cash,fee,balanceDelta,date,shift,note:$('gcashServiceNote').value.trim(),combinedTransaction:false,cashDrawerTracked:true});recordCashMovement(type==='Customer Cash In'?'in':'out',cash,'GCash service cash flow',type,date,shift,true);logActivity('Manual GCash service entry',type+' · '+money(amount)+' · Fee '+money(fee));$('gcashServiceAmount').value='';$('gcashServiceNote').value='';const f=feeFor(amount);$('gcashServiceFee').value=f===null?'':f;window.updateGcashServicePreview();persistEnhanced();};
+
+  // Existing GCash service form keeps working and now gets automatic shared fee suggestion.
+  if($('gcashServiceAmount')){$('gcashServiceAmount').addEventListener('input',()=>{const f=feeFor(Number($('gcashServiceAmount').value));$('gcashServiceFee').value=f===null?'':f;});}
+  window.updateGcashServicePreview=function(){const type=$('gcashServiceType')?.value||'Customer Cash In',amount=Number($('gcashServiceAmount')?.value||0),suggested=amount?feeFor(amount):null;if($('gcashServiceFee'))$('gcashServiceFee').value=suggested===null?'':suggested;const fee=suggested===null?0:suggested,cash=type==='Customer Cash In'?amount+fee:amount-fee,delta=type==='Customer Cash In'?-amount:amount;$('gcashServicePreview').innerHTML=`<div class="moneybox"><small>Service fee</small><b>${suggested===null&&amount?'Rate not set':money(fee)}</b></div><div class="moneybox"><small>Customer ${type==='Customer Cash In'?'pays in cash':'receives cash'}</small><b>${money(cash)}</b></div><div class="moneybox"><small>GCash balance ${delta<0?'decreases':'increases'}</small><b>${money(Math.abs(delta))}</b></div>`;};
+
+  // Automatic shift refresh; cart prices remain locked at their original selected price.
+  window.renderAll=function(){
+    window.renderPosProducts();window.renderPosCart();window.fillCategorySelects?.();window.fillEmployeeSelects?.();window.renderSalesForm();window.renderItems();window.renderCategories?.();window.renderInventory();window.renderSales();window.renderEmployees?.();window.renderUtang?.();window.renderSalary?.();window.renderHome?.();window.renderDaily?.();window.renderMonthly?.();window.renderExpenses?.();window.renderClosing?.();window.renderGcash();renderExtraViews();
+  };
+  const oldShift=activeShift();setInterval(()=>{const s=activeShift();if(s!==activeShiftCache){activeShiftCache=s;window.renderPosProducts();renderExtraViews();}},15000);activeShiftCache=oldShift;
+  // Replace app persistence once all overridden renderers exist.
+  window.persist=function(){
+    if(typeof basePersist==='function'){
+      // Persist base arrays without calling the old renderAll routine twice.
+      ['items','categories','sales','employees','utang','salary','expenses','shiftClosings','gcashEntries','gcashOpeningBalance'].forEach(k=>{try{localStorage.setItem('mystore_'+k,JSON.stringify(window[k]));}catch{}});
+    }
+    saveExtra();
+    window.renderAll();
+  };
+  // Initial UI state and hooks.
+  if($('saleShift'))$('saleShift').value=activeShift();
+  if($('dayStart'))$('dayStart').value=extra.dayStart;
+  if($('nightStart'))$('nightStart').value=extra.nightStart;
+  $('closingDate')&&($('closingDate').value=today());
+  $('closingShift')&&($('closingShift').value=activeShift());
+  if($('gcashServiceShift')){$('gcashServiceShift').value=activeShift();$('gcashServiceShift').disabled=true;}
+  if($('openingCash'))$('openingCash').value=openingFor(today(),activeShift());
+  ['closingDate','closingShift'].forEach(id=>$(id)?.addEventListener('change',()=>{const d=$('closingDate').value,s=$('closingShift').value;$('openingCash').value=openingFor(d,s);if(window.updateClosingPreview)window.updateClosingPreview();}));
+  if($('closingDate'))['closingDate','closingShift','openingCash'].forEach(id=>$(id)?.addEventListener('input',()=>{if(window.updateClosingPreview)window.updateClosingPreview();}));
+  if($('closingForm'))$('closingForm').onsubmit=e=>{e.preventDefault();const date=$('closingDate').value,shift=$('closingShift').value,opening=Number($('openingCash').value),counted=Number($('countedCash').value),expected=drawerExpected(date,shift);if(extra.cashOpenings.find(x=>x.date===date&&x.shift===shift)===undefined&&opening>0)extra.cashOpenings.push({id:String(Date.now()),date,shift,amount:opening,operator:extra.currentOperator?.name||'Owner'});const c={id:String(Date.now()),date,shift,opening,counted,sales:(window.sales||[]).filter(x=>x.date===date&&x.shift===shift).reduce((a,x)=>a+x.total,0),expenses:(window.expenses||[]).filter(x=>x.date===date&&x.shift===shift).reduce((a,x)=>a+x.amount,0),expected,counted,difference:counted-expected,note:$('closingNote').value.trim()};window.shiftClosings.unshift(c);logActivity('Shift closed',shift+' · expected '+money(expected)+' · counted '+money(counted));$('countedCash').value='';$('closingNote').value='';persist();alert('Shift closing saved.');};
+  // Initialize values and updated renderers.
+  window.renderAll();
+  if(!extra.initialized){logActivity('Enhanced POS enabled','Unified checkout, shift prices, cash drawer and handover enabled');extra.initialized=true;saveExtra();}
+})();
+
+</script>
+</body></html>
