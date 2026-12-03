@@ -266,28 +266,63 @@ body.pos-mode #sales .pos-screen-title{margin-top:0!important}
 body{position:relative;isolation:isolate;background:#f7efe5}
 body::before{
   content:"";position:fixed;z-index:0;pointer-events:none;
-  width:clamp(300px,76vmin,900px);height:clamp(300px,76vmin,900px);
+  width:var(--watermark-diameter, min(72vw,80vmin,1000px));
+  height:var(--watermark-diameter, min(72vw,80vmin,1000px));
   left:50%;top:53%;transform:translate(-50%,-50%);
   background:url("rabanads-eatery-logo.gif") center/contain no-repeat;
-  border-radius:50%;opacity:.105;mix-blend-mode:multiply;
-  animation:rabanadsWatermarkFloat 54s ease-in-out infinite alternate;
+  border-radius:50%;opacity:var(--watermark-opacity,.10);mix-blend-mode:multiply;
+  animation:var(--watermark-animation,rabanadsWatermarkFloat 54s ease-in-out infinite alternate);
 }
+body.watermark-off::before{display:none}
 .app{position:relative;z-index:1;background:transparent}
 .layout,.layout main{background:transparent}
 .section{background:transparent}
 /* Keep the watermark understated on the focused cashier screen. */
-body.pos-mode::before{opacity:.065;width:clamp(280px,68vmin,760px)}
+body.pos-mode::before{opacity:var(--watermark-pos-opacity,.062);width:var(--watermark-diameter, min(72vw,80vmin,1000px))}
 @keyframes rabanadsWatermarkFloat{
   from{transform:translate(-50%,-50%) rotate(-5deg) scale(.98)}
   to{transform:translate(-50%,-50%) rotate(5deg) scale(1.02)}
 }
 @media(max-width:700px){
-  body::before{width:92vw;height:92vw;top:54%;opacity:.09}
-  body.pos-mode::before{width:88vw;height:88vw;opacity:.055}
+  body::before{width:var(--watermark-diameter,min(92vw,92vmin));height:var(--watermark-diameter,min(92vw,92vmin));top:54%;opacity:var(--watermark-opacity,.10)}
+  body.pos-mode::before{width:var(--watermark-diameter,min(88vw,88vmin));height:var(--watermark-diameter,min(88vw,88vmin));opacity:var(--watermark-pos-opacity,.06)}
 }
 @media(prefers-reduced-motion:reduce){
   body::before{animation:none;background-image:url("rabanads-eatery-logo.png")}
 }
+
+
+/* Appearance controls: background watermark and app-wide text size */
+.appearance-panel{overflow:hidden}
+.appearance-setting-block{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:17px 0;border-top:1px solid var(--line)}
+.appearance-setting-block:first-of-type{border-top:0}
+.appearance-block-column{display:block}
+.appearance-setting-copy{min-width:0}
+.appearance-setting-copy b{display:block;font-size:14px;color:var(--ink)}
+.appearance-setting-copy small{display:block;font-size:11px;color:var(--muted);line-height:1.5;margin-top:4px}
+.appearance-switch{display:inline-flex;align-items:center;gap:9px;flex:0 0 auto;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:99px;padding:6px 12px 6px 7px;font-size:11px;font-weight:800}
+.appearance-switch span{width:34px;height:20px;border-radius:99px;background:#b7a899;position:relative;display:block;transition:.2s}
+.appearance-switch span:after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:white;transition:.2s;box-shadow:0 1px 3px #0002}
+.appearance-switch[aria-pressed="true"]{background:var(--green-soft);border-color:#d7b998;color:var(--green)}
+.appearance-switch[aria-pressed="true"] span{background:var(--green)}
+.appearance-switch[aria-pressed="true"] span:after{left:17px}
+.appearance-choice-grid{display:grid;gap:10px;margin-top:13px}
+.appearance-choice-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.appearance-choice-grid.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.appearance-choice{min-width:0;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:12px 8px;border:1px solid var(--line);border-radius:15px;background:var(--surface-2);color:var(--ink);font-size:12px;transition:.15s}
+.appearance-choice:hover{border-color:var(--gold);transform:translateY(-1px)}
+.appearance-choice[aria-pressed="true"]{border:2px solid var(--green-2);background:var(--surface);box-shadow:0 0 0 3px #8b4c2414}
+.appearance-choice small{font-size:9px;color:var(--muted)}
+.watermark-choice-icon{display:block;width:48px;height:48px;border-radius:50%;background:url('rabanads-eatery-logo.png') center/contain no-repeat;opacity:.35}
+.watermark-choice-icon.small{width:28px;height:28px}.watermark-choice-icon.medium{width:40px;height:40px}.watermark-choice-icon.large{width:52px;height:52px}
+.appearance-choice .sample{font-family:'Manrope',sans-serif;line-height:1.1;color:var(--green-2)}
+.appearance-choice .sample.small{font-size:16px}.appearance-choice .sample.medium{font-size:19px}.appearance-choice .sample.normal{font-size:23px}.appearance-choice .sample.large{font-size:27px}.appearance-choice .sample.xlarge{font-size:31px}
+.appearance-range-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.appearance-range-head output{font-size:13px;font-weight:800;color:var(--green);background:var(--green-soft);border-radius:10px;padding:7px 11px}
+.appearance-range{width:100%;margin:17px 0 5px;accent-color:var(--green)}
+.appearance-preview-note{margin:8px 0 15px;padding:12px 14px;border-radius:13px;background:var(--surface-2);color:var(--muted);font-size:11px;line-height:1.5}
+@media(max-width:760px){.appearance-choice-grid.five{grid-template-columns:repeat(3,minmax(0,1fr))}.appearance-choice-grid.three{gap:7px}.appearance-choice{min-height:82px;padding:9px 5px}.appearance-setting-block{gap:10px}.appearance-setting-copy small{max-width:100%}}
+@media(max-width:420px){.appearance-choice-grid.five{grid-template-columns:repeat(2,minmax(0,1fr))}.appearance-setting-block:not(.appearance-block-column){align-items:flex-start;flex-direction:column}.appearance-switch{align-self:flex-end}}
 
 </style>
 </head>
@@ -466,7 +501,26 @@ body.pos-mode::before{opacity:.065;width:clamp(280px,68vmin,760px)}
 </section>
 <section class="section" id="utang"><div class="welcome"><h1>Employee Utang</h1><p>Track employee advances or credit and record payments.</p></div><div class="panel"><h2>Record employee utang</h2><form id="utangForm"><div class="formrow"><select class="field" id="utangEmployee" required=""></select><input class="field" id="utangAmount" min=".01" placeholder="Amount (₱)" required="" step=".01" type="number"/></div><div class="formrow"><input class="field" id="utangDate" required="" type="date"/><input class="field" id="utangNote" placeholder="Note (optional)"/></div><button class="btn">Add utang</button></form></div><div class="panel"><div class="panelhead"><div><h2>Employee debt trackers</h2><div class="sub">Each employee has a separate balance and payment history.</div></div><span class="pill" id="utangOutstanding">₱0.00</span></div><div id="utangRows"></div></div></section>
 <section class="section" id="salary"><div class="welcome"><h1>Employee Salary</h1><p>Record salary payments and see payment history.</p></div><div class="panel"><h2>Record salary payment</h2><form id="salaryForm"><div class="formrow"><select class="field" id="salaryEmployee" required=""></select><input class="field" id="salaryAmount" min=".01" placeholder="Amount (₱)" required="" step=".01" type="number"/></div><div class="formrow"><input class="field" id="salaryDate" required="" type="date"/><input class="field" id="salaryPeriod" placeholder="Period (e.g. Nov 1–15)"/></div><button class="btn">Save salary payment</button></form></div><div class="panel"><h2>Salary history</h2><div id="salaryRows"></div></div></section>
-<section class="section" id="settings"><div class="welcome"><div><h1>Store settings</h1><p>Set the default cashier shift and manage your shift-based prices.</p></div></div><div class="panel"><div class="panelhead"><div><h2>Manual shift selection</h2><div class="sub">Shifts do not change automatically based on the time.</div></div><span class="pill" id="settingsActiveShift">Day Shift</span></div><p class="sub" style="margin:0 0 14px">During operation, choose <b>Day Shift</b> or <b>Night Shift</b> using the buttons at the top of the cashier screen. The active selection is saved on this device and is recorded with each sale.</p><label for="defaultShiftSelect">Select active shift</label><select class="field" id="defaultShiftSelect"><option value="Day Shift">Day Shift</option><option value="Night Shift">Night Shift</option></select><button class="btn" onclick="saveShiftSettings()" type="button" style="margin-top:12px">Apply selected shift</button></div><div class="panel"><h2>Shift-based product prices</h2><p class="sub">Set the Day Shift and Night Shift selling prices for each product under Products &amp; Pricing. Selecting a shift in the cashier header updates the displayed product prices. Existing order lines keep their selected price.</p></div><div class="panel"><div class="panelhead"><div><h2>GCash service fee rates</h2><div class="sub">One shared fee schedule for Cash In and Cash Out in the cashier POS.</div></div></div><form id="gcashFeeRuleForm"><div class="formrow"><div><label for="gcashFeeMin">Minimum GCash amount (₱)</label><input class="field" id="gcashFeeMin" type="number" min="0" step="0.01" required/></div><div><label for="gcashFeeMax">Maximum GCash amount (₱)</label><input class="field" id="gcashFeeMax" type="number" min="0" step="0.01" required/></div><div><label for="gcashFeeValue">Service fee (₱)</label><input class="field" id="gcashFeeValue" type="number" min="0" step="0.01" required/></div></div><button class="btn" type="submit">+ Add fee range</button></form><div id="gcashFeeRuleRows" style="margin-top:14px"></div><p class="sub">The starting ranges are editable examples. Add more ranges for amounts not yet covered. POS Cash In / Cash Out cannot be added until an amount matches a fee range.</p></div></section><section class="section" id="backup"><div class="welcome"><h1>Backup &amp; Restore</h1><p>Save your store records to a file and restore them on another device.</p></div><div class="panel"><h2>Backup data</h2><p class="sub">Download your products, categories, sales, employee records, utang, salary history, and expenses.</p><button class="btn" id="backupBtn">Download backup</button></div><div class="panel"><h2>Restore data</h2><p class="sub">Restoring replaces the current records in this browser. Download a backup first if you need to keep them.</p><input accept=".json,application/json" class="field" id="restoreFile" type="file"/><button class="btn" id="restoreBtn" style="margin-top:10px">Restore backup</button></div></section>
+<section class="section" id="settings"><div class="welcome"><div><h1>Store settings</h1><p>Customize the app display, readability, and store preferences.</p></div></div>
+<div class="panel appearance-panel"><div class="panelhead"><div><h2>Appearance &amp; readability</h2><div class="sub">These preferences apply across the dashboard, POS, inventory, GCash, accounts, reports, and other pages.</div></div><span class="pill">Saved on this device</span></div>
+  <div class="appearance-setting-block"><div class="appearance-setting-copy"><b>Background logo watermark</b><small>Show the circular Rabanad’s Eatery logo behind each page.</small></div><button id="watermarkEnabledButton" class="appearance-switch" type="button" aria-pressed="true" onclick="setWatermarkEnabled(!appearanceSettings.watermarkEnabled)"><span></span><b id="watermarkEnabledLabel">On</b></button></div>
+  <div class="appearance-setting-block appearance-block-column"><div class="appearance-setting-copy"><b>Background logo size</b><small>Choose how large the animated circular logo appears behind the content.</small></div><div class="appearance-choice-grid three" id="watermarkSizeChoices">
+    <button type="button" class="appearance-choice" data-watermark-size="small" onclick="setWatermarkSize('small')"><span class="watermark-choice-icon small"></span><b>Small</b></button>
+    <button type="button" class="appearance-choice" data-watermark-size="medium" onclick="setWatermarkSize('medium')"><span class="watermark-choice-icon medium"></span><b>Medium</b><small>Recommended</small></button>
+    <button type="button" class="appearance-choice" data-watermark-size="large" onclick="setWatermarkSize('large')"><span class="watermark-choice-icon large"></span><b>Large</b></button>
+  </div></div>
+  <div class="appearance-setting-block appearance-block-column"><div class="appearance-range-head"><div class="appearance-setting-copy"><b>Background logo opacity</b><small>Adjust how visible the watermark appears. POS remains more subtle for cashier readability.</small></div><output id="watermarkOpacityValue">10%</output></div><input id="watermarkOpacityInput" class="appearance-range" type="range" min="3" max="20" step="1" value="10" oninput="setWatermarkOpacity(this.value)"/></div>
+  <div class="appearance-setting-block"><div class="appearance-setting-copy"><b>Background logo animation</b><small>Use a slow, gentle motion. Turn off to keep the logo still.</small></div><button id="watermarkAnimationButton" class="appearance-switch" type="button" aria-pressed="true" onclick="setWatermarkAnimation(!appearanceSettings.watermarkAnimation)"><span></span><b id="watermarkAnimationLabel">On</b></button></div>
+  <div class="appearance-setting-block appearance-block-column"><div class="appearance-setting-copy"><b>Text size</b><small>Adjust text throughout menus, buttons, product cards, forms, and page content. Receipt print sizing stays optimized for paper.</small></div><div class="appearance-choice-grid five" id="textSizeChoices">
+    <button type="button" class="appearance-choice text-choice" data-text-size="Small" onclick="setAppTextSize('Small')"><strong class="sample small">Aa</strong><b>Small</b></button>
+    <button type="button" class="appearance-choice text-choice" data-text-size="Medium" onclick="setAppTextSize('Medium')"><strong class="sample medium">Aa</strong><b>Medium</b></button>
+    <button type="button" class="appearance-choice text-choice" data-text-size="Normal" onclick="setAppTextSize('Normal')"><strong class="sample normal">Aa</strong><b>Normal</b></button>
+    <button type="button" class="appearance-choice text-choice" data-text-size="Large" onclick="setAppTextSize('Large')"><strong class="sample large">Aa</strong><b>Large</b></button>
+    <button type="button" class="appearance-choice text-choice" data-text-size="Extra Large" onclick="setAppTextSize('Extra Large')"><strong class="sample xlarge">Aa</strong><b>Extra Large</b></button>
+  </div></div>
+  <div class="appearance-preview-note"><b>Preview tip:</b> Try Large or Extra Large on your tablet. Cards and lists will wrap where needed; some wide tables may scroll horizontally.</div>
+  <button class="btn secondary" type="button" onclick="resetAppearanceSettings()">Reset appearance settings</button>
+</div><div class="panel"><div class="panelhead"><div><h2>Manual shift selection</h2><div class="sub">Shifts do not change automatically based on the time.</div></div><span class="pill" id="settingsActiveShift">Day Shift</span></div><p class="sub" style="margin:0 0 14px">During operation, choose <b>Day Shift</b> or <b>Night Shift</b> using the buttons at the top of the cashier screen. The active selection is saved on this device and is recorded with each sale.</p><label for="defaultShiftSelect">Select active shift</label><select class="field" id="defaultShiftSelect"><option value="Day Shift">Day Shift</option><option value="Night Shift">Night Shift</option></select><button class="btn" onclick="saveShiftSettings()" type="button" style="margin-top:12px">Apply selected shift</button></div><div class="panel"><h2>Shift-based product prices</h2><p class="sub">Set the Day Shift and Night Shift selling prices for each product under Products &amp; Pricing. Selecting a shift in the cashier header updates the displayed product prices. Existing order lines keep their selected price.</p></div><div class="panel"><div class="panelhead"><div><h2>GCash service fee rates</h2><div class="sub">One shared fee schedule for Cash In and Cash Out in the cashier POS.</div></div></div><form id="gcashFeeRuleForm"><div class="formrow"><div><label for="gcashFeeMin">Minimum GCash amount (₱)</label><input class="field" id="gcashFeeMin" type="number" min="0" step="0.01" required/></div><div><label for="gcashFeeMax">Maximum GCash amount (₱)</label><input class="field" id="gcashFeeMax" type="number" min="0" step="0.01" required/></div><div><label for="gcashFeeValue">Service fee (₱)</label><input class="field" id="gcashFeeValue" type="number" min="0" step="0.01" required/></div></div><button class="btn" type="submit">+ Add fee range</button></form><div id="gcashFeeRuleRows" style="margin-top:14px"></div><p class="sub">The starting ranges are editable examples. Add more ranges for amounts not yet covered. POS Cash In / Cash Out cannot be added until an amount matches a fee range.</p></div></section><section class="section" id="backup"><div class="welcome"><h1>Backup &amp; Restore</h1><p>Save your store records to a file and restore them on another device.</p></div><div class="panel"><h2>Backup data</h2><p class="sub">Download your products, categories, sales, employee records, utang, salary history, and expenses.</p><button class="btn" id="backupBtn">Download backup</button></div><div class="panel"><h2>Restore data</h2><p class="sub">Restoring replaces the current records in this browser. Download a backup first if you need to keep them.</p><input accept=".json,application/json" class="field" id="restoreFile" type="file"/><button class="btn" id="restoreBtn" style="margin-top:10px">Restore backup</button></div></section>
 </main></div><footer>Rabanad’s Eatery · Local-first store management</footer></div>
 <div class="modalback" id="itemModal"><div class="modal"><h2 id="itemModalTitle">Add item</h2><form id="itemForm"><input id="itemId" type="hidden"/><label>Item name</label><input class="field" id="itemName" required=""/><label>Category</label><select class="field" id="itemCategory" required=""></select><div class="formrow"><div><label>Quantity in stock</label><input class="field" id="itemStock" min="0" required="" step="1" type="number"/></div><div><label>Low stock alert at</label><input class="field" id="itemLow" min="0" required="" step="1" type="number" value="5"/></div></div><div class="formrow"><div><label>Day shift selling price (₱)</label><input class="field" id="itemPrice" min="0" required="" step=".01" type="number"/></div><div><label>Night shift selling price (₱)</label><input class="field" id="itemNightPrice" min="0" required="" step=".01" type="number"/></div></div><div class="modalactions"><button class="btn secondary" onclick="closeModal('itemModal')" type="button">Cancel</button><button class="btn">Save item</button></div></form></div></div>
 <div class="modalback" id="employeeModal"><div class="modal"><h2 id="employeeModalTitle">Add employee</h2><form id="employeeForm"><input id="employeeId" type="hidden"/><label>Employee name</label><input class="field" id="employeeName" required=""/><label>Contact (optional)</label><input class="field" id="employeeContact"/><div class="modalactions"><button class="btn secondary" onclick="closeModal('employeeModal')" type="button">Cancel</button><button class="btn">Save employee</button></div></form></div></div>
@@ -477,18 +531,86 @@ const themeRoot=document.documentElement;
 function applyStoreTheme(theme){themeRoot.dataset.theme=theme;localStorage.setItem('mystore_theme',theme);const b=document.getElementById('themeToggle');if(b)b.textContent=theme==='dark'?'☀ Day mode':'☾ Night mode';const m=document.getElementById('themeColorMeta');if(m)m.content=theme==='dark'?'#21110a':'#4b1f0c'}
 applyStoreTheme(localStorage.getItem('mystore_theme')||'light');
 const $=id=>document.getElementById(id), today=()=>new Date().toLocaleDateString('en-CA'), money=n=>'₱'+Number(n||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
-const keys=['items','categories','sales','employees','utang','salary','expenses','shiftClosings','gcashEntries','gcashOpeningBalance','gcashFeeRules','dayShiftStart','nightShiftStart','heldOrders','activeShift','defaultShift','externalGroups','externalPeople','externalDebts'];
+const keys=['items','categories','sales','employees','utang','salary','expenses','shiftClosings','gcashEntries','gcashOpeningBalance','gcashFeeRules','dayShiftStart','nightShiftStart','heldOrders','activeShift','defaultShift','externalGroups','externalPeople','externalDebts','appearanceSettings'];
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('mystore_'+k))??d}catch{return d}},save=(k,v)=>localStorage.setItem('mystore_'+k,JSON.stringify(v));
-let items=load('items',[]),categories=load('categories',['General','Food','Beverages','Household']),sales=load('sales',[]),employees=load('employees',[]),utang=load('utang',[]),salary=load('salary',[]),expenses=load('expenses',[]),shiftClosings=load('shiftClosings',[]),gcashEntries=load('gcashEntries',[]),gcashOpeningBalance=Number(load('gcashOpeningBalance',0)||0),gcashFeeRules=load('gcashFeeRules',[{min:5,max:99,fee:5},{min:100,max:299,fee:10}]),dayShiftStart=load('dayShiftStart','06:00'),nightShiftStart=load('nightShiftStart','18:00'),heldOrders=load('heldOrders',[]),defaultShift=load('defaultShift','Day Shift'),activeShift=load('activeShift',load('defaultShift','Day Shift')),externalGroups=load('externalGroups',[]),externalPeople=load('externalPeople',[]),externalDebts=load('externalDebts',[]);
+let items=load('items',[]),categories=load('categories',['General','Food','Beverages','Household']),sales=load('sales',[]),employees=load('employees',[]),utang=load('utang',[]),salary=load('salary',[]),expenses=load('expenses',[]),shiftClosings=load('shiftClosings',[]),gcashEntries=load('gcashEntries',[]),gcashOpeningBalance=Number(load('gcashOpeningBalance',0)||0),gcashFeeRules=load('gcashFeeRules',[{min:5,max:99,fee:5},{min:100,max:299,fee:10}]),dayShiftStart=load('dayShiftStart','06:00'),nightShiftStart=load('nightShiftStart','18:00'),heldOrders=load('heldOrders',[]),defaultShift=load('defaultShift','Day Shift'),activeShift=load('activeShift',load('defaultShift','Day Shift')),externalGroups=load('externalGroups',[]),externalPeople=load('externalPeople',[]),externalDebts=load('externalDebts',[]),appearanceSettings=load('appearanceSettings',{watermarkEnabled:true,watermarkSize:'medium',watermarkOpacity:10,watermarkAnimation:true,textSize:'Normal'});
 if(!['Day Shift','Night Shift'].includes(defaultShift))defaultShift='Day Shift';if(!['Day Shift','Night Shift'].includes(activeShift))activeShift=defaultShift;
-function persist(){keys.forEach(k=>save(k,({items,categories,sales,employees,utang,salary,expenses,shiftClosings,gcashEntries,gcashOpeningBalance,gcashFeeRules,dayShiftStart,nightShiftStart,heldOrders,activeShift,defaultShift,externalGroups,externalPeople,externalDebts})[k]));renderAll()}
+function persist(){keys.forEach(k=>save(k,({items,categories,sales,employees,utang,salary,expenses,shiftClosings,gcashEntries,gcashOpeningBalance,gcashFeeRules,dayShiftStart,nightShiftStart,heldOrders,activeShift,defaultShift,externalGroups,externalPeople,externalDebts,appearanceSettings})[k]));renderAll()}
 function feeForGcashAmount(amount){let n=Number(amount);let rule=[...gcashFeeRules].sort((a,b)=>Number(a.min)-Number(b.min)).find(r=>n>=Number(r.min)&&n<=Number(r.max));return rule?Number(rule.fee):null}
 function renderGcashFeeRules(){let el=$('gcashFeeRuleRows');if(!el)return;let rows=gcashFeeRules.map((r,i)=>({r,i})).sort((a,b)=>Number(a.r.min)-Number(b.r.min));el.innerHTML=rows.length?rows.map(({r,i})=>`<div class="rowitem" style="gap:8px;flex-wrap:wrap"><div class="grow"><b>${money(r.min)} – ${money(r.max)}</b><small>Service fee: ${money(r.fee)}</small></div><button class="btn ghost" type="button" onclick="editGcashFeeRule(${i})">Edit</button><button class="btn ghost" type="button" onclick="deleteGcashFeeRule(${i})">Delete</button></div>`).join(''):'<div class="empty">No fee ranges configured. Add a range before using GCash services in POS.</div>'}
 function addGcashFeeRule(){let min=Number($('gcashFeeMin').value),max=Number($('gcashFeeMax').value),fee=Number($('gcashFeeValue').value);if(!Number.isFinite(min)||!Number.isFinite(max)||!Number.isFinite(fee)||min<0||max<min||fee<0){alert('Enter a valid fee range and service fee.');return}if(gcashFeeRules.some(r=>min<=Number(r.max)&&max>=Number(r.min))){alert('This amount range overlaps an existing range. Please edit the existing range or choose a non-overlapping range.');return}gcashFeeRules.push({min,max,fee});$('gcashFeeRuleForm').reset();persist();renderGcashFeeRules()}
 function editGcashFeeRule(i){let r=gcashFeeRules[i];if(!r)return;let min=prompt('Minimum amount (₱):',r.min);if(min===null)return;let max=prompt('Maximum amount (₱):',r.max);if(max===null)return;let fee=prompt('Service fee (₱):',r.fee);if(fee===null)return;min=Number(min);max=Number(max);fee=Number(fee);if(!Number.isFinite(min)||!Number.isFinite(max)||!Number.isFinite(fee)||min<0||max<min||fee<0){alert('Enter valid amounts.');return}if(gcashFeeRules.some((x,j)=>j!==i&&min<=Number(x.max)&&max>=Number(x.min))){alert('This amount range overlaps another range.');return}gcashFeeRules[i]={min,max,fee};persist();renderGcashFeeRules()}
 function deleteGcashFeeRule(i){if(!confirm('Delete this GCash fee range?'))return;gcashFeeRules.splice(i,1);persist();renderGcashFeeRules()}
 $('gcashFeeRuleForm').onsubmit=e=>{e.preventDefault();addGcashFeeRule()};
-function showPage(page){document.body.classList.remove('nav-open');document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===page));const navPage=['externalCompanyPage','externalPersonPage'].includes(page)?'externalAccounts':page;document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.page===navPage));document.body.classList.toggle('pos-mode',page==='sales');if(page==='sales'){refreshActiveShift();renderPosProducts();renderPosCart();renderHeldOrders()}if(page==='salesHistory')renderSales();if(page==='daily')renderDaily();if(page==='monthly')renderMonthly();if(page==='closing')renderClosing();if(page==='gcash')renderGcash();if(['externalAccounts','externalCompanyPage','externalPersonPage'].includes(page)){fillExternalPersonSelects();renderExternalAccounts();renderExternalCompanyPage();renderExternalPersonPage()}if(page==='settings'){renderShiftSettings();renderGcashFeeRules()}window.scrollTo(0,0)}
+
+const APP_TEXT_SCALES={'Small':0.90,'Medium':0.95,'Normal':1,'Large':1.10,'Extra Large':1.20};
+const WATERMARK_DIAMETERS={small:'min(50vw,58vmin,700px)',medium:'min(72vw,80vmin,1000px)',large:'min(95vw,102vmin,1300px)'};
+let currentAppTextScale=1;
+function normalizeAppearanceSettings(){
+  if(!appearanceSettings||typeof appearanceSettings!=='object')appearanceSettings={};
+  appearanceSettings={watermarkEnabled:appearanceSettings.watermarkEnabled!==false,watermarkSize:['small','medium','large'].includes(appearanceSettings.watermarkSize)?appearanceSettings.watermarkSize:'medium',watermarkOpacity:Math.min(20,Math.max(3,Number(appearanceSettings.watermarkOpacity??10)||10)),watermarkAnimation:appearanceSettings.watermarkAnimation!==false,textSize:Object.prototype.hasOwnProperty.call(APP_TEXT_SCALES,appearanceSettings.textSize)?appearanceSettings.textSize:'Normal'};
+}
+function collectTextElements(root){
+  if(!root)return [];
+  const found=new Set();
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue&&n.nodeValue.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});
+  while(walker.nextNode()){const el=walker.currentNode.parentElement;if(el)found.add(el)}
+  if(root.querySelectorAll)root.querySelectorAll('input,select,textarea').forEach(el=>found.add(el));
+  if(root.matches&&root.matches('input,select,textarea'))found.add(root);
+  return [...found];
+}
+function scaleTextElements(root=document.body){
+  const scale=APP_TEXT_SCALES[appearanceSettings.textSize]||1;
+  for(const el of collectTextElements(root)){
+    if(el.closest('script,style,svg,canvas,.receipt,.receipt *'))continue;
+    let base=Number(el.dataset.appFontBase||0);
+    if(!base){
+      const current=parseFloat(getComputedStyle(el).fontSize)||14;
+      const parent=el.parentElement;
+      const parentBase=Number(parent?.dataset?.appFontBase||0);
+      const parentCurrent=parent?parseFloat(getComputedStyle(parent).fontSize)||0:0;
+      const inheritedScaled=parentBase>0&&Math.abs(parentCurrent-parentBase*currentAppTextScale)<1.2&&Math.abs(current-parentCurrent)<1.2;
+      base=inheritedScaled?current/currentAppTextScale:current;
+      el.dataset.appFontBase=String(Math.max(8,Math.min(80,base)));
+    }
+    el.style.setProperty('font-size',`calc(${el.dataset.appFontBase}px * var(--app-text-scale, 1))`,'important');
+  }
+}
+function applyAppearanceSettings(){
+  normalizeAppearanceSettings();
+  const root=document.documentElement;
+  const scale=APP_TEXT_SCALES[appearanceSettings.textSize]||1;
+  root.style.setProperty('--app-text-scale',String(scale));
+  root.style.setProperty('--watermark-diameter',WATERMARK_DIAMETERS[appearanceSettings.watermarkSize]);
+  root.style.setProperty('--watermark-opacity',(appearanceSettings.watermarkOpacity/100).toFixed(3));
+  root.style.setProperty('--watermark-pos-opacity',Math.max(.018,appearanceSettings.watermarkOpacity/100*.62).toFixed(3));
+  root.style.setProperty('--watermark-animation',appearanceSettings.watermarkAnimation?'rabanadsWatermarkFloat 54s ease-in-out infinite alternate':'none');
+  document.body.classList.toggle('watermark-off',!appearanceSettings.watermarkEnabled);
+  root.dataset.textSize=appearanceSettings.textSize.toLowerCase().replace(/\s+/g,'-');
+  scaleTextElements(document.body);
+  currentAppTextScale=scale;
+  renderAppearanceSettings();
+}
+function renderAppearanceSettings(){
+  if(!$('watermarkEnabledButton'))return;
+  const a=appearanceSettings;
+  const toggle=(id,labelId,on)=>{const b=$(id);b?.setAttribute('aria-pressed',String(on));if($(labelId))$(labelId).textContent=on?'On':'Off'};
+  toggle('watermarkEnabledButton','watermarkEnabledLabel',a.watermarkEnabled);
+  toggle('watermarkAnimationButton','watermarkAnimationLabel',a.watermarkAnimation);
+  document.querySelectorAll('[data-watermark-size]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.watermarkSize===a.watermarkSize)));
+  document.querySelectorAll('[data-text-size]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.textSize===a.textSize)));
+  if($('watermarkOpacityInput'))$('watermarkOpacityInput').value=a.watermarkOpacity;
+  if($('watermarkOpacityValue'))$('watermarkOpacityValue').textContent=a.watermarkOpacity+'%';
+}
+function saveAppearanceSettings(){save('appearanceSettings',appearanceSettings);applyAppearanceSettings()}
+function setWatermarkEnabled(v){appearanceSettings.watermarkEnabled=!!v;saveAppearanceSettings()}
+function setWatermarkAnimation(v){appearanceSettings.watermarkAnimation=!!v;saveAppearanceSettings()}
+function setWatermarkSize(v){if(!['small','medium','large'].includes(v))return;appearanceSettings.watermarkSize=v;saveAppearanceSettings()}
+function setWatermarkOpacity(v){const n=Math.min(20,Math.max(3,Number(v)||10));appearanceSettings.watermarkOpacity=n;save('appearanceSettings',appearanceSettings);document.documentElement.style.setProperty('--watermark-opacity',(n/100).toFixed(3));document.documentElement.style.setProperty('--watermark-pos-opacity',Math.max(.018,n/100*.62).toFixed(3));if($('watermarkOpacityValue'))$('watermarkOpacityValue').textContent=n+'%'}
+function setAppTextSize(v){if(!Object.prototype.hasOwnProperty.call(APP_TEXT_SCALES,v))return;appearanceSettings.textSize=v;save('appearanceSettings',appearanceSettings);applyAppearanceSettings()}
+function resetAppearanceSettings(){if(!confirm('Reset logo watermark and text size preferences to their defaults?'))return;appearanceSettings={watermarkEnabled:true,watermarkSize:'medium',watermarkOpacity:10,watermarkAnimation:true,textSize:'Normal'};saveAppearanceSettings()}
+
+function showPage(page){document.body.classList.remove('nav-open');document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===page));const navPage=['externalCompanyPage','externalPersonPage'].includes(page)?'externalAccounts':page;document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.page===navPage));document.body.classList.toggle('pos-mode',page==='sales');if(page==='sales'){refreshActiveShift();renderPosProducts();renderPosCart();renderHeldOrders()}if(page==='salesHistory')renderSales();if(page==='daily')renderDaily();if(page==='monthly')renderMonthly();if(page==='closing')renderClosing();if(page==='gcash')renderGcash();if(['externalAccounts','externalCompanyPage','externalPersonPage'].includes(page)){fillExternalPersonSelects();renderExternalAccounts();renderExternalCompanyPage();renderExternalPersonPage()}if(page==='settings'){renderAppearanceSettings();renderShiftSettings();renderGcashFeeRules()}applyAppearanceSettings();window.scrollTo(0,0)}
 document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
 
 function closeModal(id){$(id).classList.remove('show')}
@@ -657,9 +779,9 @@ function importInventoryFile(){let file=$('inventoryImportFile')?.files?.[0];if(
 if(ext==='csv'){let reader=new FileReader();reader.onload=()=>{let text=String(reader.result||''),rows=text.split(/\r?\n/).filter(Boolean).map(line=>line.split(',').map(v=>v.trim().replace(/^"|"$/g,'')));processRows(rows)};reader.readAsText(file);return}
 if(ext==='xlsx'||ext==='xls'){if(!window.XLSX){if(status)status.textContent='Excel reader is unavailable. Export the workbook as CSV and upload the CSV file, or reconnect to load the Excel reader.';alert('Excel reader is not available. Please export this workbook as CSV and import the CSV.');return}let reader=new FileReader();reader.onload=e=>{let book=XLSX.read(e.target.result,{type:'array'}),sheet=book.Sheets[book.SheetNames[0]],rows=XLSX.utils.sheet_to_json(sheet,{header:1,defval:''});processRows(rows)};reader.readAsArrayBuffer(file);return}alert('Choose an .xlsx, .xls or .csv file.')}
 
-function renderAll(){renderPosProducts();renderPosCart();fillCategorySelects();renderGcashFeeRules();fillEmployeeSelects();renderSalesForm();renderItems();renderSales();renderCategories();renderInventory();renderSales();renderEmployees();fillExternalPersonSelects();renderExternalAccounts();renderExternalCompanyPage();renderExternalPersonPage();renderUtang();renderSalary();renderHome();renderDaily();renderMonthly();renderExpenses();renderClosing();renderGcash()}
-$('backupBtn').onclick=()=>{let data={app:'Rabanandz Eatery',version:3,exportedAt:new Date().toISOString(),items,categories,sales,employees,utang,salary,expenses,shiftClosings,gcashEntries,gcashOpeningBalance,dayShiftStart,nightShiftStart,heldOrders,activeShift,defaultShift,externalGroups,externalPeople,externalDebts};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='rabanandz-eatery-backup-'+today()+'.json';a.click();URL.revokeObjectURL(url)};
-$('restoreBtn').onclick=()=>{let f=$('restoreFile').files[0];if(!f){alert('Choose a backup file first.');return}if(!confirm('Restore will replace the current MyStore records. Continue?'))return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!['MyStore','Rabanandz Eatery'].includes(d.app)||!Array.isArray(d.items)||!Array.isArray(d.sales))throw Error('Invalid backup');items=d.items;categories=Array.isArray(d.categories)?d.categories:[];sales=d.sales;employees=Array.isArray(d.employees)?d.employees:[];utang=Array.isArray(d.utang)?d.utang:[];salary=Array.isArray(d.salary)?d.salary:[];expenses=Array.isArray(d.expenses)?d.expenses:[];shiftClosings=Array.isArray(d.shiftClosings)?d.shiftClosings:[];gcashEntries=Array.isArray(d.gcashEntries)?d.gcashEntries:[];gcashOpeningBalance=Number(d.gcashOpeningBalance||0);dayShiftStart=d.dayShiftStart||'06:00';nightShiftStart=d.nightShiftStart||'18:00';heldOrders=Array.isArray(d.heldOrders)?d.heldOrders:[];defaultShift=['Day Shift','Night Shift'].includes(d.defaultShift)?d.defaultShift:'Day Shift';activeShift=['Day Shift','Night Shift'].includes(d.activeShift)?d.activeShift:defaultShift;externalGroups=Array.isArray(d.externalGroups)?d.externalGroups:[];externalPeople=Array.isArray(d.externalPeople)?d.externalPeople:[];externalDebts=Array.isArray(d.externalDebts)?d.externalDebts:[];persist();alert('Backup restored successfully.')}catch(err){alert('Could not restore this file. Please choose a valid Rabanandz Eatery backup.')}};r.readAsText(f)};
+function renderAll(){renderPosProducts();renderPosCart();fillCategorySelects();renderGcashFeeRules();fillEmployeeSelects();renderSalesForm();renderItems();renderSales();renderCategories();renderInventory();renderSales();renderEmployees();fillExternalPersonSelects();renderExternalAccounts();renderExternalCompanyPage();renderExternalPersonPage();renderUtang();renderSalary();renderHome();renderDaily();renderMonthly();renderExpenses();renderClosing();renderGcash();applyAppearanceSettings()}
+$('backupBtn').onclick=()=>{let data={app:'Rabanandz Eatery',version:3,exportedAt:new Date().toISOString(),items,categories,sales,employees,utang,salary,expenses,shiftClosings,gcashEntries,gcashOpeningBalance,dayShiftStart,nightShiftStart,heldOrders,activeShift,defaultShift,externalGroups,externalPeople,externalDebts,appearanceSettings};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='rabanandz-eatery-backup-'+today()+'.json';a.click();URL.revokeObjectURL(url)};
+$('restoreBtn').onclick=()=>{let f=$('restoreFile').files[0];if(!f){alert('Choose a backup file first.');return}if(!confirm('Restore will replace the current MyStore records. Continue?'))return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!['MyStore','Rabanandz Eatery'].includes(d.app)||!Array.isArray(d.items)||!Array.isArray(d.sales))throw Error('Invalid backup');items=d.items;categories=Array.isArray(d.categories)?d.categories:[];sales=d.sales;employees=Array.isArray(d.employees)?d.employees:[];utang=Array.isArray(d.utang)?d.utang:[];salary=Array.isArray(d.salary)?d.salary:[];expenses=Array.isArray(d.expenses)?d.expenses:[];shiftClosings=Array.isArray(d.shiftClosings)?d.shiftClosings:[];gcashEntries=Array.isArray(d.gcashEntries)?d.gcashEntries:[];gcashOpeningBalance=Number(d.gcashOpeningBalance||0);dayShiftStart=d.dayShiftStart||'06:00';nightShiftStart=d.nightShiftStart||'18:00';heldOrders=Array.isArray(d.heldOrders)?d.heldOrders:[];defaultShift=['Day Shift','Night Shift'].includes(d.defaultShift)?d.defaultShift:'Day Shift';activeShift=['Day Shift','Night Shift'].includes(d.activeShift)?d.activeShift:defaultShift;externalGroups=Array.isArray(d.externalGroups)?d.externalGroups:[];externalPeople=Array.isArray(d.externalPeople)?d.externalPeople:[];externalDebts=Array.isArray(d.externalDebts)?d.externalDebts:[];appearanceSettings=d.appearanceSettings&&typeof d.appearanceSettings==='object'?d.appearanceSettings:appearanceSettings;persist();alert('Backup restored successfully.')}catch(err){alert('Could not restore this file. Please choose a valid Rabanandz Eatery backup.')}};r.readAsText(f)};
 $('themeToggle').onclick=()=>applyStoreTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
 $('headerDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
 renderAll();refreshActiveShift();renderHeldOrders();

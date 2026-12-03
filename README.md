@@ -27,3 +27,13 @@ icons use a still frame of the same artwork for compatibility.
 
 ANIMATED BACKGROUND WATERMARK UPDATE
 A large circular animated Rabanad’s logo now sits behind every app page as a low-opacity watermark. The POS uses a lower opacity for readability. The watermark respects reduced-motion settings by using the still logo image.
+
+
+## Appearance settings update
+- Background logo watermark can be switched on/off.
+- Watermark size options: Small, Medium, Large.
+- Watermark opacity is adjustable; POS opacity remains lower for cashier readability.
+- Background logo animation can be enabled/disabled.
+- App-wide text size options: Small, Medium, Normal, Large, Extra Large.
+- Appearance preferences save automatically in local storage and are included in backup exports.
+- Receipt print typography is intentionally kept at its dedicated paper-friendly sizing.
