@@ -1,14 +1,14 @@
 {
   "id": "./",
-  "name": "Rabanandz Eatery",
-  "short_name": "Rabanandz",
-  "description": "Rabanandz Eatery inventory, cashier, sales reports, employee debt and salary tracker.",
+  "name": "Rabanad’s Eatery",
+  "short_name": "Rabanad’s",
+  "description": "Rabanad’s Eatery inventory, cashier, sales reports, employee debt and salary tracker.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f7f7f5",
-  "theme_color": "#64745f",
+  "background_color": "#f7f0e5",
+  "theme_color": "#4b1f0c",
   "icons": [
     {
       "src": "./icon-192.png",
