@@ -317,28 +317,46 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.
   const salesSection=$('sales');
   if(salesSection){
     salesSection.innerHTML=`
-      <div class="welcome"><h1>Sales / Unified POS</h1><p>Store products and GCash services in one order and one receipt.</p></div>
-      <div class="stats"><div class="card stat"><small>Active shift · automatic</small><strong id="activeShiftLabel">—</strong></div><div class="card stat"><small>Current GCash balance</small><strong id="posGcashBalance">₱0.00</strong></div><div class="card stat"><small>Cash drawer · active shift</small><strong id="posCashBalance">₱0.00</strong></div><div class="card stat"><small>Items in current order</small><strong id="posItemCount">0</strong></div></div>
-      <div class="posgrid"><div>
-        <div class="panel"><div class="panelhead"><div><h2>Store products</h2><div class="sub">Prices switch automatically with the active shift.</div></div><span class="pill" id="activePriceShift">Day Shift prices</span></div>
-          <input class="field" id="posSearch" placeholder="Search products..." oninput="renderPosProducts()"><div id="posCategoryChips" class="toolbar"></div><div id="posProducts" class="productgrid"></div>
-          <div class="panelhead" style="margin-top:18px"><div><h2>Available add-ons</h2><div class="sub">Tap an extra to add it to this order.</div></div></div><div id="posAddOns" class="productgrid"></div>
-        </div>
-        <div class="panel"><div class="panelhead"><h2>Held orders</h2><span class="pill" id="heldOrderCount">0 saved</span></div><div id="heldOrderRows"></div></div>
-      </div><div>
-        <div class="panel"><div class="panelhead"><div><h2>Current order</h2><div class="sub">Product and GCash services can be combined.</div></div><button class="btn ghost" onclick="clearCart()">Clear</button></div>
-          <div id="posCart"><div class="empty">No items added yet.</div></div>
-          <div class="checkout"><div class="checkoutline"><span>Total quantity</span><b id="posQtyTotal">0</b></div><div class="checkoutline"><span>Store subtotal</span><b id="posSubtotal">₱0.00</b></div>
-            <label class="sub" for="posServiceMode">GCash service (optional)</label><select class="field" id="posServiceMode" onchange="updateUnifiedPreview()"><option value="none">Store purchase only</option><option value="cashout">GCash cash-out + store purchase</option><option value="cashin">Cash-in + store purchase</option></select>
-            <div id="posServiceFields"></div><div id="posUnifiedBreakdown"></div>
-            <div id="standardPaymentFields"><label class="sub" for="salePaymentMethod">Payment method</label><select class="field" id="salePaymentMethod" onchange="updateUnifiedPreview()"><option value="Cash">Cash</option><option value="GCash">GCash</option></select><label class="sub" for="cashReceived">Amount received</label><input class="field" id="cashReceived" type="number" min="0" step="0.01" placeholder="Enter amount received" oninput="updateUnifiedPreview()"></div>
-            <div class="checkoutline total"><span>Customer pays / sends</span><b id="posTotal">₱0.00</b></div><div class="checkoutline change"><span id="posReceiveLabel">Change</span><b id="posChange">₱0.00</b></div>
-            <button class="btn" style="width:100%;margin-top:12px" id="completeSaleBtn" onclick="completeUnifiedSale()">Complete transaction & receipt</button><button class="btn secondary" style="width:100%;margin-top:8px" onclick="holdCurrentOrder()">Hold this order</button><div class="sub" id="paymentMessage" style="margin-top:8px">Add products or a GCash service to begin.</div>
+      <div class="welcome pos-welcome">
+        <div class="pos-brand-lockup"><div class="pos-brand-mark">R</div><div><div class="pos-brand-name">Rabanandz Eatery</div><div class="pos-brand-caption">Customer checkout</div></div></div>
+        <div class="pos-head-meta"><div class="pos-shift-chip"><span class="pos-live-dot"></span><span id="activeShiftLabel">—</span><b id="activePriceShift">Day Shift prices</b></div><div class="pos-customer-note">Prices update automatically by shift</div></div>
+      </div>
+      <div class="stats pos-internal-stats"><div class="card stat"><small>Active shift · automatic</small><strong id="activeShiftLabelLegacy">—</strong></div><div class="card stat"><small>Current GCash balance</small><strong id="posGcashBalance">₱0.00</strong></div><div class="card stat"><small>Cash drawer · active shift</small><strong id="posCashBalance">₱0.00</strong></div><div class="card stat"><small>Items in current order</small><strong id="posItemCount">0</strong></div></div>
+      <div class="posgrid">
+        <div class="pos-catalog-column">
+          <div class="panel pos-catalog-panel">
+            <div class="panelhead pos-section-heading"><div><div class="pos-eyebrow">MENU</div><h2>Choose your items</h2><div class="sub">Tap a product to add it to the order.</div></div><span class="pos-count-pill"><span id="posVisibleCount">0</span> products</span></div>
+            <div class="pos-search-wrap"><span class="pos-search-icon">⌕</span><input class="field" id="posSearch" placeholder="Search meals, drinks, snacks…" oninput="renderPosProducts()"></div>
+            <div id="posCategoryChips" class="toolbar pos-category-chips"></div>
+            <div id="posProducts" class="productgrid pos-product-grid"></div>
+            <div class="pos-addons-block"><div class="panelhead pos-section-heading"><div><div class="pos-eyebrow">EXTRAS</div><h2>Popular add-ons</h2></div></div><div id="posAddOns" class="productgrid pos-addon-grid"></div></div>
           </div>
+          <div class="panel pos-held-panel"><div class="panelhead"><div><h2>Held orders</h2><div class="sub">Resume an order saved earlier.</div></div><span class="pill" id="heldOrderCount">0 saved</span></div><div id="heldOrderRows"></div></div>
         </div>
-      </div></div>
-      <div class="panel" id="receiptPanel" style="display:none"><div class="panelhead"><h2>Receipt</h2><button class="btn secondary" onclick="printReceipt()">Print receipt</button></div><div id="receiptContent"></div></div>
-      <div class="panel"><div class="panelhead"><h2>Sales history</h2><span class="pill" id="salesCount">0 records</span></div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Shift</th><th>Payment / service</th><th>Item</th><th>Qty</th><th>Unit price</th><th>Total</th><th></th></tr></thead><tbody id="salesRows"></tbody></table></div></div>`;
+        <div class="pos-checkout-column">
+          <div class="panel pos-order-panel">
+            <div class="pos-order-top"><div><div class="pos-eyebrow">CURRENT SALE</div><h2>Your order</h2><div class="sub">Review items before payment.</div></div><button class="btn ghost pos-clear-btn" onclick="clearCart()">Clear order</button></div>
+            <div id="posCart" class="pos-cart-list"><div class="empty">No items yet. Select products to begin.</div></div>
+            <div class="checkout pos-checkout">
+              <div class="checkoutline pos-sub-line"><span>Quantity</span><b id="posQtyTotal">0</b></div>
+              <div class="checkoutline pos-sub-line"><span>Store subtotal</span><b id="posSubtotal">₱0.00</b></div>
+              <div class="pos-payment-divider"></div>
+              <label class="pos-field-label" for="posServiceMode">Additional GCash service</label>
+              <select class="field pos-select" id="posServiceMode" onchange="updateUnifiedPreview()"><option value="none">No GCash service</option><option value="cashout">GCash cash-out + meal</option><option value="cashin">Cash-in + meal</option></select>
+              <div id="posServiceFields" class="pos-service-fields"></div><div id="posUnifiedBreakdown" class="pos-breakdown"></div>
+              <div id="standardPaymentFields" class="pos-standard-payment"><label class="pos-field-label" for="salePaymentMethod">Payment method</label><select class="field pos-select" id="salePaymentMethod" onchange="updateUnifiedPreview()"><option value="Cash">Cash</option><option value="GCash">GCash</option></select><label class="pos-field-label" for="cashReceived">Amount received</label><input class="field pos-select" id="cashReceived" type="number" min="0" step="0.01" placeholder="Enter amount received" oninput="updateUnifiedPreview()"></div>
+              <div class="pos-grand-total"><span id="posCustomerTotalLabel">Customer pays / sends</span><b id="posTotal">₱0.00</b></div>
+              <div class="pos-change-row"><span id="posReceiveLabel">Change</span><b id="posChange">₱0.00</b></div>
+              <button class="btn pos-complete-btn" id="completeSaleBtn" onclick="completeUnifiedSale()" disabled>Complete transaction <span>→</span></button>
+              <button class="btn secondary pos-hold-btn" onclick="holdCurrentOrder()">Save / hold order</button>
+              <div class="sub pos-payment-message" id="paymentMessage">Add products or a GCash service to begin.</div>
+            </div>
+          </div>
+          <div class="pos-customer-footer"><span>🔒 Secure checkout</span><span>Thank you for choosing Rabanandz Eatery</span></div>
+        </div>
+      </div>
+      <div class="panel pos-receipt-panel" id="receiptPanel" style="display:none"><div class="panelhead"><h2>Receipt</h2><button class="btn secondary" onclick="printReceipt()">Print receipt</button></div><div id="receiptContent"></div></div>
+      <div class="panel pos-sales-history-panel"><div class="panelhead"><div><h2>Sales history</h2><div class="sub">Completed transactions are available in the separate Sales History page.</div></div><span class="pill" id="salesCount">0 records</span></div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Shift</th><th>Payment / service</th><th>Item</th><th>Qty</th><th>Unit price</th><th>Total</th><th></th></tr></thead><tbody id="salesRows"></tbody></table></div></div>`;
   }
 
   // Add dual prices to the existing item editor.
@@ -398,10 +416,11 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.
     $('posCategoryChips').innerHTML=cats.map(c=>`<button class="btn ${((extra.activeCategory||'All')===c)?'':'secondary'}" onclick="setPosCategory('${esc(c)}')">${esc(c)}</button>`).join('');
     const list=(window.items||[]).filter(x=>(!q||x.name.toLowerCase().includes(q))&&((!extra.activeCategory||extra.activeCategory==='All')||x.category===extra.activeCategory));
     const shift=activeShift();
-    $('posProducts').innerHTML=list.map(x=>`<button class="producttile" ${x.stock<=0?'disabled':''} onclick="addToCart('${x.id}')"><b>${esc(x.name)}</b><small>${money(shiftPrice(x,shift))} · ${x.stock} in stock</small></button>`).join('')||'<div class="empty">No products found. Add products in Item List.</div>';
+    $('posProducts').innerHTML=list.map(x=>`<button class="producttile pos-product-card" ${x.stock<=0?'disabled':''} onclick="addToCart('${x.id}')"><span class="pos-product-card-top"><span class="pos-product-category">${esc(x.category||'General')}</span><span class="pos-add-icon">＋</span></span><b>${esc(x.name)}</b><span class="pos-product-price">${money(shiftPrice(x,shift))}</span><small>${x.stock>0?`${x.stock} available`:'Out of stock'}</small></button>`).join('')||'<div class="empty pos-empty-products">No products found. Add products in Item List.</div>';
+    const visibleCount=$('posVisibleCount');if(visibleCount)visibleCount.textContent=list.length;
     $('activeShiftLabel').textContent=shift;$('activePriceShift').textContent=shift+' prices';
     $('posGcashBalance').textContent=money(currentGcashBalance());$('posCashBalance').textContent=money(drawerExpected(today(),shift));
-    $('posAddOns').innerHTML=extra.addOns.map(a=>`<button class="producttile" onclick="addOnToCart('${a.id}')"><b>＋ ${esc(a.name)}</b><small>${money(a.price)} · add-on</small></button>`).join('')||'<div class="sub">No add-ons configured yet. Add them in Settings.</div>';
+    $('posAddOns').innerHTML=extra.addOns.map(a=>`<button class="producttile pos-addon-card" onclick="addOnToCart('${a.id}')"><span class="pos-add-icon">＋</span><b>${esc(a.name)}</b><small>${money(a.price)} · add-on</small></button>`).join('')||'<div class="sub">No add-ons configured yet.</div>';
     renderHeldOrders();
   };
   window.setPosCategory=function(c){extra.activeCategory=c;saveExtra();renderPosProducts();};
@@ -559,7 +578,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.
     if($('activityRows')){$('activityCount').textContent=extra.activity.length+' records';$('activityRows').innerHTML=extra.activity.slice(0,150).map(x=>`<div class="rowitem"><div class="grow"><b>${esc(x.action)}</b><small>${new Date(x.date).toLocaleString()} · ${esc(x.operator)} (${esc(x.role)})${x.detail?' · '+esc(x.detail):''}</small></div></div>`).join('')||'<div class="empty">No activity logged yet.</div>';}
   }
   window.renderExtraViews=renderExtraViews;
-  window.showPage=function(page){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===page));document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.page===page));if(page==='daily')window.renderDaily?.();if(page==='monthly')window.renderMonthly?.();if(page==='closing'){window.renderClosing?.();renderCashDrawer();}if(page==='gcash')window.renderGcash?.();if(page==='settings'||page==='handover'||page==='activity')renderExtraViews();if(page==='sales'){renderPosProducts();renderPosCart();}};
+  window.showPage=function(page){document.body.classList.toggle('cashier-mode',page==='sales');document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===page));document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.page===page));if(page==='daily')window.renderDaily?.();if(page==='monthly')window.renderMonthly?.();if(page==='closing'){window.renderClosing?.();renderCashDrawer();}if(page==='gcash')window.renderGcash?.();if(page==='settings'||page==='handover'||page==='activity')renderExtraViews();if(page==='sales'){renderPosProducts();renderPosCart();}if(page==='salesHistory'){window.renderSales?.();window.filterSalesHistory?.();}};
   // Apply dual-price display to product inventory lists.
   window.renderItems=function(){if(!$('itemRows'))return;const q=$('itemSearch').value.toLowerCase(),cat=$('itemCategoryFilter').value,arr=window.items.filter(x=>x.name.toLowerCase().includes(q)&&(!cat||x.category===cat));$('itemRows').innerHTML=arr.length?arr.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.category)}</td><td>${x.stock}</td><td>${money(x.cost)}</td><td>${money(x.dayPrice??x.price)} / ${money(x.nightPrice??x.price)}</td><td>${x.low}</td><td class="actions"><button class="btn ghost" onclick="openItemModal('${x.id}')">Edit</button><button class="btn ghost" onclick="delItem('${x.id}')">Delete</button></td></tr>`).join(''):'<tr><td colspan="7">No items found.</td></tr>';};
   window.renderEmployees=function(){if(!$('employeeRows'))return;$('employeeRows').innerHTML=window.employees.map(e=>{const records=window.utang.filter(x=>x.employeeId===e.id),balance=records.reduce((a,x)=>a+x.balance,0);return `<div class="rowitem"><div class="grow"><b>${esc(e.name)}</b><small>${esc(e.contact||'No contact')} · ${esc(e.role||'Cashier')} · ${e.pin?'PIN enabled':'No PIN'} · Outstanding: ${money(balance)}</small></div><button class="btn secondary" onclick="showPage('utang')">Debt tracker</button><button class="btn ghost" onclick="openEmployeeModal('${e.id}')">Edit</button><button class="btn ghost" onclick="deleteEmployeeEnhanced('${e.id}')">Delete</button></div>`}).join('')||'<div class="empty">No employees added yet.</div>';};
@@ -618,6 +637,176 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.
   ['closingDate','closingShift'].forEach(id=>$(id)?.addEventListener('change',()=>{const d=$('closingDate').value,s=$('closingShift').value;$('openingCash').value=openingFor(d,s);if(window.updateClosingPreview)window.updateClosingPreview();}));
   if($('closingDate'))['closingDate','closingShift','openingCash'].forEach(id=>$(id)?.addEventListener('input',()=>{if(window.updateClosingPreview)window.updateClosingPreview();}));
   if($('closingForm'))$('closingForm').onsubmit=e=>{e.preventDefault();const date=$('closingDate').value,shift=$('closingShift').value,opening=Number($('openingCash').value),counted=Number($('countedCash').value),expected=drawerExpected(date,shift);if(extra.cashOpenings.find(x=>x.date===date&&x.shift===shift)===undefined&&opening>0)extra.cashOpenings.push({id:String(Date.now()),date,shift,amount:opening,operator:extra.currentOperator?.name||'Owner'});const c={id:String(Date.now()),date,shift,opening,counted,sales:(window.sales||[]).filter(x=>x.date===date&&x.shift===shift).reduce((a,x)=>a+x.total,0),expenses:(window.expenses||[]).filter(x=>x.date===date&&x.shift===shift).reduce((a,x)=>a+x.amount,0),expected,counted,difference:counted-expected,note:$('closingNote').value.trim()};window.shiftClosings.unshift(c);logActivity('Shift closed',shift+' · expected '+money(expected)+' · counted '+money(counted));$('countedCash').value='';$('closingNote').value='';persist();alert('Shift closing saved.');};
+
+  // Separate the cashier screen from the sales history and hide workspace navigation while serving customers.
+  (function setupDedicatedPosAndHistory(){
+    const main=document.querySelector('main');
+    const salesSection=$('sales');
+    if(!main||!salesSection)return;
+    if(!$('salesHistory')){
+      const history=document.createElement('section');history.className='section';history.id='salesHistory';
+      history.innerHTML=`<div class="welcome"><h1>Sales History</h1><p>Review completed transactions separately from the customer-facing POS.</p><div class="toolbar"><input class="field" id="salesHistorySearch" placeholder="Search product or transaction..." oninput="filterSalesHistory()"><select class="field" id="salesHistoryShift" onchange="filterSalesHistory()"><option value="">All shifts</option><option>Day Shift</option><option>Night Shift</option></select><button class="btn secondary" onclick="showPage('sales')">Open POS</button></div></div>`;
+      main.appendChild(history);
+      const panel=salesSection.querySelector('#salesRows')?.closest('.panel');
+      if(panel)history.appendChild(panel);
+      const nav=document.querySelector('nav');
+      if(nav&&!$('salesHistoryNav')){const b=document.createElement('button');b.id='salesHistoryNav';b.className='navbtn';b.dataset.page='salesHistory';b.textContent='▤ Sales History';b.onclick=()=>window.showPage('salesHistory');nav.appendChild(b);}
+    }
+    const welcome=salesSection.querySelector('.welcome');
+    if(welcome&&!$('exitPosBtn')){const b=document.createElement('button');b.id='exitPosBtn';b.className='btn secondary';b.textContent='Exit cashier';b.onclick=()=>{const expected=(extra.adminPin||'').trim();if(expected){const entered=prompt('Admin PIN required to leave the cashier screen:');if(entered===null)return;if(entered!==expected){alert('Incorrect admin PIN.');return;}}else if(!confirm('Leave the customer-facing cashier screen and return to the workspace?'))return;window.showPage('home');};welcome.appendChild(b);}
+    const style=document.createElement('style');style.textContent=`
+      body.cashier-mode{background:var(--bg)}
+      body.cashier-mode .app{max-width:1500px;padding:14px 18px 24px}
+      body.cashier-mode header,body.cashier-mode nav,body.cashier-mode footer{display:none!important}
+      body.cashier-mode .layout{display:block;max-width:none}
+      body.cashier-mode main{width:100%;max-width:none}
+      body.cashier-mode #sales.section.active{display:block;min-height:calc(100vh - 40px)}
+      body.cashier-mode #sales .welcome{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 14px}
+      body.cashier-mode #sales .welcome h1{font-size:26px}
+      body.cashier-mode #sales .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+      body.cashier-mode #sales .posgrid{grid-template-columns:minmax(0,1.25fr) minmax(340px,.85fr);gap:16px}
+      body.cashier-mode #sales .panel{box-shadow:0 5px 22px rgba(30,35,25,.06)}
+      @media(max-width:850px){body.cashier-mode #sales .posgrid{grid-template-columns:1fr}body.cashier-mode #sales .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+      @media(max-width:520px){body.cashier-mode .app{padding:10px}body.cashier-mode #sales .welcome{align-items:flex-start}body.cashier-mode #sales .welcome p{max-width:230px}body.cashier-mode #sales .stats{gap:7px}body.cashier-mode #sales .stat{padding:10px}body.cashier-mode #sales .stat strong{font-size:17px}}
+
+      /* Rabanandz POS visual redesign: tablet-first, customer-facing checkout */
+      body.cashier-mode{--pos-bg:#f3f4ef;--pos-card:#fff;--pos-ink:#202820;--pos-muted:#778174;--pos-line:#e5e9df;--pos-green:#536d4d;--pos-green-dark:#41583d;--pos-soft:#edf2e9;background:var(--pos-bg);color:var(--pos-ink)}
+      body.cashier-mode .app{width:100%;max-width:1680px;padding:22px 28px 28px;margin:0 auto}
+      body.cashier-mode header,body.cashier-mode nav,body.cashier-mode footer{display:none!important}
+      body.cashier-mode .layout{display:block;max-width:none;gap:0}
+      body.cashier-mode main{width:100%;max-width:none}
+      body.cashier-mode #sales.section.active{display:block;min-height:calc(100vh - 50px)}
+      body.cashier-mode #sales .pos-welcome{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:0 0 20px;padding:0 2px 17px;border-bottom:1px solid var(--pos-line)}
+      body.cashier-mode #sales .pos-brand-lockup{display:flex;align-items:center;gap:13px}
+      body.cashier-mode #sales .pos-brand-mark{width:48px;height:48px;border-radius:15px;background:var(--pos-green);color:white;display:grid;place-items:center;font-weight:850;font-size:24px;box-shadow:0 7px 18px #536d4d30}
+      body.cashier-mode #sales .pos-brand-name{font-size:23px;font-weight:800;letter-spacing:-.8px;line-height:1.1}
+      body.cashier-mode #sales .pos-brand-caption{font-size:12px;color:var(--pos-muted);margin-top:4px}
+      body.cashier-mode #sales .pos-head-meta{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+      body.cashier-mode #sales .pos-shift-chip{display:flex;align-items:center;gap:8px;background:#e8efe4;border:1px solid #d8e3d2;color:#3f583b;padding:8px 13px;border-radius:999px;font-size:13px;font-weight:750}
+      body.cashier-mode #sales .pos-shift-chip b{font-size:11px;font-weight:650;color:#6d8067;border-left:1px solid #cbd8c5;padding-left:8px}
+      body.cashier-mode #sales .pos-live-dot{width:8px;height:8px;border-radius:50%;background:#4e9a58;box-shadow:0 0 0 4px #4e9a581c}
+      body.cashier-mode #sales .pos-customer-note{font-size:11px;color:var(--pos-muted)}
+      body.cashier-mode #sales .pos-internal-stats{display:none!important}
+      body.cashier-mode #sales .posgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(365px,.9fr);gap:20px;align-items:start}
+      body.cashier-mode #sales .pos-catalog-column,body.cashier-mode #sales .pos-checkout-column{min-width:0}
+      body.cashier-mode #sales .panel{background:var(--pos-card);border:1px solid var(--pos-line);border-radius:20px;box-shadow:0 8px 30px rgba(39,54,34,.055);padding:22px;margin-bottom:16px;color:var(--pos-ink)}
+      body.cashier-mode #sales .pos-catalog-panel{min-height:550px}
+      body.cashier-mode #sales .pos-section-heading{margin-bottom:16px;align-items:center}
+      body.cashier-mode #sales .pos-eyebrow{font-size:10px;letter-spacing:1.5px;font-weight:800;color:#84927d;margin-bottom:4px}
+      body.cashier-mode #sales h2{font-size:20px;letter-spacing:-.5px;font-weight:780;color:var(--pos-ink)}
+      body.cashier-mode #sales .sub{color:var(--pos-muted)}
+      body.cashier-mode #sales .pos-count-pill{font-size:11px;color:#60745a;background:#f0f4ed;border:1px solid #e0e8da;padding:6px 10px;border-radius:999px;white-space:nowrap}
+      body.cashier-mode #sales .pos-search-wrap{position:relative;margin:12px 0 13px}
+      body.cashier-mode #sales .pos-search-icon{position:absolute;z-index:1;left:15px;top:7px;font-size:25px;line-height:1;color:#899586}
+      body.cashier-mode #sales #posSearch{height:48px;padding:0 16px 0 45px;border-radius:13px;background:#f8faf6;border:1px solid #e6ebe2;color:#202820;font-size:14px}
+      body.cashier-mode #sales #posSearch::placeholder{color:#98a195}
+      body.cashier-mode #sales .pos-category-chips{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;padding:1px 0 10px;margin:0 0 7px;scrollbar-width:thin}
+      body.cashier-mode #sales .pos-category-chips .btn{flex:0 0 auto;border-radius:999px;padding:8px 15px;min-height:36px;background:#f5f7f2;color:#687665;border:1px solid #e4e9e0;font-size:12px;font-weight:700}
+      body.cashier-mode #sales .pos-category-chips .btn:not(.secondary){background:var(--pos-green);border-color:var(--pos-green);color:#fff}
+      body.cashier-mode #sales .pos-product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:11px;margin-top:0}
+      body.cashier-mode #sales .pos-product-card{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;min-height:155px;padding:13px 14px;border-radius:15px;border:1px solid #e6ebe2;background:#fff;box-shadow:0 2px 8px rgba(30,40,25,.025);transition:transform .12s ease,border-color .12s ease,box-shadow .12s ease;gap:5px;color:var(--pos-ink);text-align:left}
+      body.cashier-mode #sales .pos-product-card:hover{transform:translateY(-2px);border-color:#aab99f;background:#fbfdf9;box-shadow:0 7px 18px rgba(45,68,40,.08)}
+      body.cashier-mode #sales .pos-product-card:disabled{opacity:.45;transform:none}
+      body.cashier-mode #sales .pos-product-card-top{display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:7px}
+      body.cashier-mode #sales .pos-product-category{font-size:10px;font-weight:750;color:#77866f;background:#eff3eb;border-radius:999px;padding:4px 8px;max-width:calc(100% - 34px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      body.cashier-mode #sales .pos-add-icon{width:27px;height:27px;display:grid;place-items:center;border-radius:9px;background:#edf3e9;color:var(--pos-green);font-size:19px;font-weight:700}
+      body.cashier-mode #sales .pos-product-card>b{font-size:14px;line-height:1.3;font-weight:750;overflow-wrap:anywhere}
+      body.cashier-mode #sales .pos-product-price{font-size:19px;font-weight:850;letter-spacing:-.4px;color:var(--pos-green-dark);margin-top:auto;padding-top:6px}
+      body.cashier-mode #sales .pos-product-card>small{font-size:11px;color:#8a9585}
+      body.cashier-mode #sales .pos-empty-products{grid-column:1/-1;padding:48px 15px;background:#fafbf8;border:1px dashed #dce4d7;border-radius:14px}
+      body.cashier-mode #sales .pos-addons-block{border-top:1px solid var(--pos-line);margin-top:24px;padding-top:17px}
+      body.cashier-mode #sales .pos-addon-grid{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}
+      body.cashier-mode #sales .pos-addon-card{display:flex;flex-direction:row;align-items:center;gap:9px;min-height:48px;padding:8px 11px;border-radius:12px;text-align:left;background:#fafbf8;border:1px solid #e7ece3;color:var(--pos-ink)}
+      body.cashier-mode #sales .pos-addon-card .pos-add-icon{width:24px;height:24px;flex:0 0 24px}
+      body.cashier-mode #sales .pos-addon-card>b{font-size:12px}
+      body.cashier-mode #sales .pos-addon-card>small{font-size:11px;margin-left:auto;white-space:nowrap}
+      body.cashier-mode #sales .pos-held-panel{padding:17px 20px}
+      body.cashier-mode #sales .pos-held-panel .panelhead{margin-bottom:8px}
+      body.cashier-mode #sales .pos-order-panel{position:sticky;top:16px;padding:0;overflow:hidden}
+      body.cashier-mode #sales .pos-order-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:21px 22px 17px;border-bottom:1px solid var(--pos-line)}
+      body.cashier-mode #sales .pos-clear-btn{font-size:12px;color:#879283}
+      body.cashier-mode #sales .pos-cart-list{padding:8px 22px 0;max-height:30vh;overflow:auto}
+      body.cashier-mode #sales .pos-cart-list:empty{min-height:60px}
+      body.cashier-mode #sales .cartline{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #edf0e9}
+      body.cashier-mode #sales .cartline .grow>b{font-size:13px;font-weight:750;color:#293329}
+      body.cashier-mode #sales .cartline .grow>small{font-size:11px;color:#8b9587}
+      body.cashier-mode #sales .qtytools{gap:7px;flex:0 0 auto}
+      body.cashier-mode #sales .qtytools button{width:32px;height:32px;border-radius:10px;border:1px solid #dfe6da;background:#f7f9f5;color:#4c6547;font-size:17px;font-weight:650}
+      body.cashier-mode #sales .qtytools>b{min-width:20px;text-align:center;font-size:13px}
+      body.cashier-mode #sales .pos-cart-list .empty{padding:28px 10px;color:#929c8e}
+      body.cashier-mode #sales .pos-checkout{border-top:1px solid var(--pos-line);padding:15px 22px 21px;margin:0}
+      body.cashier-mode #sales .pos-sub-line{padding:5px 0;font-size:13px;color:#7b8777}
+      body.cashier-mode #sales .pos-sub-line b{color:#344332}
+      body.cashier-mode #sales .pos-payment-divider{height:1px;background:var(--pos-line);margin:13px 0}
+      body.cashier-mode #sales .pos-field-label{display:block;font-size:11px;font-weight:750;color:#6d796a;margin:10px 0 6px}
+      body.cashier-mode #sales .pos-select{min-height:44px;border-radius:11px;background:#fafbf8;border-color:#e3e9df;color:#283328;font-size:13px}
+      body.cashier-mode #sales .pos-service-fields{margin-top:9px}
+      body.cashier-mode #sales #posServiceFields .sub{font-size:11px;line-height:1.45;margin-top:6px}
+      body.cashier-mode #sales .pos-breakdown .moneygrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
+      body.cashier-mode #sales .pos-breakdown .moneybox{background:#f5f8f2;border:1px solid #e8eee3;border-radius:10px;padding:9px}
+      body.cashier-mode #sales .pos-breakdown .moneybox small{font-size:9px;line-height:1.3;color:#82907d}
+      body.cashier-mode #sales .pos-breakdown .moneybox b{font-size:13px;color:#43583e}
+      body.cashier-mode #sales .pos-standard-payment{margin-top:9px}
+      body.cashier-mode #sales .pos-grand-total{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#edf3e9;border:1px solid #e0e9da;border-radius:13px;padding:13px 14px;margin-top:13px;color:#435a3e;font-size:12px;font-weight:700}
+      body.cashier-mode #sales .pos-grand-total b{font-size:23px;letter-spacing:-.7px;color:#365332;white-space:nowrap}
+      body.cashier-mode #sales .pos-change-row{display:flex;align-items:center;justify-content:space-between;padding:11px 2px;color:#798575;font-size:12px}
+      body.cashier-mode #sales .pos-change-row b{font-size:15px;color:#465e40}
+      body.cashier-mode #sales .pos-complete-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;min-height:52px;margin-top:7px;border-radius:13px;background:var(--pos-green);font-size:14px;font-weight:800;box-shadow:0 5px 14px #536d4d24}
+      body.cashier-mode #sales .pos-complete-btn:not(:disabled):hover{background:var(--pos-green-dark)}
+      body.cashier-mode #sales .pos-complete-btn:disabled{opacity:.42!important;cursor:not-allowed;box-shadow:none}
+      body.cashier-mode #sales .pos-hold-btn{width:100%;min-height:43px;margin-top:8px;border-radius:12px;background:#f0f4ed;color:#52694c}
+      body.cashier-mode #sales .pos-payment-message{font-size:10px;line-height:1.4;margin-top:9px;text-align:center}
+      body.cashier-mode #sales .pos-customer-footer{display:flex;justify-content:space-between;gap:10px;padding:2px 4px 0;color:#90998b;font-size:10px}
+      body.cashier-mode #sales .pos-receipt-panel{margin-top:18px}
+      body.cashier-mode #sales .pos-receipt-panel .receipt{border-radius:8px}
+      body.cashier-mode #sales #exitPosBtn{border-radius:11px;padding:8px 12px;font-size:11px;margin-left:12px;background:#f1f4ee;color:#586e52;border:1px solid #e0e8da}
+      body.cashier-mode #sales .welcome .pos-head-meta{margin-left:auto}
+      body.cashier-mode #sales .pos-order-panel .checkoutline.total,body.cashier-mode #sales .pos-order-panel .checkoutline.change{display:none}
+      body.cashier-mode #sales .pos-held-panel .rowitem{padding:9px 0}
+      body.cashier-mode #sales .pos-held-panel .rowitem small{font-size:10px}
+      body.cashier-mode #sales .pos-held-panel .rowitem button{min-height:34px}
+      /* Workspace-side history is intentionally separate from the live cashier view. */
+      #salesHistory{max-width:1320px;margin:0 auto}
+      #salesHistory .welcome{padding:10px 2px 14px;border-bottom:1px solid var(--line);margin-bottom:18px}
+      #salesHistory .welcome h1{font-size:29px;letter-spacing:-.9px}
+      #salesHistory .welcome p{color:var(--muted);margin:4px 0 14px}
+      #salesHistory .toolbar{display:flex;gap:9px;align-items:center}
+      #salesHistory .toolbar .field{max-width:300px;min-height:42px}
+      #salesHistory>.panel{border-radius:17px;padding:18px;box-shadow:var(--shadow)}
+      #salesHistory #salesCount{margin-left:auto}
+      #salesHistory table{min-width:760px}
+      #salesHistory th{font-size:11px;text-transform:uppercase;letter-spacing:.6px;background:var(--accent2)}
+      #salesHistory td{font-size:13px}
+      #salesHistory .btn.ghost{background:#f8f9f6;border:1px solid var(--line);border-radius:8px;color:#62715d}
+      @media(max-width:600px){#salesHistory .toolbar{flex-wrap:wrap}#salesHistory .toolbar .field{max-width:none;flex:1 1 100%}}
+      body.cashier-mode #sales #receiptPanel{background:#fff}
+      body.cashier-mode #sales .receipt{color:#222}
+      body.cashier-mode #salesHistory .welcome{margin-bottom:18px}
+      body.cashier-mode #salesHistory{display:none!important}
+      @media(max-width:1050px){body.cashier-mode .app{padding:16px}body.cashier-mode #sales .posgrid{grid-template-columns:minmax(0,1.15fr) minmax(340px,.9fr);gap:13px}body.cashier-mode #sales .panel{padding:17px}body.cashier-mode #sales .pos-order-panel{padding:0}body.cashier-mode #sales .pos-order-top{padding:18px 18px 14px}body.cashier-mode #sales .pos-cart-list{padding-left:18px;padding-right:18px}body.cashier-mode #sales .pos-checkout{padding:13px 18px 18px}}
+      @media(max-width:780px){body.cashier-mode .app{padding:12px}body.cashier-mode #sales .posgrid{grid-template-columns:1fr}body.cashier-mode #sales .pos-order-panel{position:static}body.cashier-mode #sales .pos-cart-list{max-height:none}body.cashier-mode #sales .pos-product-grid{grid-template-columns:repeat(auto-fill,minmax(135px,1fr))}body.cashier-mode #sales .pos-catalog-panel{min-height:0}}
+      @media(max-width:520px){body.cashier-mode #sales .pos-welcome{align-items:flex-start;flex-wrap:wrap;padding-bottom:12px}body.cashier-mode #sales .pos-brand-mark{width:40px;height:40px;font-size:20px}body.cashier-mode #sales .pos-brand-name{font-size:19px}body.cashier-mode #sales .pos-head-meta{align-items:flex-start;text-align:left;width:100%;margin-left:53px}body.cashier-mode #sales #exitPosBtn{margin-left:auto}body.cashier-mode #sales .pos-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}body.cashier-mode #sales .pos-product-card{min-height:140px;padding:11px}body.cashier-mode #sales .panel{border-radius:16px;padding:14px}body.cashier-mode #sales .pos-order-panel{padding:0}body.cashier-mode #sales .pos-order-top{padding:15px}body.cashier-mode #sales .pos-cart-list{padding:6px 15px 0}body.cashier-mode #sales .pos-checkout{padding:12px 15px 16px}body.cashier-mode #sales .pos-grand-total b{font-size:20px}body.cashier-mode #sales .pos-customer-footer{flex-direction:column;align-items:center}}
+      body.cashier-mode[data-theme="dark"],:root[data-theme="dark"] body.cashier-mode{--pos-bg:#151b16;--pos-card:#202a22;--pos-ink:#eff3eb;--pos-muted:#a6b2a2;--pos-line:#354236;--pos-green:#8ea982;--pos-green-dark:#b9d0af;--pos-soft:#2a392d;background:var(--pos-bg);color:var(--pos-ink)}
+      :root[data-theme="dark"] body.cashier-mode #sales .panel{background:var(--pos-card);border-color:var(--pos-line);color:var(--pos-ink)}
+      :root[data-theme="dark"] body.cashier-mode #sales h2,:root[data-theme="dark"] body.cashier-mode #sales .cartline .grow>b{color:var(--pos-ink)}
+      :root[data-theme="dark"] body.cashier-mode #sales #posSearch,:root[data-theme="dark"] body.cashier-mode #sales .pos-select{background:#18211a!important;border-color:#435344!important;color:#f0f4ed!important}
+      :root[data-theme="dark"] body.cashier-mode #sales .pos-product-card{background:#1c261e;border-color:#39483a;color:var(--pos-ink)}
+      :root[data-theme="dark"] body.cashier-mode #sales .pos-product-card:hover{background:#26362a;border-color:#728b70}
+      :root[data-theme="dark"] body.cashier-mode #sales .pos-grand-total,:root[data-theme="dark"] body.cashier-mode #sales .pos-breakdown .moneybox{background:#29392c;border-color:#3a4c3c}
+      :root[data-theme="dark"] body.cashier-mode #sales .pos-grand-total,:root[data-theme="dark"] body.cashier-mode #sales .pos-grand-total b,:root[data-theme="dark"] body.cashier-mode #sales .pos-breakdown .moneybox b{color:#d5e7cd}
+      :root[data-theme="dark"] body.cashier-mode #sales .pos-shift-chip{background:#29392c;border-color:#405342;color:#e3efdc}
+      :root[data-theme="dark"] body.cashier-mode #sales .pos-category-chips .btn{background:#253126;border-color:#3b493b;color:#d3dfce}
+      :root[data-theme="dark"] body.cashier-mode #sales .pos-category-chips .btn:not(.secondary){background:#647e5d;color:#fff}
+      :root[data-theme="dark"] body.cashier-mode #sales .pos-hold-btn{background:#2a392d;color:#d9e6d3}
+      :root[data-theme="dark"] body.cashier-mode #sales .pos-count-pill,:root[data-theme="dark"] body.cashier-mode #sales .pos-product-category{background:#2a392d;border-color:#3c4c3c;color:#d5e0d0}
+      :root[data-theme="dark"] body.cashier-mode #sales .qtytools button{background:#273629;border-color:#405242;color:#e2eddd}
+      :root[data-theme="dark"] body.cashier-mode #sales .pos-add-icon{background:#2d4030;color:#cde0c5}
+      @media print{body.cashier-mode header,body.cashier-mode .pos-welcome,body.cashier-mode .posgrid,body.cashier-mode .pos-customer-footer{display:none!important}body.cashier-mode #receiptPanel{display:block!important;box-shadow:none!important;border:0!important}}
+
+    `;document.head.appendChild(style);
+  })();
+  window.filterSalesHistory=function(){const q=($('salesHistorySearch')?.value||'').toLowerCase(),shift=$('salesHistoryShift')?.value||'';const rows=(window.sales||[]).filter(x=>(!shift||x.shift===shift)&&(!q||String(x.itemName||'').toLowerCase().includes(q)||String(x.transactionId||'').toLowerCase().includes(q)));$('salesCount').textContent=rows.length+' records';$('salesRows').innerHTML=rows.length?rows.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.shift||'Unassigned')}</td><td>${esc(x.paymentMethod||'Cash')}</td><td>${esc(x.itemName)}</td><td>${x.qty}</td><td>${money(x.unitPrice)}</td><td><b>${money(x.total)}</b></td><td class="actions"><button class="btn ghost" onclick="deleteSale('${x.id}')">Void</button></td></tr>`).join(''):'<tr><td colspan="8">No matching sales records.</td></tr>';};
+
   // Initialize values and updated renderers.
   window.renderAll();
   if(!extra.initialized){logActivity('Enhanced POS enabled','Unified checkout, shift prices, cash drawer and handover enabled');extra.initialized=true;saveExtra();}
