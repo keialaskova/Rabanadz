@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
 <meta content="#4b1f0c" id="themeColorMeta" name="theme-color"/><meta content="Rabanad’s Eatery inventory, cashier, sales reports, employee debt and salary tracker." name="description"/><link href="manifest.webmanifest" rel="manifest"/><link href="icon-192.png" rel="icon" type="image/png"/><link href="icon-192.png" rel="apple-touch-icon"/><title>Rabanad’s Eatery | Store Management</title>
 <style>@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
 :root{--bg:#f7f0e5;--surface:#fffaf2;--surface-2:#f4e9d9;--ink:#351809;--muted:#806b5d;--line:#ead9c6;--green:#54240f;--green-2:#7a391b;--green-soft:#f3e5d0;--gold:#bd7b2e;--red:#a94436;--shadow:0 12px 34px rgba(73,35,13,.09);--radius:20px;--sidebar:#3b1809;--sidebar-2:#57250f;--sidebar-text:#f4e7d4}
@@ -325,6 +325,522 @@ body.pos-mode::before{opacity:var(--watermark-pos-opacity,.062);width:var(--wate
 @media(max-width:420px){.appearance-choice-grid.five{grid-template-columns:repeat(2,minmax(0,1fr))}.appearance-setting-block:not(.appearance-block-column){align-items:flex-start;flex-direction:column}.appearance-switch{align-self:flex-end}}
 
 </style>
+
+<style id="rabanads-cross-device-layout-v10">
+/* Cross-device layout pass: Android, iPhone, iPad/tablet, and desktop. */
+html{width:100%;min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:76px}
+body{width:100%;min-width:0;min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:env(safe-area-inset-bottom)}
+.app{width:100%;min-width:0;overflow-x:clip}
+.layout{width:100%;min-width:0}
+.layout main,.section,.panel,.card{min-width:0;max-width:100%}
+img,video,svg{max-width:100%}
+.navbtn,.btn,.theme-toggle,.header-open-pos,.shift-choice,.category-chip{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.navbtn{min-height:44px}
+.field,select.field,input.field,textarea.field{min-height:44px;max-width:100%}
+.btn,.theme-toggle,.header-open-pos,.shift-choice{min-height:40px}
+.tablewrap{max-width:100%;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.tablewrap table{min-width:620px}
+.panelhead,.section-heading{min-width:0;flex-wrap:wrap}
+.formrow{min-width:0;flex-wrap:wrap}
+.formrow>*{min-width:0}
+.modal{max-height:calc(100dvh - 32px)}
+
+/* Large screens: fixed workspace navigation beside the content. */
+@media (min-width:1024px){
+  .menu-toggle{display:none!important}
+  .layout{display:grid!important;grid-template-columns:248px minmax(0,1fr);align-items:stretch;max-width:1600px;margin:0 auto}
+  .layout nav{display:block!important;position:sticky!important;left:auto!important;top:76px!important;bottom:auto!important;width:auto!important;max-width:none!important;height:calc(100dvh - 76px)!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;transform:none!important;transition:none!important;white-space:normal!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;border-radius:0!important;box-shadow:none!important}
+  .layout main{width:100%;max-width:none;padding:28px clamp(22px,2.6vw,42px) calc(48px + env(safe-area-inset-bottom));}
+  .nav-backdrop{display:none!important}
+  body.pos-mode .layout{display:block!important;max-width:none!important}
+}
+
+/* Tablet portrait and small laptops use a compact slide-out navigation drawer. */
+@media (min-width:701px) and (max-width:1023px){
+  .menu-toggle{display:grid!important;flex:0 0 42px}
+  .layout{display:block!important;max-width:none!important}
+  .layout nav{display:block!important;position:fixed!important;z-index:101!important;left:0!important;top:76px!important;bottom:0!important;width:min(40vw,320px)!important;max-width:calc(100vw - 56px)!important;height:calc(100dvh - 76px)!important;min-height:0!important;padding:20px 14px calc(24px + env(safe-area-inset-bottom))!important;overflow-x:hidden!important;overflow-y:auto!important;white-space:normal!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;transform:translateX(-105%);transition:transform .24s ease!important}
+  .nav-open .layout nav{transform:translateX(0)!important}
+  .sidebar-brand{display:flex!important}
+  .navlabel,.nav-divider,.sidebar-note{display:block!important}
+  .navbtn{display:flex!important;width:100%!important;white-space:normal!important;flex:0 0 auto!important}
+  .navbtn:before{display:grid!important;flex:0 0 26px}
+  .nav-backdrop{display:none;position:fixed!important;inset:76px 0 0!important;z-index:100!important}
+  .nav-open .nav-backdrop{display:block!important}
+  .layout main{padding:22px 20px calc(40px + env(safe-area-inset-bottom))}
+  .module-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .company-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Phone layout: proper vertical drawer and compact cashier controls. */
+@media (max-width:700px){
+  html{scroll-padding-top:66px}
+  .app>header{height:calc(66px + env(safe-area-inset-top));min-height:calc(66px + env(safe-area-inset-top));padding:calc(7px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 7px max(10px,env(safe-area-inset-left));gap:8px;position:sticky;top:0;z-index:110}
+  .menu-toggle{display:grid!important;flex:0 0 40px;width:40px;height:40px;place-items:center}
+  .brand{flex:0 1 auto;min-width:0;gap:7px}
+  .brand img{width:40px!important;height:40px!important;flex:0 0 40px}
+  .brand-wordmark{min-width:0;overflow:hidden}
+  .brand-wordmark strong{font-size:14px;white-space:nowrap}
+  .brand-wordmark span{font-size:8px;white-space:nowrap}
+  .header-tools{margin-left:auto;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:5px}
+  .today{display:none!important}
+  .theme-toggle,.header-open-pos{min-height:38px;padding:7px 8px;font-size:10px;white-space:nowrap;border-radius:10px}
+  .layout{display:block!important;width:100%;min-height:calc(100dvh - 66px);max-width:none!important}
+  .layout nav{display:block!important;position:fixed!important;z-index:101!important;left:0!important;top:calc(66px + env(safe-area-inset-top))!important;bottom:0!important;width:min(78vw,280px)!important;max-width:calc(100vw - 48px)!important;height:calc(100dvh - 66px - env(safe-area-inset-top))!important;min-height:0!important;padding:14px 12px calc(22px + env(safe-area-inset-bottom))!important;overflow-x:hidden!important;overflow-y:auto!important;white-space:normal!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;transform:translateX(-105%);transition:transform .23s ease!important;overscroll-behavior:contain}
+  .nav-open .layout nav{transform:translateX(0)!important}
+  .sidebar-brand{display:flex!important;padding:7px 7px 16px!important;margin:0 0 10px!important;align-items:center!important;white-space:normal!important}
+  .sidebar-brand strong{font-size:14px!important}
+  .sidebar-brand small{font-size:8px!important}
+  .navlabel{display:block!important;margin:12px 8px 5px!important;padding:5px 4px!important;font-size:9px!important}
+  .navbtn{display:flex!important;width:100%!important;flex:0 0 auto!important;min-height:44px!important;white-space:normal!important;overflow-wrap:anywhere!important;margin:2px 0!important;padding:9px 10px!important;font-size:12px!important;line-height:1.3!important}
+  .navbtn:before{display:grid!important;flex:0 0 24px!important;width:24px!important}
+  .nav-divider,.sidebar-note{display:block!important}
+  .sidebar-note{margin:12px 2px 4px!important}
+  .nav-backdrop{display:none;position:fixed!important;inset:calc(66px + env(safe-area-inset-top)) 0 0!important;z-index:100!important;border:0!important}
+  .nav-open .nav-backdrop{display:block!important}
+  body.nav-open{overflow:hidden!important}
+  .layout main{width:100%!important;max-width:none!important;padding:15px 12px calc(30px + env(safe-area-inset-bottom))!important}
+  .welcome{gap:9px;align-items:flex-start}
+  .welcome h1{font-size:clamp(22px,6vw,27px)}
+  .welcome p{font-size:12px;line-height:1.45}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  .card.stat{min-width:0;padding:11px!important;min-height:90px!important}
+  .stat strong{font-size:clamp(15px,4.6vw,19px)!important;overflow-wrap:anywhere}
+  .module-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  .module-card{min-width:0;min-height:98px;padding:10px 7px!important}
+  .module-card b{font-size:12px;overflow-wrap:anywhere}
+  .panel{padding:13px!important;border-radius:15px!important}
+  .panelhead{align-items:flex-start;gap:8px}
+  .panelhead h2{font-size:15px}
+  .formrow{display:flex;flex-wrap:wrap;gap:8px}
+  .formrow>*{flex:1 1 100%;width:100%;min-width:0}
+  .toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .toolbar .field{max-width:none;width:100%;min-width:0}
+  .company-card-grid{grid-template-columns:1fr!important}
+  .tablewrap{width:100%;max-width:100%;overflow-x:auto}
+  .modalback{padding:10px!important;align-items:flex-end!important}
+  .modal{width:100%!important;max-width:560px;max-height:calc(100dvh - 20px)!important;border-radius:18px 18px 10px 10px!important;padding:17px!important}
+  .modalactions{flex-wrap:wrap}
+  .modalactions>*{flex:1 1 120px}
+  .section > .welcome:not(.dashboard-welcome)::after{flex:0 0 44px;width:44px;height:44px}
+
+  /* Cashier header is deliberately split into readable rows on phones. */
+  body.pos-mode .layout{display:block!important;min-height:100dvh!important}
+  body.pos-mode .layout main{width:100%!important;max-width:none!important;padding:10px 10px calc(24px + env(safe-area-inset-bottom))!important}
+  .pos-screen-head{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;padding:11px!important;border-radius:15px!important}
+  .pos-brand{display:flex!important;align-items:center!important;width:100%!important;min-width:0;gap:9px!important}
+  .pos-logo{width:42px!important;height:42px!important;flex:0 0 42px!important}
+  .pos-brand strong{font-size:14px!important;line-height:1.2}
+  .pos-brand small{font-size:10px!important;line-height:1.3}
+  .pos-head-actions{width:100%!important;max-width:none!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:stretch!important;justify-content:stretch!important;gap:7px!important}
+  .shift-switcher{width:100%!important;max-width:none!important;min-width:0!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important;padding:6px!important}
+  .shift-caption{grid-column:1/-1!important;width:auto!important;text-align:left!important;padding:1px 5px 4px!important;font-size:9px!important}
+  .shift-choice{min-width:0!important;min-height:42px!important;padding:8px 5px!important;font-size:11px!important;white-space:normal!important}
+  .pos-screen-head .btn.secondary{width:100%!important;min-height:42px!important;font-size:11px!important;padding:9px!important}
+  .pos-screen-title{margin:13px 2px 10px!important}
+  .pos-screen-title h1{font-size:23px!important;line-height:1.2}
+  .pos-screen-title p{font-size:11px!important;line-height:1.4}
+  .posgrid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;align-items:stretch!important}
+  .posgrid>.panel{width:100%;min-width:0;padding:12px!important}
+  .posgrid>.panel:first-child{order:1}
+  .posgrid>.panel:nth-child(2){order:2;position:static!important;top:auto!important}
+  .pos-products-head{display:block!important;margin:8px 0 10px!important}
+  .pos-products-head>*{width:100%!important;max-width:none!important}
+  .pos-category-chips{display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important;max-width:100%!important;padding:3px 1px 9px!important;margin:5px 0 8px!important;scrollbar-width:none;overscroll-behavior-x:contain;scroll-snap-type:x proximity}
+  .pos-category-chips::-webkit-scrollbar{display:none}
+  .category-chip{flex:0 0 auto!important;min-height:40px!important;padding:8px 13px!important;scroll-snap-align:start;font-size:11px!important}
+  .pos-products-head .field,.pos-products-head input{min-height:44px!important;font-size:14px!important}
+  .productgrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  .producttile{min-width:0!important;min-height:78px!important;padding:9px!important;overflow-wrap:anywhere}
+  .producttile b{font-size:12px!important;line-height:1.25}
+  .producttile small{font-size:10px!important;line-height:1.3}
+  .producttile.gcash-service-tile{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:6px!important;min-height:100px!important}
+  .gcash-service-tile .service-icon{width:32px!important;height:32px!important;flex-basis:32px!important;font-size:17px!important}
+  .gcash-service-tile .service-copy{min-width:0;overflow-wrap:anywhere}
+  .gcash-service-tile .service-copy b{font-size:12px!important}
+  .gcash-service-tile .service-copy small{font-size:9px!important;line-height:1.3}
+  .posgrid #posCart{min-height:64px;overflow-wrap:anywhere}
+  .cartline{min-width:0;display:flex;flex-wrap:wrap;gap:6px;padding:9px!important}
+  .checkout{padding:11px!important}
+  .checkoutline{font-size:11px!important;gap:8px}
+  .checkoutline.total{font-size:15px!important}
+  .checkoutline.total b{font-size:19px!important}
+  .checkout .field{min-height:44px!important;font-size:14px!important}
+  .checkout #completeSaleBtn{min-height:48px!important;padding:13px 10px!important;white-space:normal;line-height:1.25}
+  .pos-action-row>*{min-height:42px}
+}
+
+/* Very narrow phones (including older iPhones): avoid clipped controls. */
+@media(max-width:370px){
+  .brand-wordmark{display:none!important}
+  .app>header{gap:6px;padding-left:8px;padding-right:8px}
+  .header-tools{gap:4px}
+  .theme-toggle,.header-open-pos{padding:7px 6px;font-size:9px}
+  .productgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .producttile{padding:8px!important;min-height:74px!important}
+  .shift-choice{font-size:10px!important}
+}
+
+/* Tablet cashier: two columns in landscape/roomy widths, stacked in portrait. */
+@media(min-width:701px) and (max-width:1023px){
+  .app>header{padding-left:16px;padding-right:16px}
+  .layout main{padding:22px 18px calc(38px + env(safe-area-inset-bottom))}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .module-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pos-screen-head{display:grid!important;grid-template-columns:minmax(0,1fr);gap:10px!important}
+  .pos-brand{min-width:0}
+  .pos-head-actions{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:8px!important;align-items:stretch}
+  .shift-switcher{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0}
+  .shift-caption{grid-column:1/-1}
+  .shift-choice{min-height:42px}
+  .posgrid{grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr)!important;gap:12px!important}
+  .posgrid>.panel:nth-child(2){position:sticky;top:10px}
+  .pos-category-chips{flex-wrap:wrap}
+  .productgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:701px) and (max-width:850px){
+  .posgrid{grid-template-columns:minmax(0,1fr)!important}
+  .posgrid>.panel:nth-child(2){position:static}
+  .pos-head-actions{grid-template-columns:minmax(0,1fr) auto}
+}
+
+/* Short landscape phone screens. */
+@media(max-width:900px) and (orientation:landscape) and (max-height:500px){
+  .app>header{height:56px;min-height:56px}
+  .layout nav{top:56px!important;height:calc(100dvh - 56px)!important}
+  .nav-backdrop{inset:56px 0 0!important}
+  .pos-screen-head{gap:7px!important;padding:8px!important}
+  .pos-logo{width:36px!important;height:36px!important;flex-basis:36px!important}
+  .pos-head-actions{grid-template-columns:minmax(0,1fr) auto!important}
+  .shift-switcher{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
+/* Cashier mode stays distraction-free on every screen size. */
+body.pos-mode .app>header,
+body.pos-mode .layout nav,
+body.pos-mode .nav-backdrop{display:none!important}
+</style>
+
+
+<style id="cross-device-responsive-overhaul">
+:root{--app-header-height:76px;--safe-bottom:env(safe-area-inset-bottom,0px);--safe-top:env(safe-area-inset-top,0px)}
+html{width:100%;min-width:320px;-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:calc(var(--app-header-height) + 10px)}
+body{width:100%;min-width:320px;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none;padding-bottom:var(--safe-bottom)}
+.app{width:100%;max-width:100%;min-width:0;overflow-x:clip}
+.app>header.app-header{height:var(--app-header-height);min-height:var(--app-header-height);padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));gap:10px;z-index:120;display:flex;flex-wrap:nowrap;align-items:center}
+.app-header .menu-toggle{flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;display:grid;place-items:center;border-radius:12px;touch-action:manipulation}
+.app-header .brand{min-width:0;flex:0 1 auto;gap:8px;white-space:nowrap}
+.app-header .brand img{width:42px;height:42px;flex:0 0 42px;object-fit:contain}
+.app-header .brand-wordmark{min-width:0}
+.app-header .header-tools{min-width:0;margin-left:auto;gap:7px;flex:0 1 auto;justify-content:flex-end}
+.app-header .today{white-space:nowrap}
+.app-header button,.layout nav button,.pos-screen-head button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.layout{display:block!important;width:100%;max-width:1500px;margin:0 auto;min-width:0;min-height:calc(100dvh - var(--app-header-height));position:relative}
+.layout>main{width:100%;min-width:0;max-width:1500px;margin:0 auto;padding:clamp(18px,2.5vw,34px) clamp(12px,2.8vw,36px) calc(36px + var(--safe-bottom));}
+.layout nav{display:block!important;position:fixed!important;z-index:130!important;left:0!important;top:var(--app-header-height)!important;bottom:0!important;width:min(82vw,320px)!important;max-width:calc(100vw - 48px)!important;height:auto!important;min-height:0!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;padding:16px 14px calc(20px + var(--safe-bottom))!important;transform:translateX(-105%);transition:transform .22s ease;display:block!important;align-items:stretch!important;justify-content:flex-start!important;flex-direction:column!important;gap:0!important}
+.nav-open .layout nav{transform:translateX(0)!important}
+.layout .nav-backdrop{display:block;position:fixed;z-index:125;left:0;right:0;top:var(--app-header-height);bottom:0;border:0;background:rgba(28,12,5,.52);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,visibility .2s ease}
+.nav-open .layout .nav-backdrop{opacity:1;visibility:visible;pointer-events:auto}
+body.nav-open{overflow:hidden;touch-action:pan-y}
+.layout nav .sidebar-brand{display:flex!important;align-items:center;justify-content:flex-start!important;gap:10px;padding:8px 6px 16px!important;margin:0 0 14px!important;min-height:66px;flex:0 0 auto}
+.layout nav .sidebar-mark{width:44px;height:44px;flex:0 0 44px}
+.layout nav .navlabel{display:block!important;margin:13px 8px 6px!important;padding:0!important;line-height:1.35}
+.layout nav .navbtn{display:flex!important;align-items:center;justify-content:flex-start!important;gap:11px;width:100%!important;min-width:0;min-height:44px;flex:0 0 auto;margin:2px 0!important;padding:9px 10px!important;white-space:normal;text-align:left;font-size:13px;line-height:1.25}
+.layout nav .navbtn:before{display:grid!important;flex:0 0 28px;width:28px;height:28px}
+.layout nav .nav-divider{display:block!important;flex:0 0 1px}
+.layout nav .sidebar-note{display:block!important;flex:0 0 auto;margin:14px 4px 4px!important}
+main,section,.section,.panel,.card,.module-grid,.stats,.posgrid,.company-card-grid,.toolbar,.formrow{min-width:0;max-width:100%}
+img,svg,video,canvas{max-width:100%}
+.field,input,select,textarea{max-width:100%;min-width:0}
+.tablewrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.tablewrap table{min-width:640px}
+button,.btn,.navbtn,.category-chip,.shift-choice{min-height:40px}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #c58b50;outline-offset:2px}
+/* POS wide layouts: retain a two-column checkout on wide screens only. */
+.pos-mode{min-height:100dvh;overflow-x:hidden;padding-bottom:var(--safe-bottom)}
+.pos-mode .layout{width:100%;max-width:1580px;min-height:100dvh}
+.pos-mode .layout>main{width:100%;max-width:1580px;padding:clamp(12px,2.6vw,36px) clamp(12px,3vw,42px) calc(28px + var(--safe-bottom))}
+.pos-mode #sales.active{width:100%;max-width:1580px;min-width:0;margin:0 auto}
+.pos-mode #sales .pos-screen-head{position:relative!important;top:auto!important;display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-width:0;margin-bottom:14px;padding:12px 16px!important}
+.pos-mode #sales .pos-brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto}
+.pos-mode #sales .pos-brand>div{min-width:0}
+.pos-mode #sales .pos-brand strong{display:block;overflow-wrap:anywhere;line-height:1.2}
+.pos-mode #sales .pos-brand small{display:block;line-height:1.35}
+.pos-mode #sales .pos-logo{width:48px;height:48px;flex:0 0 48px;object-fit:contain}
+.pos-mode #sales .pos-head-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0;flex:0 1 auto;max-width:none}
+.pos-mode #sales .shift-switcher{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:5px;min-width:0;max-width:none;padding:4px}
+.pos-mode #sales .shift-caption{white-space:nowrap}
+.pos-mode #sales .shift-choice{min-width:0;min-height:42px;padding:8px 11px;white-space:nowrap}
+.pos-mode #sales .pos-screen-title{margin:0 0 14px;min-width:0}
+.pos-mode #sales .pos-screen-title h1{line-height:1.15;overflow-wrap:anywhere}
+.pos-mode #sales .pos-screen-title p{line-height:1.4}
+.pos-mode #sales .posgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(330px,.85fr);gap:14px;align-items:start;width:100%;min-width:0}
+.pos-mode #sales .posgrid>.panel{min-width:0;width:100%;padding:clamp(13px,1.7vw,21px);}
+.pos-mode #sales .posgrid>.panel:nth-child(2){position:sticky;top:10px;min-width:0}
+.pos-mode #sales .panelhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;min-width:0}
+.pos-mode #sales .panelhead>div{min-width:0}
+.pos-mode #sales .panelhead h2{overflow-wrap:anywhere;line-height:1.25}
+.pos-mode #sales .pos-category-chips{display:flex;flex-wrap:nowrap;gap:7px;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:3px 1px 8px;margin:8px 0 2px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.pos-mode #sales .pos-category-chips>*{flex:0 0 auto;min-width:max-content;min-height:40px;white-space:nowrap}
+.pos-mode #sales .pos-products-head{display:flex;gap:9px;align-items:center;min-width:0}
+.pos-mode #sales .pos-products-head .field{width:100%;flex:1 1 auto;min-width:0;min-height:46px}
+.pos-mode #sales .productgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;min-width:0}
+.pos-mode #sales .producttile{min-width:0;min-height:94px;overflow-wrap:anywhere}
+.pos-mode #sales .producttile b,.pos-mode #sales .producttile small{overflow-wrap:anywhere;word-break:normal}
+.pos-mode #sales .producttile.gcash-service-tile{min-height:100px;padding:12px;gap:9px}
+.pos-mode #sales .posgrid>.panel:nth-child(2) .panelhead{align-items:center}
+.pos-mode #sales .cartline{min-width:0;flex-wrap:wrap}
+.pos-mode #sales .cartline .grow{min-width:0;flex:1 1 120px;overflow-wrap:anywhere}
+.pos-mode #sales .qtytools{flex:0 0 auto}
+.pos-mode #sales .checkout{min-width:0}
+.pos-mode #sales .checkout .field{width:100%;min-height:46px}
+.pos-mode #sales .pos-action-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pos-mode #sales .pos-action-row .btn{min-width:0;min-height:44px;white-space:normal}
+.pos-mode #sales #completeSaleBtn{min-height:48px;white-space:normal;line-height:1.25}
+/* Main admin pages */
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.module-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){
+  .layout>main{padding:20px 18px calc(30px + var(--safe-bottom))}
+  .module-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pos-mode #sales .posgrid{grid-template-columns:minmax(0,1fr) minmax(300px,.88fr)}
+}
+@media(max-width:900px){
+  :root{--app-header-height:66px}
+  .app>header.app-header{padding-inline:10px;gap:8px}
+  .app-header .brand img{width:40px;height:40px;flex-basis:40px}
+  .app-header .brand-wordmark strong{font-size:14px}
+  .app-header .brand-wordmark span{font-size:9px}
+  .app-header .header-tools{gap:6px}
+  .app-header .today{display:none}
+  .layout nav{width:min(78vw,310px)!important}
+  .layout>main{padding:17px 14px calc(30px + var(--safe-bottom))}
+  .pos-mode #sales .posgrid{grid-template-columns:1fr;gap:12px}
+  .pos-mode #sales .posgrid>.panel:nth-child(2){position:relative;top:auto;order:2}
+  .pos-mode #sales .posgrid>.panel:first-child{order:1}
+  .pos-mode #sales .productgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .module-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .company-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:680px){
+  :root{--app-header-height:62px}
+  .app>header.app-header{padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right));gap:6px}
+  .app-header .menu-toggle{width:40px;height:40px;min-width:40px;flex-basis:40px}
+  .app-header .brand{gap:6px}
+  .app-header .brand img{width:36px;height:36px;flex-basis:36px}
+  .app-header .brand-wordmark strong{font-size:13px}
+  .app-header .brand-wordmark span{font-size:8px;letter-spacing:.08em}
+  .app-header .header-tools{gap:5px}
+  .app-header .theme-toggle{font-size:10px;padding:7px 8px;white-space:nowrap}
+  .app-header .header-open-pos{font-size:10px;padding:8px 9px;white-space:nowrap}
+  .layout>main{padding:14px 10px calc(28px + var(--safe-bottom))}
+  .layout nav{width:min(78vw,300px)!important;max-width:calc(100vw - 52px)!important;padding:12px 12px calc(16px + var(--safe-bottom))!important}
+  .layout nav .sidebar-brand{min-height:60px;padding-bottom:12px!important;margin-bottom:8px!important}
+  .layout nav .navlabel{margin:10px 8px 4px!important}
+  .layout nav .navbtn{min-height:44px;padding:8px 9px!important;font-size:12px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .module-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .module-card{min-width:0;padding:11px 8px;min-height:96px}
+  .module-card b{overflow-wrap:anywhere;line-height:1.25}
+  .dashboard-lower{grid-template-columns:1fr}
+  .company-card-grid{grid-template-columns:1fr}
+  .welcome{gap:8px;align-items:flex-start;flex-wrap:wrap}
+  .welcome h1,.dashboard-welcome h1{font-size:clamp(20px,5.6vw,26px);line-height:1.2;overflow-wrap:anywhere}
+  .panel{padding:13px!important;border-radius:15px}
+  .panelhead{flex-wrap:wrap;align-items:flex-start}
+  .toolbar,.formrow{display:flex;flex-direction:column;align-items:stretch;gap:9px}
+  .toolbar>* , .formrow>*{width:100%;min-width:0;max-width:100%}
+  .tablewrap{margin-inline:-2px}
+  .pos-mode .layout>main{padding:10px 9px calc(18px + var(--safe-bottom))!important}
+  .pos-mode #sales .pos-screen-head{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;padding:10px!important;margin-bottom:12px;border-radius:14px}
+  .pos-mode #sales .pos-brand{width:100%;gap:8px}
+  .pos-mode #sales .pos-logo{width:40px;height:40px;flex-basis:40px}
+  .pos-mode #sales .pos-brand strong{font-size:14px;line-height:1.2}
+  .pos-mode #sales .pos-brand small{font-size:10px;line-height:1.25}
+  .pos-mode #sales .pos-head-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;max-width:none;gap:7px;align-items:stretch}
+  .pos-mode #sales .shift-switcher{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;width:100%;max-width:none;gap:4px;padding:4px}
+  .pos-mode #sales .shift-caption{grid-column:1/-1;text-align:center;white-space:normal;padding:0;font-size:9px}
+  .pos-mode #sales .shift-choice{width:100%;min-width:0;min-height:42px;padding:7px 4px;font-size:10px;white-space:normal;line-height:1.15}
+  .pos-mode #sales .pos-head-actions>.btn{align-self:stretch;min-height:42px;padding:7px 9px;font-size:10px;white-space:normal;line-height:1.2}
+  .pos-mode #sales .pos-screen-title{margin:0 0 10px}
+  .pos-mode #sales .pos-screen-title h1{font-size:clamp(21px,6vw,25px);line-height:1.15}
+  .pos-mode #sales .pos-screen-title p{font-size:12px;line-height:1.4}
+  .pos-mode #sales .posgrid{grid-template-columns:minmax(0,1fr);gap:10px}
+  .pos-mode #sales .posgrid>.panel{padding:12px!important;border-radius:15px}
+  .pos-mode #sales .panelhead{align-items:flex-start;gap:7px}
+  .pos-mode #sales .panelhead h2{font-size:15px;line-height:1.25}
+  .pos-mode #sales .panelhead .sub{font-size:10px;line-height:1.35}
+  .pos-mode #sales .pos-category-chips{gap:6px;margin:7px -2px 5px;padding:2px 2px 8px}
+  .pos-mode #sales .pos-category-chips>*{min-height:40px;padding:8px 12px;font-size:11px}
+  .pos-mode #sales .pos-products-head{display:block;width:100%}
+  .pos-mode #sales .pos-products-head .field{width:100%;min-height:46px;font-size:16px}
+  .pos-mode #sales .productgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .pos-mode #sales .producttile{min-height:84px;padding:10px!important;border-radius:13px}
+  .pos-mode #sales .producttile b{font-size:12px;line-height:1.25}
+  .pos-mode #sales .producttile small{font-size:10px;line-height:1.3}
+  .pos-mode #sales .producttile.gcash-service-tile{min-height:92px;padding:10px!important;gap:8px}
+  .pos-mode #sales .gcash-service-tile .service-icon{width:34px;height:34px;flex-basis:34px;font-size:17px}
+  .pos-mode #sales .posgrid>.panel:nth-child(2){order:2}
+  .pos-mode #sales .cartline{gap:7px;padding:9px 0}
+  .pos-mode #sales .cartline .grow{flex-basis:110px}
+  .pos-mode #sales .qtytools button{width:34px;height:36px;min-width:34px}
+  .pos-mode #sales .checkout{margin-top:8px}
+  .pos-mode #sales .checkout .field{font-size:16px;min-height:46px}
+  .pos-mode #sales .checkoutline{gap:8px;flex-wrap:wrap}
+  .pos-mode #sales .checkoutline.total{align-items:center}
+  .pos-mode #sales .checkoutline.total b{font-size:19px}
+  .pos-mode #sales .pos-action-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .pos-mode #sales .pos-action-row .btn{min-height:44px;padding:8px 6px;font-size:11px;line-height:1.2}
+  .pos-mode #sales #completeSaleBtn{min-height:48px;font-size:13px;padding:12px!important}
+  .pos-mode #sales .field{font-size:16px}
+  .pos-mode #sales .posgrid>.panel:nth-child(2) .panelhead .btn{min-height:40px;padding:7px 10px;font-size:11px}
+}
+@media(max-width:390px){
+  .app-header .brand-wordmark span{display:none}
+  .app-header .brand-wordmark strong{font-size:12px}
+  .app-header .theme-toggle{display:none}
+  .app-header .header-open-pos{font-size:9px;padding:7px 8px}
+  .pos-mode #sales .pos-head-actions{grid-template-columns:minmax(0,1fr);}
+  .pos-mode #sales .pos-head-actions>.btn{width:100%}
+  .pos-mode #sales .posgrid>.panel{padding:10px!important}
+  .pos-mode #sales .productgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:340px){
+  .pos-mode #sales .productgrid{grid-template-columns:minmax(0,1fr)}
+  .pos-mode #sales .pos-action-row{grid-template-columns:minmax(0,1fr)}
+}
+@media(min-width:681px) and (max-width:1100px){
+  .layout nav{width:min(40vw,310px)!important}
+  .app-header .brand img{width:44px;height:44px}
+  .pos-mode #sales .pos-screen-head{padding:12px 14px!important}
+  .pos-mode #sales .pos-head-actions{gap:6px}
+  .pos-mode #sales .shift-choice{padding:8px 8px;font-size:10px}
+  .pos-mode #sales .posgrid{grid-template-columns:minmax(0,1fr) minmax(285px,.82fr)}
+  .pos-mode #sales .productgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .module-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (orientation:landscape) and (max-height:520px){
+  :root{--app-header-height:54px}
+  .app>header.app-header{min-height:54px;height:54px}
+  .layout nav{padding-top:10px!important}
+  .pos-mode #sales .pos-screen-head{padding:7px 10px!important;margin-bottom:8px}
+  .pos-mode #sales .pos-logo{width:34px;height:34px;flex-basis:34px}
+  .pos-mode #sales .pos-screen-title{margin-bottom:8px}
+  .pos-mode #sales .posgrid{grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr)}
+  .pos-mode #sales .posgrid>.panel:nth-child(2){position:relative;top:auto}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
+</style>
+
+
+<style id="cross-device-final-tuning">
+@media(max-width:680px){
+  .layout nav{width:min(74vw,278px)!important;max-width:calc(100vw - 64px)!important}
+  .pos-mode #sales .pos-screen-head{gap:8px;padding:9px!important}
+  .pos-mode #sales .pos-head-actions{display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;justify-content:space-between!important;gap:6px!important;width:100%!important;max-width:none!important}
+  .pos-mode #sales .shift-switcher{display:flex!important;flex:1 1 auto!important;flex-flow:row nowrap!important;align-items:stretch!important;justify-content:stretch!important;gap:3px!important;width:auto!important;min-width:0!important;padding:3px!important}
+  .pos-mode #sales .shift-caption{display:none!important}
+  .pos-mode #sales .shift-choice{flex:1 1 0!important;width:auto!important;min-width:0!important;min-height:42px!important;padding:7px 3px!important;font-size:10px!important;white-space:nowrap!important}
+  .pos-mode #sales .pos-head-actions>.btn{flex:0 0 auto!important;width:auto!important;min-width:76px!important;max-width:92px!important;min-height:42px!important;padding:7px 8px!important;font-size:10px!important;white-space:normal!important}
+  .pos-mode #sales .posgrid>.panel:first-child{min-height:0!important}
+  .pos-mode #sales .productgrid{min-height:0!important}
+  .pos-mode #sales .productgrid:empty{display:none!important}
+  .pos-mode #sales .posgrid>.panel:first-child .empty{min-height:64px!important;padding:12px!important;display:flex;align-items:center;justify-content:center;text-align:center}
+  .pos-mode #sales .pos-products-head{margin-top:6px}
+  .pos-mode #sales .pos-category-chips{scroll-snap-type:x proximity}
+  .pos-mode #sales .pos-category-chips>*{scroll-snap-align:start}
+}
+@media(max-width:390px){
+  .app-header .header-open-pos{max-width:90px;overflow:hidden;text-overflow:ellipsis}
+  .pos-mode #sales .pos-head-actions{display:flex!important;grid-template-columns:none!important}
+  .pos-mode #sales .shift-switcher{display:flex!important;grid-template-columns:none!important}
+  .pos-mode #sales .pos-head-actions>.btn{min-width:70px!important;max-width:82px!important}
+}
+@media(max-width:350px){
+  .pos-mode #sales .pos-brand strong{font-size:12px}
+  .pos-mode #sales .pos-logo{width:36px;height:36px;flex-basis:36px}
+  .pos-mode #sales .shift-choice{font-size:9px!important}
+  .pos-mode #sales .pos-head-actions>.btn{min-width:64px!important;max-width:72px!important;font-size:9px!important}
+}
+</style>
+
+
+<style id="tablet-cashier-header-tuning">
+@media(min-width:681px) and (max-width:900px){
+  .pos-mode #sales .pos-screen-head{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:10px!important;padding:10px 12px!important}
+  .pos-mode #sales .pos-brand{flex:1 1 230px!important;min-width:190px!important}
+  .pos-mode #sales .pos-logo{width:42px!important;height:42px!important;flex-basis:42px!important}
+  .pos-mode #sales .pos-head-actions{display:flex!important;flex:0 1 auto!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;gap:6px!important;width:auto!important;max-width:none!important}
+  .pos-mode #sales .shift-switcher{display:flex!important;flex:0 1 auto!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;width:auto!important;max-width:none!important;gap:4px!important}
+  .pos-mode #sales .shift-caption{display:inline-block!important;grid-column:auto!important;font-size:9px!important;white-space:nowrap!important}
+  .pos-mode #sales .shift-choice{flex:0 1 auto!important;min-width:0!important;width:auto!important;min-height:40px!important;padding:7px 8px!important;font-size:10px!important;white-space:nowrap!important}
+  .pos-mode #sales .pos-head-actions>.btn{flex:0 0 auto!important;min-width:78px!important;max-width:90px!important;min-height:40px!important;padding:7px 8px!important;font-size:10px!important}
+}
+</style>
+
+
+<style id="tablet-landscape-edge-to-edge-v1">
+/* Tablet landscape: use the full available viewport instead of a desktop-width canvas. */
+@media screen and (orientation:landscape) and (min-width:850px) and (max-width:1400px) and (min-height:560px){
+  :root{--app-header-height:64px}
+  html,body,.app{width:100%;min-width:0;min-height:100dvh}
+  .app>header.app-header{height:64px;min-height:64px;padding:7px 16px;gap:12px}
+  .app-header .brand img{width:44px;height:44px;flex:0 0 44px}
+  .app-header .brand-wordmark strong{font-size:16px}
+  .menu-toggle{display:none!important}
+  .layout{display:grid!important;grid-template-columns:220px minmax(0,1fr)!important;align-items:stretch;width:100%!important;max-width:none!important;min-height:calc(100dvh - 64px)!important;margin:0!important}
+  .layout nav{display:block!important;position:sticky!important;left:auto!important;top:64px!important;bottom:auto!important;align-self:start;width:auto!important;max-width:none!important;height:calc(100dvh - 64px)!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;transform:none!important;transition:none!important;white-space:normal!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;padding:15px 12px calc(20px + env(safe-area-inset-bottom))!important;border-radius:0!important;box-shadow:none!important}
+  .nav-open .layout nav{transform:none!important}
+  .layout nav .sidebar-brand{display:flex!important}
+  .layout nav .navlabel,.layout nav .nav-divider,.layout nav .sidebar-note{display:block!important}
+  .layout nav .navbtn{display:flex!important;width:100%!important;min-height:42px;padding:8px 10px!important;font-size:11px;white-space:normal!important}
+  .layout nav .navbtn:before{display:grid!important;flex:0 0 26px}
+  .nav-backdrop{display:none!important}
+  .layout>main{width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;padding:18px 22px calc(26px + env(safe-area-inset-bottom))!important}
+  .module-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .company-card-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+  /* Cashier mode becomes edge-to-edge and uses the available height as well as width. */
+  body.pos-mode{width:100vw!important;height:auto!important;min-height:100dvh!important;overflow-x:hidden!important;padding:0!important}
+  body.pos-mode .app{width:100vw!important;min-height:100dvh!important}
+  body.pos-mode .layout{display:block!important;width:100vw!important;max-width:none!important;height:auto!important;min-height:100dvh!important;margin:0!important}
+  body.pos-mode .layout>main{display:block!important;width:100vw!important;max-width:none!important;min-height:100dvh!important;margin:0!important;padding:10px 14px calc(12px + env(safe-area-inset-bottom))!important}
+  body.pos-mode #sales.active{display:flex!important;flex-direction:column!important;gap:0!important;width:100%!important;max-width:none!important;min-width:0!important;min-height:calc(100dvh - 22px)!important;height:auto!important;margin:0!important}
+  body.pos-mode #sales .pos-screen-head{position:relative!important;inset:auto!important;display:flex!important;flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;width:100%!important;min-height:62px!important;margin:0 0 8px!important;padding:8px 14px!important;border-radius:13px!important;gap:12px!important}
+  body.pos-mode #sales .pos-brand{display:flex!important;flex:1 1 auto!important;min-width:0!important;gap:9px!important}
+  body.pos-mode #sales .pos-logo{width:46px!important;height:46px!important;flex:0 0 46px!important}
+  body.pos-mode #sales .pos-brand strong{font-size:15px!important;line-height:1.2!important}
+  body.pos-mode #sales .pos-brand small{font-size:10px!important}
+  body.pos-mode #sales .pos-head-actions{display:flex!important;flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;flex-wrap:nowrap!important;width:auto!important;max-width:none!important;gap:7px!important}
+  body.pos-mode #sales .shift-switcher{display:flex!important;flex:0 0 auto!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;width:auto!important;max-width:none!important;gap:4px!important;padding:4px!important}
+  body.pos-mode #sales .shift-caption{display:inline-block!important;white-space:nowrap!important;font-size:9px!important;padding:0 5px!important}
+  body.pos-mode #sales .shift-choice{flex:0 0 auto!important;width:auto!important;min-width:92px!important;min-height:40px!important;padding:8px 11px!important;font-size:11px!important;white-space:nowrap!important}
+  body.pos-mode #sales .pos-head-actions>.btn{flex:0 0 auto!important;width:auto!important;min-width:100px!important;max-width:none!important;min-height:40px!important;padding:8px 12px!important;font-size:11px!important;white-space:nowrap!important}
+  body.pos-mode #sales .pos-screen-title{display:flex!important;align-items:baseline!important;justify-content:space-between!important;flex:0 0 auto!important;gap:14px!important;margin:2px 0 9px!important}
+  body.pos-mode #sales .pos-screen-title h1{font-size:clamp(22px,2.2vw,28px)!important;line-height:1.15!important}
+  body.pos-mode #sales .pos-screen-title p{font-size:11px!important;margin:0!important}
+  body.pos-mode #sales .posgrid{display:grid!important;flex:1 1 auto!important;grid-template-columns:minmax(0,1.25fr) minmax(350px,.82fr)!important;align-items:stretch!important;gap:12px!important;width:100%!important;min-width:0!important;min-height:calc(100dvh - 175px)!important}
+  body.pos-mode #sales .posgrid>.panel{width:100%!important;min-width:0!important;min-height:0!important;height:100%!important;padding:14px!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;border-radius:15px!important}
+  body.pos-mode #sales .posgrid>.panel:nth-child(2){position:relative!important;top:auto!important;align-self:stretch!important}
+  body.pos-mode #sales .posgrid>.panel:first-child{display:flex!important;flex-direction:column!important}
+  body.pos-mode #sales .pos-category-chips{flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:thin!important}
+  body.pos-mode #sales .productgrid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))!important;align-content:start!important;gap:10px!important}
+  body.pos-mode #sales .producttile{min-height:86px!important}
+  body.pos-mode #sales .producttile.gcash-service-tile{min-height:90px!important}
+  body.pos-mode #sales .posgrid>.panel:nth-child(2) .checkout{margin-top:10px!important}
+  body.pos-mode #sales .checkout .field{min-height:42px!important}
+  body.pos-mode #sales .pos-action-row .btn,body.pos-mode #sales #completeSaleBtn{min-height:44px!important}
+  body.pos-mode #sales #receiptPanel{flex:0 0 auto!important}
+}
+</style>
+
 </head>
 <body><div class="app">
 <header class="app-header">
@@ -395,7 +911,7 @@ body.pos-mode::before{opacity:var(--watermark-pos-opacity,.062);width:var(--wate
 <div class="pos-screen-head"><div class="pos-brand"><img class="pos-logo" src="rabanads-eatery-logo.gif" alt="Rabanad’s Eatery logo"/><div><strong>Rabanad’s Eatery</strong><small>Customer checkout counter</small></div></div><div class="pos-head-actions"><div class="shift-switcher" role="group" aria-label="Choose active shift"><span class="shift-caption">ACTIVE SHIFT</span><button class="shift-choice" id="dayShiftButton" type="button" aria-pressed="false" onclick="setActiveShift('Day Shift')">☀ Day Shift</button><button class="shift-choice" id="nightShiftButton" type="button" aria-pressed="false" onclick="setActiveShift('Night Shift')">☾ Night Shift</button></div><button class="btn secondary" onclick="showPage('home')" type="button">Exit cashier</button></div></div>
 <div class="pos-screen-title"><h1>Sales counter</h1><p>Select products, review the order, then collect payment.</p></div>
 <div class="posgrid">
-<div class="panel"><div class="panelhead"><div><h2>Choose products or GCash services</h2><div class="sub">Select a product, or choose GCash to add Cash In / Cash Out to this order</div></div><span class="pill" id="posProductCount">0 products</span></div>
+<div class="panel"><div class="panelhead"><div><h2>Choose products or GCash services</h2><div class="sub">Select a product, or choose GCash to add Cash In, Cash Out, or Mobile Load to this order</div></div><span class="pill" id="posProductCount">0 products</span></div>
 <div class="pos-category-chips" id="posCategoryChips" aria-label="Product categories"></div>
 <div class="pos-products-head"><input class="field" id="posSearch" oninput="renderPosProducts()" placeholder="Search product or service..."/><select class="field" id="posCategoryFilter" onchange="renderPosProducts()" style="display:none"><option value="">All categories</option></select></div>
 <div class="productgrid" id="posProducts"></div>
@@ -525,6 +1041,7 @@ body.pos-mode::before{opacity:var(--watermark-pos-opacity,.062);width:var(--wate
 <div class="modalback" id="itemModal"><div class="modal"><h2 id="itemModalTitle">Add item</h2><form id="itemForm"><input id="itemId" type="hidden"/><label>Item name</label><input class="field" id="itemName" required=""/><label>Category</label><select class="field" id="itemCategory" required=""></select><div class="formrow"><div><label>Quantity in stock</label><input class="field" id="itemStock" min="0" required="" step="1" type="number"/></div><div><label>Low stock alert at</label><input class="field" id="itemLow" min="0" required="" step="1" type="number" value="5"/></div></div><div class="formrow"><div><label>Day shift selling price (₱)</label><input class="field" id="itemPrice" min="0" required="" step=".01" type="number"/></div><div><label>Night shift selling price (₱)</label><input class="field" id="itemNightPrice" min="0" required="" step=".01" type="number"/></div></div><div class="modalactions"><button class="btn secondary" onclick="closeModal('itemModal')" type="button">Cancel</button><button class="btn">Save item</button></div></form></div></div>
 <div class="modalback" id="employeeModal"><div class="modal"><h2 id="employeeModalTitle">Add employee</h2><form id="employeeForm"><input id="employeeId" type="hidden"/><label>Employee name</label><input class="field" id="employeeName" required=""/><label>Contact (optional)</label><input class="field" id="employeeContact"/><div class="modalactions"><button class="btn secondary" onclick="closeModal('employeeModal')" type="button">Cancel</button><button class="btn">Save employee</button></div></form></div></div>
  <div class="modalback" id="posGcashModal"><div class="modal"><h2 id="posGcashModalTitle">GCash service</h2><form id="posGcashForm"><label id="posGcashAmountLabel" for="posGcashAmount">GCash amount (₱)</label><input class="field" id="posGcashAmount" type="number" min="0.01" step="0.01" placeholder="Enter amount" required/><div class="moneygrid" id="posGcashPreview"><div class="moneybox"><small>Service fee</small><b>₱0.00</b></div><div class="moneybox"><small>Added to checkout</small><b>₱0.00</b></div></div><div class="sub" id="posGcashRateMessage" style="margin:8px 0">Fee is calculated from the shared GCash service fee rates.</div><div class="modalactions"><button class="btn secondary" onclick="closeModal('posGcashModal')" type="button">Cancel</button><button class="btn" id="posGcashAddButton" type="submit">Add to order</button></div></form></div></div>
+ <div class="modalback" id="posLoadModal"><div class="modal"><h2>Mobile Load</h2><p class="sub">Enter the load amount and service fee. Customer pays cash only; no mobile number is required.</p><form id="posLoadForm"><label for="posLoadAmount">Load amount (₱)</label><input class="field" id="posLoadAmount" type="number" min="0.01" step="0.01" placeholder="Enter load amount" required/><label for="posLoadFee" style="margin-top:10px">Service fee (₱)</label><input class="field" id="posLoadFee" type="number" min="0" step="0.01" placeholder="Enter service fee" required/><div class="moneygrid" id="posLoadPreview"><div class="moneybox"><small>Load amount · GCash deducted</small><b>₱0.00</b></div><div class="moneybox"><small>Customer pays · Cash</small><b>₱0.00</b></div></div><div class="sub" id="posLoadMessage" style="margin:8px 0">Load amount is deducted from the GCash wallet. Service fee is recorded as income.</div><div class="modalactions"><button class="btn secondary" onclick="closeModal('posLoadModal')" type="button">Cancel</button><button class="btn" id="posLoadAddButton" type="submit" disabled>Add to order</button></div></form></div></div>
  <script defer="" src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 const themeRoot=document.documentElement;
@@ -632,36 +1149,377 @@ function renderSalesForm(){let opts=items.map(x=>`<option value="${x.id}">${esc(
 let posCart=[];
 function activeShiftPrice(item,shift=getActiveShift()){return Number(shift==='Night Shift'?(item.nightPrice??item.price):item.price)||0}
 function renderPosCategoryChips(){let sel=$('posCategoryFilter'),root=$('posCategoryChips');if(!sel||!root)return;let opts=[...sel.options];root.innerHTML=opts.map(o=>`<button class="category-chip ${o.value===sel.value?'active':''}" type="button" data-pos-category="${esc(o.value)}">${esc(o.value==='__gcash_services__'?'GCash':(o.value||'All'))}</button>`).join('');root.querySelectorAll('[data-pos-category]').forEach(b=>b.addEventListener('click',()=>{sel.value=b.dataset.posCategory;renderPosCategoryChips();renderPosProducts()}))}
-function renderPosProducts(){renderPosCategoryChips();let q=($('posSearch')?.value||'').toLowerCase(),cat=$('posCategoryFilter')?.value||'',shift=getActiveShift();if(cat==='__gcash_services__'){let services=[{type:'Customer Cash In',label:'Cash In',description:'Customer receives GCash',icon:'↓'},{type:'Customer Cash Out',label:'Cash Out',description:'Customer sends GCash',icon:'↑'}].filter(x=>!q||('gcash '+x.label+' '+x.description).toLowerCase().includes(q));$('posProductCount').textContent=services.length+' GCash services';$('posProducts').innerHTML=services.map(x=>`<button class="producttile gcash-service-tile" type="button" onclick="openPosGcashService('${x.type}')"><span class="service-icon" aria-hidden="true">${x.icon}</span><span class="service-copy"><b>${x.label}</b><small>GCash service</small><small>${x.description}</small></span></button>`).join('')||'<div class="empty">No matching GCash service.</div>';return}let list=items.filter(x=>x.name.toLowerCase().includes(q)&&(!cat||x.category===cat));$('posProductCount').textContent=list.length+' products';$('posProducts').innerHTML=list.map(x=>`<button class="producttile" ${x.stock<=0?'disabled':''} onclick="addToCart('${x.id}')"><b>${esc(x.name)}</b><small>${esc(x.category)} · ${money(activeShiftPrice(x,shift))}</small><small>${x.stock} in stock</small></button>`).join('')||'<div class="empty">No products found. Add products in Products & Pricing.</div>'}
+function renderPosProducts(){renderPosCategoryChips();let q=($('posSearch')?.value||'').toLowerCase(),cat=$('posCategoryFilter')?.value||'',shift=getActiveShift();if(cat==='__gcash_services__'){let services=[{type:'Customer Cash In',label:'Cash In',description:'Customer receives GCash',icon:'↓',action:'openPosGcashService'},{type:'Customer Cash Out',label:'Cash Out',description:'Customer sends GCash',icon:'↑',action:'openPosGcashService'},{type:'Mobile Load',label:'Mobile Load',description:'Enter load amount and service fee · Cash only',icon:'▣',action:'openPosMobileLoad'}].filter(x=>!q||('gcash '+x.label+' '+x.description).toLowerCase().includes(q));$('posProductCount').textContent=services.length+' GCash services';$('posProducts').innerHTML=services.map(x=>`<button class="producttile gcash-service-tile" type="button" onclick="${x.action}('${x.type}')"><span class="service-icon" aria-hidden="true">${x.icon}</span><span class="service-copy"><b>${x.label}</b><small>${x.type==='Mobile Load'?'Cash payment only':'GCash service'}</small><small>${x.description}</small></span></button>`).join('')||'<div class="empty">No matching GCash service.</div>';return}let list=items.filter(x=>x.name.toLowerCase().includes(q)&&(!cat||x.category===cat));$('posProductCount').textContent=list.length+' products';$('posProducts').innerHTML=list.map(x=>`<button class="producttile" ${x.stock<=0?'disabled':''} onclick="addToCart('${x.id}')"><b>${esc(x.name)}</b><small>${esc(x.category)} · ${money(activeShiftPrice(x,shift))}</small><small>${x.stock} in stock</small></button>`).join('')||'<div class="empty">No products found. Add products in Products & Pricing.</div>'}
 
 function addToCart(id){let item=items.find(x=>x.id===id);if(!item||item.stock<=0)return;let line=posCart.find(x=>x.id===id);if(line){if(line.qty>=item.stock){alert('Not enough stock available.');return}line.qty++}else posCart.push({id:item.id,name:item.name,price:activeShiftPrice(item),shift:getActiveShift(),qty:1});renderPosCart()}
 function openPosGcashService(type){if(!['Customer Cash In','Customer Cash Out'].includes(type))return;$('posGcashForm').dataset.type=type;$('posGcashModalTitle').textContent=type==='Customer Cash In'?'GCash Cash In':'GCash Cash Out';$('posGcashAmountLabel').textContent=type==='Customer Cash In'?'GCash amount customer will receive (₱)':'Cash amount to release to customer (₱)';$('posGcashAmount').value='';updatePosGcashPreview();$('posGcashModal').classList.add('show')}
+function openPosMobileLoad(){let cashOut=posCart.some(x=>x.type==='gcash_service'&&x.paymentMethod==='GCash');if(cashOut){alert('Mobile Load is cash-only and cannot be combined with a GCash-paid Cash Out. Complete or clear the current order first.');return}$('posLoadAmount').value='';$('posLoadFee').value='';updatePosLoadPreview();$('posLoadModal').classList.add('show')}
+function updatePosLoadPreview(){let amount=Number($('posLoadAmount')?.value||0),feeValue=$('posLoadFee')?.value,fee=Number(feeValue),valid=Number.isFinite(amount)&&amount>0&&feeValue!==''&&Number.isFinite(fee)&&fee>=0;$('posLoadPreview').innerHTML=`<div class="moneybox"><small>Load amount · GCash deducted</small><b>${money(amount)}</b></div><div class="moneybox"><small>Customer pays · Cash</small><b>${money(amount+(Number.isFinite(fee)?fee:0))}</b></div>`;$('posLoadAddButton').disabled=!valid;$('posLoadAddButton').style.opacity=valid?'1':'.5';$('posLoadMessage').textContent=valid?'GCash wallet decreases by '+money(amount)+'; service fee income is '+money(fee)+'. Customer pays '+money(amount+fee)+' in cash.':'Enter a load amount and a service fee. Set the fee to 0 if no fee applies.'}
+$('posLoadAmount').addEventListener('input',updatePosLoadPreview);$('posLoadFee').addEventListener('input',updatePosLoadPreview);
+$('posLoadForm').onsubmit=e=>{e.preventDefault();const amount=Number($('posLoadAmount').value),fee=Number($('posLoadFee').value);if(!Number.isFinite(amount)||amount<=0||!Number.isFinite(fee)||fee<0||$('posLoadFee').value===''){alert('Enter a valid load amount and service fee.');return}if(posCart.some(x=>x.type==='gcash_service'&&x.paymentMethod==='GCash')){alert('Mobile Load is cash-only and cannot be combined with a GCash-paid service.');return}const id='load-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);posCart.push({id,name:'Mobile Load',price:amount,fee,qty:1,type:'mobile_load',serviceType:'Mobile Load',paymentMethod:'Cash',shift:getActiveShift()});$('salePaymentMethod').value='Cash';closeModal('posLoadModal');renderPosCart()};
 function updatePosGcashPreview(){let type=$('posGcashForm').dataset.type||'Customer Cash In',amount=Number($('posGcashAmount').value||0),fee=feeForGcashAmount(amount),ready=amount>0&&fee!==null;$('posGcashPreview').innerHTML=`<div class="moneybox"><small>Service fee</small><b>${fee===null?'Not set':money(fee)}</b></div><div class="moneybox"><small>Added to checkout</small><b>${money(amount+(fee||0))}</b></div>`;$('posGcashRateMessage').textContent=fee===null?'No fee rate covers this amount. Add a matching range in Settings → GCash service fee rates.':type==='Customer Cash In'?'Customer pays Cash; the customer receives the GCash amount entered above.':'Customer pays through GCash; the store releases the cash amount entered above.';$('posGcashAddButton').disabled=!ready;$('posGcashAddButton').style.opacity=ready?'1':'.5'}
 $('posGcashAmount').addEventListener('input',updatePosGcashPreview);
-$('posGcashForm').onsubmit=e=>{e.preventDefault();let type=$('posGcashForm').dataset.type,amount=Number($('posGcashAmount').value),fee=feeForGcashAmount(amount);if(!amount||amount<=0||fee===null){alert('Enter an amount covered by your GCash fee schedule in Settings.');return}let method=type==='Customer Cash In'?'Cash':'GCash',existingService=posCart.find(x=>x.type==='gcash_service');if(existingService&&existingService.paymentMethod!==method){alert('Cash In and Cash Out cannot be mixed in the same order because they use different payment methods. Complete or clear this order first.');return}let id='gcash-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);posCart.push({id,name:type==='Customer Cash In'?'GCash Cash In':'GCash Cash Out',price:amount,fee,qty:1,type:'gcash_service',serviceType:type,paymentMethod:method,shift:getActiveShift()});$('salePaymentMethod').value=method;closeModal('posGcashModal');renderPosCart()};
+$('posGcashForm').onsubmit=e=>{e.preventDefault();let type=$('posGcashForm').dataset.type,amount=Number($('posGcashAmount').value),fee=feeForGcashAmount(amount);if(!amount||amount<=0||fee===null){alert('Enter an amount covered by your GCash fee schedule in Settings.');return}let method=type==='Customer Cash In'?'Cash':'GCash',existingService=posCart.find(x=>x.type==='gcash_service'||x.type==='mobile_load');if(existingService&&existingService.paymentMethod!==method){alert('Cash In and Cash Out cannot be mixed in the same order because they use different payment methods. Complete or clear this order first.');return}let id='gcash-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);posCart.push({id,name:type==='Customer Cash In'?'GCash Cash In':'GCash Cash Out',price:amount,fee,qty:1,type:'gcash_service',serviceType:type,paymentMethod:method,shift:getActiveShift()});$('salePaymentMethod').value=method;closeModal('posGcashModal');renderPosCart()};
 function removePosService(id){posCart=posCart.filter(x=>x.id!==id);renderPosCart()}
-function changeCartQty(id,delta){let line=posCart.find(x=>x.id===id),item=items.find(x=>x.id===id);if(!line||line.type==='gcash_service')return;line.qty+=delta;if(line.qty<=0)posCart=posCart.filter(x=>x.id!==id);else if(item&&line.qty>item.stock){line.qty=item.stock;alert('Quantity limited to available stock.')}renderPosCart()}
-function cartTotal(){return posCart.reduce((a,x)=>a+x.price*x.qty+(x.type==='gcash_service'?Number(x.fee||0):0),0)}
-function renderPosCart(){let el=$('posCart');el.innerHTML=posCart.length?posCart.map(x=>x.type==='gcash_service'?`<div class="cartline"><div class="grow"><b>${esc(x.name)}</b><small>Service amount ${money(x.price)} · Fee ${money(x.fee)} · Line total ${money(x.price+x.fee)}</small></div><div class="qtytools"><button type="button" title="Remove service" onclick="removePosService('${x.id}')">×</button></div></div>`:`<div class="cartline"><div class="grow"><b>${esc(x.name)}</b><small>${money(x.price)} each · ${money(x.price*x.qty)}</small></div><div class="qtytools"><button onclick="changeCartQty('${x.id}',-1)">−</button><b>${x.qty}</b><button onclick="changeCartQty('${x.id}',1)">+</button></div></div>`).join(''):'<div class="empty">No items added yet.</div>';$('posSubtotal').textContent=money(cartTotal());$('posTotal').textContent=money(cartTotal());$('posQtyTotal').textContent=posCart.reduce((a,x)=>a+x.qty,0);updateChange()}
+function changeCartQty(id,delta){let line=posCart.find(x=>x.id===id),item=items.find(x=>x.id===id);if(!line||line.type==='gcash_service'||line.type==='mobile_load')return;line.qty+=delta;if(line.qty<=0)posCart=posCart.filter(x=>x.id!==id);else if(item&&line.qty>item.stock){line.qty=item.stock;alert('Quantity limited to available stock.')}renderPosCart()}
+function cartTotal(){return posCart.reduce((a,x)=>a+x.price*x.qty+(['gcash_service','mobile_load'].includes(x.type)?Number(x.fee||0):0),0)}
+function renderPosCart(){let el=$('posCart');el.innerHTML=posCart.length?posCart.map(x=>(x.type==='gcash_service'||x.type==='mobile_load')?`<div class="cartline"><div class="grow"><b>${esc(x.name)}</b><small>${x.type==='mobile_load'?'Load amount':'Service amount'} ${money(x.price)} · Fee ${money(x.fee)} · Line total ${money(x.price+x.fee)}${x.type==='mobile_load'?' · Cash only':''}</small></div><div class="qtytools"><button type="button" title="Remove service" onclick="removePosService('${x.id}')">×</button></div></div>`:`<div class="cartline"><div class="grow"><b>${esc(x.name)}</b><small>${money(x.price)} each · ${money(x.price*x.qty)}</small></div><div class="qtytools"><button onclick="changeCartQty('${x.id}',-1)">−</button><b>${x.qty}</b><button onclick="changeCartQty('${x.id}',1)">+</button></div></div>`).join(''):'<div class="empty">No items added yet.</div>';$('posSubtotal').textContent=money(cartTotal());$('posTotal').textContent=money(cartTotal());$('posQtyTotal').textContent=posCart.reduce((a,x)=>a+x.qty,0);updateChange()}
 
-function updateChange(){let service=posCart.find(x=>x.type==='gcash_service'),method=service?service.paymentMethod:($('salePaymentMethod')?.value||'Cash');$('salePaymentMethod').value=method;$('salePaymentMethod').disabled=!!service;let total=cartTotal(),paid=Number($('cashReceived')?.value||0),change=method==='GCash'?0:paid-total;$('posChange').textContent=money(Math.max(0,change));let ok=posCart.length>0&&paid>=total&&total>0;$('completeSaleBtn').disabled=!ok;$('completeSaleBtn').style.opacity=ok?'1':'.5';$('paymentMessage').textContent=!posCart.length?'Add items to the order.':paid<total?'Enter enough '+(method==='GCash'?'GCash':'cash')+' payment to cover the total.':'Payment received. Ready to complete sale.'}
+function updateChange(){let service=posCart.find(x=>x.type==='gcash_service'||x.type==='mobile_load'),method=service?service.paymentMethod:($('salePaymentMethod')?.value||'Cash');$('salePaymentMethod').value=method;$('salePaymentMethod').disabled=!!service;let total=cartTotal(),paid=Number($('cashReceived')?.value||0),change=method==='GCash'?0:paid-total;$('posChange').textContent=money(Math.max(0,change));let ok=posCart.length>0&&paid>=total&&total>0;$('completeSaleBtn').disabled=!ok;$('completeSaleBtn').style.opacity=ok?'1':'.5';$('paymentMessage').textContent=!posCart.length?'Add items to the order.':paid<total?'Enter enough '+(method==='GCash'?'GCash':'cash')+' payment to cover the total.':'Payment received. Ready to complete sale.'}
 function clearCart(){posCart=[];$('cashReceived').value='';$('salePaymentMethod').disabled=false;renderPosCart()}
-function completePosSale(){let total=cartTotal(),paid=Number($('cashReceived').value||0),service=posCart.find(x=>x.type==='gcash_service'),paymentMethod=service?service.paymentMethod:$('salePaymentMethod').value;if(!posCart.length||paid<total){alert('Please add items and enter an amount received equal to or greater than the total.');return}for(let line of posCart){if(line.type==='gcash_service')continue;let item=items.find(x=>x.id===line.id);if(!item||item.stock<line.qty){alert('Stock changed for '+line.name+'. Please review the order.');return}}
-let tx=String(Date.now()),date=today(),change=paymentMethod==='GCash'?0:paid-total,shift=getActiveShift(),receiptLines=posCart.map(x=>({...x}));let productLines=posCart.filter(line=>line.type!=='gcash_service').map(line=>{let item=items.find(x=>x.id===line.id);let sale={id:tx+'-'+line.id+'-'+Math.random(),transactionId:tx,itemId:item.id,itemName:item.name,qty:line.qty,unitPrice:line.price,unitCost:Number(item.cost),total:line.qty*line.price,cost:line.qty*Number(item.cost),date,shift,note:'POS checkout',cashReceived:paid,change,paymentMethod};item.stock-=line.qty;return sale});sales.unshift(...productLines);let serviceLines=posCart.filter(line=>line.type==='gcash_service').map(line=>({id:tx+'-'+line.id,type:line.serviceType,amount:Number(line.price),cashAmount:line.serviceType==='Customer Cash In'?Number(line.price)+Number(line.fee):Number(line.price),fee:Number(line.fee),date,shift,note:'POS checkout',source:'POS',transactionId:tx,paymentMethod:line.paymentMethod}));gcashEntries.unshift(...serviceLines);let receipt={id:tx,date,shift,paymentMethod,lines:receiptLines,subtotal:total,total,paid,change};persist();showReceipt(receipt);posCart=[];$('cashReceived').value='';$('salePaymentMethod').disabled=false;renderPosCart();renderPosProducts()}
-function showReceipt(r){$('receiptPanel').style.display='block';$('receiptContent').innerHTML=`<div class="receipt" id="printableReceipt"><div class="receipt-logo-wrap"><img class="receipt-logo" src="rabanads-eatery-logo.gif" alt="Rabanad’s Eatery"/></div><p class="receipt-heading">SALES RECEIPT</p><p>${r.date}</p><p>${r.shift||'Shift not specified'}</p><p>Payment: ${r.paymentMethod||'Cash'}</p><p>Receipt #${r.id}</p><hr>${r.lines.map(x=>x.type==='gcash_service'?`<div class="rline"><span>${x.serviceType==='Customer Cash Out'?'Cash given to customer':'GCash sent to customer'}</span><b>${money(x.price)}</b></div><div class="rline"><span>GCash service fee</span><b>${money(x.fee)}</b></div>`:`<div class="rline"><span>${esc(x.name)} × ${x.qty}</span><b>${money(x.price*x.qty)}</b></div>`).join('')}<hr><div class="rline"><span>Subtotal</span><b>${money(r.subtotal)}</b></div><div class="rline rgrand"><span>TOTAL</span><b>${money(r.total)}</b></div><div class="rline"><span>${r.paymentMethod==='GCash'?'GCash received':'Cash received'}</span><b>${money(r.paid)}</b></div><div class="rline"><span>CHANGE</span><b>${money(r.change)}</b></div><hr><p>Thank you for your purchase!</p></div>`}
-function printReceipt(){let content=$('printableReceipt');if(!content)return;let w=window.open('','_blank','width=420,height=700');if(!w){alert('Please allow pop-ups to print the receipt.');return}let printable=content.cloneNode(true);printable.querySelectorAll('img').forEach(img=>{img.src=new URL(img.getAttribute('src'),location.href).href});w.document.write('<html><head><title>Receipt</title><style>body{font:13px monospace;padding:18px;color:#222}.receipt{max-width:360px;margin:auto}.receipt-logo-wrap{text-align:center}.receipt-logo{width:96px;height:96px;object-fit:contain;display:block;margin:0 auto 8px}.receipt-heading{text-align:center;font-weight:bold;letter-spacing:2px}.rline{display:flex;justify-content:space-between;padding:5px 0}.rgrand{font-weight:bold;border-top:1px dashed #777;padding-top:8px}hr{border:0;border-top:1px dashed #777}</style></head><body>'+printable.outerHTML+'</body></html>');w.document.close();w.focus();w.print();w.close()}
+function completePosSale(){let total=cartTotal(),paid=Number($('cashReceived').value||0),service=posCart.find(x=>x.type==='gcash_service'||x.type==='mobile_load'),paymentMethod=service?service.paymentMethod:$('salePaymentMethod').value;if(!posCart.length||paid<total){alert('Please add items and enter an amount received equal to or greater than the total.');return}for(let line of posCart){if(line.type==='gcash_service'||line.type==='mobile_load')continue;let item=items.find(x=>x.id===line.id);if(!item||item.stock<line.qty){alert('Stock changed for '+line.name+'. Please review the order.');return}}
+let tx=String(Date.now()),date=today(),change=paymentMethod==='GCash'?0:paid-total,shift=getActiveShift(),receiptLines=posCart.map(x=>({...x}));let productLines=posCart.filter(line=>line.type!=='gcash_service'&&line.type!=='mobile_load').map(line=>{let item=items.find(x=>x.id===line.id);let sale={id:tx+'-'+line.id+'-'+Math.random(),transactionId:tx,itemId:item.id,itemName:item.name,qty:line.qty,unitPrice:line.price,unitCost:Number(item.cost),total:line.qty*line.price,cost:line.qty*Number(item.cost),date,shift,note:'POS checkout',cashReceived:paid,change,paymentMethod};item.stock-=line.qty;return sale});sales.unshift(...productLines);let serviceLines=posCart.filter(line=>line.type==='gcash_service').map(line=>({id:tx+'-'+line.id,type:line.serviceType,amount:Number(line.price),cashAmount:line.serviceType==='Customer Cash In'?Number(line.price)+Number(line.fee):Number(line.price),fee:Number(line.fee),date,shift,note:'POS checkout',source:'POS',transactionId:tx,paymentMethod:line.paymentMethod}));let mobileLoadLines=posCart.filter(line=>line.type==='mobile_load').map(line=>({id:tx+'-'+line.id,type:'Mobile Load',amount:Number(line.price),cashAmount:Number(line.price)+Number(line.fee),fee:Number(line.fee),delta:-Number(line.price),date,shift,note:'POS Mobile Load · cash only',source:'POS',transactionId:tx,paymentMethod:'Cash'}));gcashEntries.unshift(...serviceLines,...mobileLoadLines);let receipt={id:tx,date,shift,paymentMethod,lines:receiptLines,subtotal:total,total,paid,change};persist();showReceipt(receipt);posCart=[];$('cashReceived').value='';$('salePaymentMethod').disabled=false;renderPosCart();renderPosProducts()}
+function showReceipt(r){$('receiptPanel').style.display='block';$('receiptContent').innerHTML=`<div class="receipt" id="printableReceipt"><div class="receipt-logo-wrap"><img class="receipt-logo" src="rabanads-eatery-logo.gif" alt="Rabanad’s Eatery"/></div><p class="receipt-heading">SALES RECEIPT</p><p>${r.date}</p><p>${r.shift||'Shift not specified'}</p><p>Payment: ${r.paymentMethod||'Cash'}</p><p>Receipt #${r.id}</p><hr>${r.lines.map(x=>x.type==='mobile_load'?`<div class="rline"><span>Mobile Load</span><b>${money(x.price)}</b></div><div class="rline"><span>Mobile Load service fee</span><b>${money(x.fee)}</b></div>`:x.type==='gcash_service'?`<div class="rline"><span>${x.serviceType==='Customer Cash Out'?'Cash given to customer':'GCash sent to customer'}</span><b>${money(x.price)}</b></div><div class="rline"><span>GCash service fee</span><b>${money(x.fee)}</b></div>`:`<div class="rline"><span>${esc(x.name)} × ${x.qty}</span><b>${money(x.price*x.qty)}</b></div>`).join('')}<hr><div class="rline"><span>Subtotal</span><b>${money(r.subtotal)}</b></div><div class="rline rgrand"><span>TOTAL</span><b>${money(r.total)}</b></div><div class="rline"><span>${r.paymentMethod==='GCash'?'GCash received':'Cash received'}</span><b>${money(r.paid)}</b></div><div class="rline"><span>CHANGE</span><b>${money(r.change)}</b></div><hr><p>Thank you for your purchase!</p></div>`}
+function printReceipt(){
+  const content=$('printableReceipt');
+  if(!content)return;
+  const w=window.open('','_blank','width=420,height=700');
+  if(!w){alert('Please allow pop-ups to print the receipt.');return;}
+  const printable=content.cloneNode(true);
+  printable.querySelectorAll('img').forEach(img=>{img.src=new URL(img.getAttribute('src'),location.href).href;});
+  const printStyles=`
+    body{font:13px monospace;padding:18px;color:#222}
+    .receipt{max-width:360px;margin:auto}
+    .receipt-logo-wrap{text-align:center}
+    .receipt-logo{width:96px;height:96px;object-fit:contain;display:block;margin:0 auto 8px}
+    .receipt-heading{text-align:center;font-weight:bold;letter-spacing:2px}
+    .rline{display:flex;justify-content:space-between;padding:5px 0}
+    .rgrand{font-weight:bold;border-top:1px dashed #777;padding-top:8px}
+    hr{border:0;border-top:1px dashed #777}
+  `;
+  w.document.write(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Receipt</title><style>${printStyles}</style>
+<style id="cross-device-responsive-overhaul">
+:root{--app-header-height:76px;--safe-bottom:env(safe-area-inset-bottom,0px);--safe-top:env(safe-area-inset-top,0px)}
+html{width:100%;min-width:320px;-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:calc(var(--app-header-height) + 10px)}
+body{width:100%;min-width:320px;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none;padding-bottom:var(--safe-bottom)}
+.app{width:100%;max-width:100%;min-width:0;overflow-x:clip}
+.app>header.app-header{height:var(--app-header-height);min-height:var(--app-header-height);padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));gap:10px;z-index:120;display:flex;flex-wrap:nowrap;align-items:center}
+.app-header .menu-toggle{flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;display:grid;place-items:center;border-radius:12px;touch-action:manipulation}
+.app-header .brand{min-width:0;flex:0 1 auto;gap:8px;white-space:nowrap}
+.app-header .brand img{width:42px;height:42px;flex:0 0 42px;object-fit:contain}
+.app-header .brand-wordmark{min-width:0}
+.app-header .header-tools{min-width:0;margin-left:auto;gap:7px;flex:0 1 auto;justify-content:flex-end}
+.app-header .today{white-space:nowrap}
+.app-header button,.layout nav button,.pos-screen-head button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.layout{display:block!important;width:100%;max-width:1500px;margin:0 auto;min-width:0;min-height:calc(100dvh - var(--app-header-height));position:relative}
+.layout>main{width:100%;min-width:0;max-width:1500px;margin:0 auto;padding:clamp(18px,2.5vw,34px) clamp(12px,2.8vw,36px) calc(36px + var(--safe-bottom));}
+.layout nav{display:block!important;position:fixed!important;z-index:130!important;left:0!important;top:var(--app-header-height)!important;bottom:0!important;width:min(82vw,320px)!important;max-width:calc(100vw - 48px)!important;height:auto!important;min-height:0!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;padding:16px 14px calc(20px + var(--safe-bottom))!important;transform:translateX(-105%);transition:transform .22s ease;display:block!important;align-items:stretch!important;justify-content:flex-start!important;flex-direction:column!important;gap:0!important}
+.nav-open .layout nav{transform:translateX(0)!important}
+.layout .nav-backdrop{display:block;position:fixed;z-index:125;left:0;right:0;top:var(--app-header-height);bottom:0;border:0;background:rgba(28,12,5,.52);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,visibility .2s ease}
+.nav-open .layout .nav-backdrop{opacity:1;visibility:visible;pointer-events:auto}
+body.nav-open{overflow:hidden;touch-action:pan-y}
+.layout nav .sidebar-brand{display:flex!important;align-items:center;justify-content:flex-start!important;gap:10px;padding:8px 6px 16px!important;margin:0 0 14px!important;min-height:66px;flex:0 0 auto}
+.layout nav .sidebar-mark{width:44px;height:44px;flex:0 0 44px}
+.layout nav .navlabel{display:block!important;margin:13px 8px 6px!important;padding:0!important;line-height:1.35}
+.layout nav .navbtn{display:flex!important;align-items:center;justify-content:flex-start!important;gap:11px;width:100%!important;min-width:0;min-height:44px;flex:0 0 auto;margin:2px 0!important;padding:9px 10px!important;white-space:normal;text-align:left;font-size:13px;line-height:1.25}
+.layout nav .navbtn:before{display:grid!important;flex:0 0 28px;width:28px;height:28px}
+.layout nav .nav-divider{display:block!important;flex:0 0 1px}
+.layout nav .sidebar-note{display:block!important;flex:0 0 auto;margin:14px 4px 4px!important}
+main,section,.section,.panel,.card,.module-grid,.stats,.posgrid,.company-card-grid,.toolbar,.formrow{min-width:0;max-width:100%}
+img,svg,video,canvas{max-width:100%}
+.field,input,select,textarea{max-width:100%;min-width:0}
+.tablewrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.tablewrap table{min-width:640px}
+button,.btn,.navbtn,.category-chip,.shift-choice{min-height:40px}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #c58b50;outline-offset:2px}
+/* POS wide layouts: retain a two-column checkout on wide screens only. */
+.pos-mode{min-height:100dvh;overflow-x:hidden;padding-bottom:var(--safe-bottom)}
+.pos-mode .layout{width:100%;max-width:1580px;min-height:100dvh}
+.pos-mode .layout>main{width:100%;max-width:1580px;padding:clamp(12px,2.6vw,36px) clamp(12px,3vw,42px) calc(28px + var(--safe-bottom))}
+.pos-mode #sales.active{width:100%;max-width:1580px;min-width:0;margin:0 auto}
+.pos-mode #sales .pos-screen-head{position:relative!important;top:auto!important;display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-width:0;margin-bottom:14px;padding:12px 16px!important}
+.pos-mode #sales .pos-brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto}
+.pos-mode #sales .pos-brand>div{min-width:0}
+.pos-mode #sales .pos-brand strong{display:block;overflow-wrap:anywhere;line-height:1.2}
+.pos-mode #sales .pos-brand small{display:block;line-height:1.35}
+.pos-mode #sales .pos-logo{width:48px;height:48px;flex:0 0 48px;object-fit:contain}
+.pos-mode #sales .pos-head-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0;flex:0 1 auto;max-width:none}
+.pos-mode #sales .shift-switcher{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:5px;min-width:0;max-width:none;padding:4px}
+.pos-mode #sales .shift-caption{white-space:nowrap}
+.pos-mode #sales .shift-choice{min-width:0;min-height:42px;padding:8px 11px;white-space:nowrap}
+.pos-mode #sales .pos-screen-title{margin:0 0 14px;min-width:0}
+.pos-mode #sales .pos-screen-title h1{line-height:1.15;overflow-wrap:anywhere}
+.pos-mode #sales .pos-screen-title p{line-height:1.4}
+.pos-mode #sales .posgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(330px,.85fr);gap:14px;align-items:start;width:100%;min-width:0}
+.pos-mode #sales .posgrid>.panel{min-width:0;width:100%;padding:clamp(13px,1.7vw,21px);}
+.pos-mode #sales .posgrid>.panel:nth-child(2){position:sticky;top:10px;min-width:0}
+.pos-mode #sales .panelhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;min-width:0}
+.pos-mode #sales .panelhead>div{min-width:0}
+.pos-mode #sales .panelhead h2{overflow-wrap:anywhere;line-height:1.25}
+.pos-mode #sales .pos-category-chips{display:flex;flex-wrap:nowrap;gap:7px;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:3px 1px 8px;margin:8px 0 2px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.pos-mode #sales .pos-category-chips>*{flex:0 0 auto;min-width:max-content;min-height:40px;white-space:nowrap}
+.pos-mode #sales .pos-products-head{display:flex;gap:9px;align-items:center;min-width:0}
+.pos-mode #sales .pos-products-head .field{width:100%;flex:1 1 auto;min-width:0;min-height:46px}
+.pos-mode #sales .productgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;min-width:0}
+.pos-mode #sales .producttile{min-width:0;min-height:94px;overflow-wrap:anywhere}
+.pos-mode #sales .producttile b,.pos-mode #sales .producttile small{overflow-wrap:anywhere;word-break:normal}
+.pos-mode #sales .producttile.gcash-service-tile{min-height:100px;padding:12px;gap:9px}
+.pos-mode #sales .posgrid>.panel:nth-child(2) .panelhead{align-items:center}
+.pos-mode #sales .cartline{min-width:0;flex-wrap:wrap}
+.pos-mode #sales .cartline .grow{min-width:0;flex:1 1 120px;overflow-wrap:anywhere}
+.pos-mode #sales .qtytools{flex:0 0 auto}
+.pos-mode #sales .checkout{min-width:0}
+.pos-mode #sales .checkout .field{width:100%;min-height:46px}
+.pos-mode #sales .pos-action-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pos-mode #sales .pos-action-row .btn{min-width:0;min-height:44px;white-space:normal}
+.pos-mode #sales #completeSaleBtn{min-height:48px;white-space:normal;line-height:1.25}
+/* Main admin pages */
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.module-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){
+  .layout>main{padding:20px 18px calc(30px + var(--safe-bottom))}
+  .module-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pos-mode #sales .posgrid{grid-template-columns:minmax(0,1fr) minmax(300px,.88fr)}
+}
+@media(max-width:900px){
+  :root{--app-header-height:66px}
+  .app>header.app-header{padding-inline:10px;gap:8px}
+  .app-header .brand img{width:40px;height:40px;flex-basis:40px}
+  .app-header .brand-wordmark strong{font-size:14px}
+  .app-header .brand-wordmark span{font-size:9px}
+  .app-header .header-tools{gap:6px}
+  .app-header .today{display:none}
+  .layout nav{width:min(78vw,310px)!important}
+  .layout>main{padding:17px 14px calc(30px + var(--safe-bottom))}
+  .pos-mode #sales .posgrid{grid-template-columns:1fr;gap:12px}
+  .pos-mode #sales .posgrid>.panel:nth-child(2){position:relative;top:auto;order:2}
+  .pos-mode #sales .posgrid>.panel:first-child{order:1}
+  .pos-mode #sales .productgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .module-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .company-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:680px){
+  :root{--app-header-height:62px}
+  .app>header.app-header{padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right));gap:6px}
+  .app-header .menu-toggle{width:40px;height:40px;min-width:40px;flex-basis:40px}
+  .app-header .brand{gap:6px}
+  .app-header .brand img{width:36px;height:36px;flex-basis:36px}
+  .app-header .brand-wordmark strong{font-size:13px}
+  .app-header .brand-wordmark span{font-size:8px;letter-spacing:.08em}
+  .app-header .header-tools{gap:5px}
+  .app-header .theme-toggle{font-size:10px;padding:7px 8px;white-space:nowrap}
+  .app-header .header-open-pos{font-size:10px;padding:8px 9px;white-space:nowrap}
+  .layout>main{padding:14px 10px calc(28px + var(--safe-bottom))}
+  .layout nav{width:min(78vw,300px)!important;max-width:calc(100vw - 52px)!important;padding:12px 12px calc(16px + var(--safe-bottom))!important}
+  .layout nav .sidebar-brand{min-height:60px;padding-bottom:12px!important;margin-bottom:8px!important}
+  .layout nav .navlabel{margin:10px 8px 4px!important}
+  .layout nav .navbtn{min-height:44px;padding:8px 9px!important;font-size:12px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .module-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .module-card{min-width:0;padding:11px 8px;min-height:96px}
+  .module-card b{overflow-wrap:anywhere;line-height:1.25}
+  .dashboard-lower{grid-template-columns:1fr}
+  .company-card-grid{grid-template-columns:1fr}
+  .welcome{gap:8px;align-items:flex-start;flex-wrap:wrap}
+  .welcome h1,.dashboard-welcome h1{font-size:clamp(20px,5.6vw,26px);line-height:1.2;overflow-wrap:anywhere}
+  .panel{padding:13px!important;border-radius:15px}
+  .panelhead{flex-wrap:wrap;align-items:flex-start}
+  .toolbar,.formrow{display:flex;flex-direction:column;align-items:stretch;gap:9px}
+  .toolbar>* , .formrow>*{width:100%;min-width:0;max-width:100%}
+  .tablewrap{margin-inline:-2px}
+  .pos-mode .layout>main{padding:10px 9px calc(18px + var(--safe-bottom))!important}
+  .pos-mode #sales .pos-screen-head{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;padding:10px!important;margin-bottom:12px;border-radius:14px}
+  .pos-mode #sales .pos-brand{width:100%;gap:8px}
+  .pos-mode #sales .pos-logo{width:40px;height:40px;flex-basis:40px}
+  .pos-mode #sales .pos-brand strong{font-size:14px;line-height:1.2}
+  .pos-mode #sales .pos-brand small{font-size:10px;line-height:1.25}
+  .pos-mode #sales .pos-head-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;max-width:none;gap:7px;align-items:stretch}
+  .pos-mode #sales .shift-switcher{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;width:100%;max-width:none;gap:4px;padding:4px}
+  .pos-mode #sales .shift-caption{grid-column:1/-1;text-align:center;white-space:normal;padding:0;font-size:9px}
+  .pos-mode #sales .shift-choice{width:100%;min-width:0;min-height:42px;padding:7px 4px;font-size:10px;white-space:normal;line-height:1.15}
+  .pos-mode #sales .pos-head-actions>.btn{align-self:stretch;min-height:42px;padding:7px 9px;font-size:10px;white-space:normal;line-height:1.2}
+  .pos-mode #sales .pos-screen-title{margin:0 0 10px}
+  .pos-mode #sales .pos-screen-title h1{font-size:clamp(21px,6vw,25px);line-height:1.15}
+  .pos-mode #sales .pos-screen-title p{font-size:12px;line-height:1.4}
+  .pos-mode #sales .posgrid{grid-template-columns:minmax(0,1fr);gap:10px}
+  .pos-mode #sales .posgrid>.panel{padding:12px!important;border-radius:15px}
+  .pos-mode #sales .panelhead{align-items:flex-start;gap:7px}
+  .pos-mode #sales .panelhead h2{font-size:15px;line-height:1.25}
+  .pos-mode #sales .panelhead .sub{font-size:10px;line-height:1.35}
+  .pos-mode #sales .pos-category-chips{gap:6px;margin:7px -2px 5px;padding:2px 2px 8px}
+  .pos-mode #sales .pos-category-chips>*{min-height:40px;padding:8px 12px;font-size:11px}
+  .pos-mode #sales .pos-products-head{display:block;width:100%}
+  .pos-mode #sales .pos-products-head .field{width:100%;min-height:46px;font-size:16px}
+  .pos-mode #sales .productgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .pos-mode #sales .producttile{min-height:84px;padding:10px!important;border-radius:13px}
+  .pos-mode #sales .producttile b{font-size:12px;line-height:1.25}
+  .pos-mode #sales .producttile small{font-size:10px;line-height:1.3}
+  .pos-mode #sales .producttile.gcash-service-tile{min-height:92px;padding:10px!important;gap:8px}
+  .pos-mode #sales .gcash-service-tile .service-icon{width:34px;height:34px;flex-basis:34px;font-size:17px}
+  .pos-mode #sales .posgrid>.panel:nth-child(2){order:2}
+  .pos-mode #sales .cartline{gap:7px;padding:9px 0}
+  .pos-mode #sales .cartline .grow{flex-basis:110px}
+  .pos-mode #sales .qtytools button{width:34px;height:36px;min-width:34px}
+  .pos-mode #sales .checkout{margin-top:8px}
+  .pos-mode #sales .checkout .field{font-size:16px;min-height:46px}
+  .pos-mode #sales .checkoutline{gap:8px;flex-wrap:wrap}
+  .pos-mode #sales .checkoutline.total{align-items:center}
+  .pos-mode #sales .checkoutline.total b{font-size:19px}
+  .pos-mode #sales .pos-action-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .pos-mode #sales .pos-action-row .btn{min-height:44px;padding:8px 6px;font-size:11px;line-height:1.2}
+  .pos-mode #sales #completeSaleBtn{min-height:48px;font-size:13px;padding:12px!important}
+  .pos-mode #sales .field{font-size:16px}
+  .pos-mode #sales .posgrid>.panel:nth-child(2) .panelhead .btn{min-height:40px;padding:7px 10px;font-size:11px}
+}
+@media(max-width:390px){
+  .app-header .brand-wordmark span{display:none}
+  .app-header .brand-wordmark strong{font-size:12px}
+  .app-header .theme-toggle{display:none}
+  .app-header .header-open-pos{font-size:9px;padding:7px 8px}
+  .pos-mode #sales .pos-head-actions{grid-template-columns:minmax(0,1fr);}
+  .pos-mode #sales .pos-head-actions>.btn{width:100%}
+  .pos-mode #sales .posgrid>.panel{padding:10px!important}
+  .pos-mode #sales .productgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:340px){
+  .pos-mode #sales .productgrid{grid-template-columns:minmax(0,1fr)}
+  .pos-mode #sales .pos-action-row{grid-template-columns:minmax(0,1fr)}
+}
+@media(min-width:681px) and (max-width:1100px){
+  .layout nav{width:min(40vw,310px)!important}
+  .app-header .brand img{width:44px;height:44px}
+  .pos-mode #sales .pos-screen-head{padding:12px 14px!important}
+  .pos-mode #sales .pos-head-actions{gap:6px}
+  .pos-mode #sales .shift-choice{padding:8px 8px;font-size:10px}
+  .pos-mode #sales .posgrid{grid-template-columns:minmax(0,1fr) minmax(285px,.82fr)}
+  .pos-mode #sales .productgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .module-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (orientation:landscape) and (max-height:520px){
+  :root{--app-header-height:54px}
+  .app>header.app-header{min-height:54px;height:54px}
+  .layout nav{padding-top:10px!important}
+  .pos-mode #sales .pos-screen-head{padding:7px 10px!important;margin-bottom:8px}
+  .pos-mode #sales .pos-logo{width:34px;height:34px;flex-basis:34px}
+  .pos-mode #sales .pos-screen-title{margin-bottom:8px}
+  .pos-mode #sales .posgrid{grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr)}
+  .pos-mode #sales .posgrid>.panel:nth-child(2){position:relative;top:auto}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
+</style>
+
+
+<style id="cross-device-final-tuning">
+@media(max-width:680px){
+  .layout nav{width:min(74vw,278px)!important;max-width:calc(100vw - 64px)!important}
+  .pos-mode #sales .pos-screen-head{gap:8px;padding:9px!important}
+  .pos-mode #sales .pos-head-actions{display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;justify-content:space-between!important;gap:6px!important;width:100%!important;max-width:none!important}
+  .pos-mode #sales .shift-switcher{display:flex!important;flex:1 1 auto!important;flex-flow:row nowrap!important;align-items:stretch!important;justify-content:stretch!important;gap:3px!important;width:auto!important;min-width:0!important;padding:3px!important}
+  .pos-mode #sales .shift-caption{display:none!important}
+  .pos-mode #sales .shift-choice{flex:1 1 0!important;width:auto!important;min-width:0!important;min-height:42px!important;padding:7px 3px!important;font-size:10px!important;white-space:nowrap!important}
+  .pos-mode #sales .pos-head-actions>.btn{flex:0 0 auto!important;width:auto!important;min-width:76px!important;max-width:92px!important;min-height:42px!important;padding:7px 8px!important;font-size:10px!important;white-space:normal!important}
+  .pos-mode #sales .posgrid>.panel:first-child{min-height:0!important}
+  .pos-mode #sales .productgrid{min-height:0!important}
+  .pos-mode #sales .productgrid:empty{display:none!important}
+  .pos-mode #sales .posgrid>.panel:first-child .empty{min-height:64px!important;padding:12px!important;display:flex;align-items:center;justify-content:center;text-align:center}
+  .pos-mode #sales .pos-products-head{margin-top:6px}
+  .pos-mode #sales .pos-category-chips{scroll-snap-type:x proximity}
+  .pos-mode #sales .pos-category-chips>*{scroll-snap-align:start}
+}
+@media(max-width:390px){
+  .app-header .header-open-pos{max-width:90px;overflow:hidden;text-overflow:ellipsis}
+  .pos-mode #sales .pos-head-actions{display:flex!important;grid-template-columns:none!important}
+  .pos-mode #sales .shift-switcher{display:flex!important;grid-template-columns:none!important}
+  .pos-mode #sales .pos-head-actions>.btn{min-width:70px!important;max-width:82px!important}
+}
+@media(max-width:350px){
+  .pos-mode #sales .pos-brand strong{font-size:12px}
+  .pos-mode #sales .pos-logo{width:36px;height:36px;flex-basis:36px}
+  .pos-mode #sales .shift-choice{font-size:9px!important}
+  .pos-mode #sales .pos-head-actions>.btn{min-width:64px!important;max-width:72px!important;font-size:9px!important}
+}
+</style>
+
+
+<style id="tablet-cashier-header-tuning">
+@media(min-width:681px) and (max-width:900px){
+  .pos-mode #sales .pos-screen-head{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:10px!important;padding:10px 12px!important}
+  .pos-mode #sales .pos-brand{flex:1 1 230px!important;min-width:190px!important}
+  .pos-mode #sales .pos-logo{width:42px!important;height:42px!important;flex-basis:42px!important}
+  .pos-mode #sales .pos-head-actions{display:flex!important;flex:0 1 auto!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;gap:6px!important;width:auto!important;max-width:none!important}
+  .pos-mode #sales .shift-switcher{display:flex!important;flex:0 1 auto!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;width:auto!important;max-width:none!important;gap:4px!important}
+  .pos-mode #sales .shift-caption{display:inline-block!important;grid-column:auto!important;font-size:9px!important;white-space:nowrap!important}
+  .pos-mode #sales .shift-choice{flex:0 1 auto!important;min-width:0!important;width:auto!important;min-height:40px!important;padding:7px 8px!important;font-size:10px!important;white-space:nowrap!important}
+  .pos-mode #sales .pos-head-actions>.btn{flex:0 0 auto!important;min-width:78px!important;max-width:90px!important;min-height:40px!important;padding:7px 8px!important;font-size:10px!important}
+}
+</style>
+
+
+<style id="tablet-landscape-edge-to-edge-v1">
+/* Tablet landscape: use the full available viewport instead of a desktop-width canvas. */
+@media screen and (orientation:landscape) and (min-width:850px) and (max-width:1400px) and (min-height:560px){
+  :root{--app-header-height:64px}
+  html,body,.app{width:100%;min-width:0;min-height:100dvh}
+  .app>header.app-header{height:64px;min-height:64px;padding:7px 16px;gap:12px}
+  .app-header .brand img{width:44px;height:44px;flex:0 0 44px}
+  .app-header .brand-wordmark strong{font-size:16px}
+  .menu-toggle{display:none!important}
+  .layout{display:grid!important;grid-template-columns:220px minmax(0,1fr)!important;align-items:stretch;width:100%!important;max-width:none!important;min-height:calc(100dvh - 64px)!important;margin:0!important}
+  .layout nav{display:block!important;position:sticky!important;left:auto!important;top:64px!important;bottom:auto!important;align-self:start;width:auto!important;max-width:none!important;height:calc(100dvh - 64px)!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;transform:none!important;transition:none!important;white-space:normal!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;padding:15px 12px calc(20px + env(safe-area-inset-bottom))!important;border-radius:0!important;box-shadow:none!important}
+  .nav-open .layout nav{transform:none!important}
+  .layout nav .sidebar-brand{display:flex!important}
+  .layout nav .navlabel,.layout nav .nav-divider,.layout nav .sidebar-note{display:block!important}
+  .layout nav .navbtn{display:flex!important;width:100%!important;min-height:42px;padding:8px 10px!important;font-size:11px;white-space:normal!important}
+  .layout nav .navbtn:before{display:grid!important;flex:0 0 26px}
+  .nav-backdrop{display:none!important}
+  .layout>main{width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;padding:18px 22px calc(26px + env(safe-area-inset-bottom))!important}
+  .module-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .company-card-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+  /* Cashier mode becomes edge-to-edge and uses the available height as well as width. */
+  body.pos-mode{width:100vw!important;height:auto!important;min-height:100dvh!important;overflow-x:hidden!important;padding:0!important}
+  body.pos-mode .app{width:100vw!important;min-height:100dvh!important}
+  body.pos-mode .layout{display:block!important;width:100vw!important;max-width:none!important;height:auto!important;min-height:100dvh!important;margin:0!important}
+  body.pos-mode .layout>main{display:block!important;width:100vw!important;max-width:none!important;min-height:100dvh!important;margin:0!important;padding:10px 14px calc(12px + env(safe-area-inset-bottom))!important}
+  body.pos-mode #sales.active{display:flex!important;flex-direction:column!important;gap:0!important;width:100%!important;max-width:none!important;min-width:0!important;min-height:calc(100dvh - 22px)!important;height:auto!important;margin:0!important}
+  body.pos-mode #sales .pos-screen-head{position:relative!important;inset:auto!important;display:flex!important;flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;width:100%!important;min-height:62px!important;margin:0 0 8px!important;padding:8px 14px!important;border-radius:13px!important;gap:12px!important}
+  body.pos-mode #sales .pos-brand{display:flex!important;flex:1 1 auto!important;min-width:0!important;gap:9px!important}
+  body.pos-mode #sales .pos-logo{width:46px!important;height:46px!important;flex:0 0 46px!important}
+  body.pos-mode #sales .pos-brand strong{font-size:15px!important;line-height:1.2!important}
+  body.pos-mode #sales .pos-brand small{font-size:10px!important}
+  body.pos-mode #sales .pos-head-actions{display:flex!important;flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;flex-wrap:nowrap!important;width:auto!important;max-width:none!important;gap:7px!important}
+  body.pos-mode #sales .shift-switcher{display:flex!important;flex:0 0 auto!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;width:auto!important;max-width:none!important;gap:4px!important;padding:4px!important}
+  body.pos-mode #sales .shift-caption{display:inline-block!important;white-space:nowrap!important;font-size:9px!important;padding:0 5px!important}
+  body.pos-mode #sales .shift-choice{flex:0 0 auto!important;width:auto!important;min-width:92px!important;min-height:40px!important;padding:8px 11px!important;font-size:11px!important;white-space:nowrap!important}
+  body.pos-mode #sales .pos-head-actions>.btn{flex:0 0 auto!important;width:auto!important;min-width:100px!important;max-width:none!important;min-height:40px!important;padding:8px 12px!important;font-size:11px!important;white-space:nowrap!important}
+  body.pos-mode #sales .pos-screen-title{display:flex!important;align-items:baseline!important;justify-content:space-between!important;flex:0 0 auto!important;gap:14px!important;margin:2px 0 9px!important}
+  body.pos-mode #sales .pos-screen-title h1{font-size:clamp(22px,2.2vw,28px)!important;line-height:1.15!important}
+  body.pos-mode #sales .pos-screen-title p{font-size:11px!important;margin:0!important}
+  body.pos-mode #sales .posgrid{display:grid!important;flex:1 1 auto!important;grid-template-columns:minmax(0,1.25fr) minmax(350px,.82fr)!important;align-items:stretch!important;gap:12px!important;width:100%!important;min-width:0!important;min-height:calc(100dvh - 175px)!important}
+  body.pos-mode #sales .posgrid>.panel{width:100%!important;min-width:0!important;min-height:0!important;height:100%!important;padding:14px!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;border-radius:15px!important}
+  body.pos-mode #sales .posgrid>.panel:nth-child(2){position:relative!important;top:auto!important;align-self:stretch!important}
+  body.pos-mode #sales .posgrid>.panel:first-child{display:flex!important;flex-direction:column!important}
+  body.pos-mode #sales .pos-category-chips{flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:thin!important}
+  body.pos-mode #sales .productgrid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))!important;align-content:start!important;gap:10px!important}
+  body.pos-mode #sales .producttile{min-height:86px!important}
+  body.pos-mode #sales .producttile.gcash-service-tile{min-height:90px!important}
+  body.pos-mode #sales .posgrid>.panel:nth-child(2) .checkout{margin-top:10px!important}
+  body.pos-mode #sales .checkout .field{min-height:42px!important}
+  body.pos-mode #sales .pos-action-row .btn,body.pos-mode #sales #completeSaleBtn{min-height:44px!important}
+  body.pos-mode #sales #receiptPanel{flex:0 0 auto!important}
+}
+</style>
+
+</head><body>${printable.outerHTML}</body></html>`);
+  w.document.close();w.focus();w.print();w.close();
+}
 function deleteSale(id){let s=sales.find(x=>x.id===id);if(!s||!confirm('Delete this sale and return its quantity to stock?'))return;let it=items.find(x=>x.id===s.itemId);if(it)it.stock+=s.qty;sales=sales.filter(x=>x.id!==id);persist()}
 function tableSales(arr){if(!arr.length)return '<div class="empty">No sales recorded for this period.</div>';return `<div class="tablewrap"><table><thead><tr><th>Date</th><th>Shift</th><th>Payment</th><th>Item</th><th>Qty</th><th>Unit price</th><th>Total</th></tr></thead><tbody>${arr.map(s=>`<tr><td>${s.date}</td><td>${esc(s.shift||'Unassigned')}</td><td>${esc(s.paymentMethod||'Cash')}</td><td>${esc(s.itemName)}</td><td>${s.qty}</td><td>${money(s.unitPrice)}</td><td><b>${money(s.total)}</b></td></tr>`).join('')}</tbody></table></div>`}
-function renderSales(){let q=($('historySearch')?.value||'').toLowerCase(),shift=$('historyShift')?.value||'',foodRows=sales.map(s=>({...s,historyKind:'sale'})),serviceRows=gcashEntries.filter(x=>x.source==='POS').map(x=>({id:x.id,transactionId:x.transactionId,date:x.date,shift:x.shift,paymentMethod:x.paymentMethod|| (x.type==='Customer Cash In'?'Cash':'GCash'),itemName:x.type==='Customer Cash In'?'GCash Cash In':'GCash Cash Out',qty:1,unitPrice:Number(x.amount||0),total:Number(x.amount||0)+Number(x.fee||0),historyKind:'gcash'})),arr=[...foodRows,...serviceRows].filter(s=>(!shift||s.shift===shift)&&(!q||String(s.itemName||'').toLowerCase().includes(q)||String(s.date||'').includes(q)||String(s.transactionId||'').toLowerCase().includes(q)));$('salesCount').textContent=arr.length+' records';$('salesRows').innerHTML=arr.length?arr.map(s=>`<tr><td>${s.date}</td><td>${esc(s.shift||'Unassigned')}</td><td>${esc(s.paymentMethod||'Cash')}</td><td>${esc(s.itemName)}${s.historyKind==='gcash'?' <span class="pill">GCash service</span>':''}</td><td>${s.qty}</td><td>${money(s.unitPrice)}</td><td><b>${money(s.total)}</b></td><td class="actions">${s.historyKind==='gcash'?'<span class="pill">POS record</span>':`<button class="btn ghost" onclick="deleteSale('${s.id}')">Delete</button>`}</td></tr>`).join(''):'<tr><td colspan="8">No matching sales.</td></tr>'}
+function renderSales(){let q=($('historySearch')?.value||'').toLowerCase(),shift=$('historyShift')?.value||'',foodRows=sales.map(s=>({...s,historyKind:'sale'})),serviceRows=gcashEntries.filter(x=>x.source==='POS').map(x=>({id:x.id,transactionId:x.transactionId,date:x.date,shift:x.shift,paymentMethod:x.paymentMethod|| (x.type==='Customer Cash In'||x.type==='Mobile Load'?'Cash':'GCash'),itemName:x.type==='Customer Cash In'?'GCash Cash In':x.type==='Customer Cash Out'?'GCash Cash Out':'Mobile Load',qty:1,unitPrice:Number(x.amount||0),serviceFee:Number(x.fee||0),total:Number(x.amount||0)+Number(x.fee||0),historyKind:'gcash'})),arr=[...foodRows,...serviceRows].filter(s=>(!shift||s.shift===shift)&&(!q||String(s.itemName||'').toLowerCase().includes(q)||String(s.date||'').includes(q)||String(s.transactionId||'').toLowerCase().includes(q)));$('salesCount').textContent=arr.length+' records';$('salesRows').innerHTML=arr.length?arr.map(s=>`<tr><td>${s.date}</td><td>${esc(s.shift||'Unassigned')}</td><td>${esc(s.paymentMethod||'Cash')}</td><td>${esc(s.itemName)}${s.historyKind==='gcash'?` <span class="pill">${s.itemName==='Mobile Load'?'Mobile Load':'GCash service'}</span>${s.serviceFee?`<small style="display:block">Fee ${money(s.serviceFee)}</small>`:''}`:''}</td><td>${s.qty}</td><td>${money(s.unitPrice)}</td><td><b>${money(s.total)}</b></td><td class="actions">${s.historyKind==='gcash'?'<span class="pill">POS record</span>':`<button class="btn ghost" onclick="deleteSale('${s.id}')">Delete</button>`}</td></tr>`).join(''):'<tr><td colspan="8">No matching sales.</td></tr>'}
 if($('historySearch'))$('historySearch').oninput=renderSales;if($('historyShift'))$('historyShift').onchange=renderSales;
 
-function renderDaily(){let date=$('dailyDate').value||today();let arr=sales.filter(s=>s.date===date),total=arr.reduce((a,s)=>a+s.total,0),cost=arr.reduce((a,s)=>a+s.cost,0);let day=arr.filter(s=>(s.shift||'Day Shift')==='Day Shift').reduce((a,s)=>a+s.total,0),night=arr.filter(s=>s.shift==='Night Shift').reduce((a,s)=>a+s.total,0),cash=arr.filter(s=>(s.paymentMethod||'Cash')==='Cash').reduce((a,s)=>a+s.total,0),gcash=arr.filter(s=>s.paymentMethod==='GCash').reduce((a,s)=>a+s.total,0),ex=expenses.filter(x=>x.date===date),exTotal=ex.reduce((a,x)=>a+x.amount,0);$('dailyTotal').textContent=money(total)+' sales';$('dailySummary').innerHTML=`<div class="moneygrid"><div class="moneybox"><small>Total sales</small><b>${money(total)}</b></div><div class="moneybox"><small>Cash sales</small><b>${money(cash)}</b></div><div class="moneybox"><small>GCash sales</small><b>${money(gcash)}</b></div><div class="moneybox"><small>Day shift sales</small><b>${money(day)}</b></div><div class="moneybox"><small>Night shift sales</small><b>${money(night)}</b></div><div class="moneybox"><small>Expenses</small><b>${money(exTotal)}</b></div><div class="moneybox"><small>Sales less expenses</small><b>${money(total-exTotal)}</b></div><div class="moneybox"><small>Estimated gross profit before expenses</small><b class="positive">${money(total-cost)}</b></div></div><h2>Day and night shift sales</h2>${tableSales(arr)}<h2 style="margin-top:16px">Expenses for this date</h2>${renderExpenseList(ex)}`}
+function renderMobileLoadServiceSummary(entries){if(!entries.length)return '<div class="empty">No Mobile Load transactions for this period.</div>';return `<div class="tablewrap"><table><thead><tr><th>Date</th><th>Shift</th><th>Load amount</th><th>Service fee income</th><th>Cash collected</th></tr></thead><tbody>${entries.map(x=>`<tr><td>${esc(x.date||'')}</td><td>${esc(x.shift||'Unassigned')}</td><td>${money(x.amount)}</td><td><b class="positive">${money(x.fee)}</b></td><td>${money(x.cashAmount??(Number(x.amount||0)+Number(x.fee||0)))}</td></tr>`).join('')}</tbody></table></div>`}
+function renderDaily(){let date=$('dailyDate').value||today();let arr=sales.filter(s=>s.date===date),total=arr.reduce((a,s)=>a+s.total,0),cost=arr.reduce((a,s)=>a+s.cost,0);let day=arr.filter(s=>(s.shift||'Day Shift')==='Day Shift').reduce((a,s)=>a+s.total,0),night=arr.filter(s=>s.shift==='Night Shift').reduce((a,s)=>a+s.total,0),cash=arr.filter(s=>(s.paymentMethod||'Cash')==='Cash').reduce((a,s)=>a+s.total,0),gcash=arr.filter(s=>s.paymentMethod==='GCash').reduce((a,s)=>a+s.total,0),ex=expenses.filter(x=>x.date===date),exTotal=ex.reduce((a,x)=>a+x.amount,0),loads=gcashEntries.filter(x=>x.type==='Mobile Load'&&x.date===date),loadPrincipal=loads.reduce((a,x)=>a+Number(x.amount||0),0),loadFees=loads.reduce((a,x)=>a+Number(x.fee||0),0),loadCash=loads.reduce((a,x)=>a+Number(x.cashAmount??(Number(x.amount||0)+Number(x.fee||0))),0);$('dailyTotal').textContent=money(total)+' sales';$('dailySummary').innerHTML=`<div class="moneygrid"><div class="moneybox"><small>Total sales</small><b>${money(total)}</b></div><div class="moneybox"><small>Cash sales</small><b>${money(cash)}</b></div><div class="moneybox"><small>GCash sales</small><b>${money(gcash)}</b></div><div class="moneybox"><small>Day shift sales</small><b>${money(day)}</b></div><div class="moneybox"><small>Night shift sales</small><b>${money(night)}</b></div><div class="moneybox"><small>Mobile Load processed</small><b>${money(loadPrincipal)}</b></div><div class="moneybox"><small>Mobile Load fee income</small><b class="positive">${money(loadFees)}</b></div><div class="moneybox"><small>Mobile Load cash collected</small><b>${money(loadCash)}</b></div><div class="moneybox"><small>Expenses</small><b>${money(exTotal)}</b></div><div class="moneybox"><small>Sales less expenses</small><b>${money(total-exTotal)}</b></div><div class="moneybox"><small>Estimated gross profit before expenses</small><b class="positive">${money(total-cost)}</b></div></div><h2>Day and night shift sales</h2>${tableSales(arr)}<h2 style="margin-top:16px">Mobile Load services</h2>${renderMobileLoadServiceSummary(loads)}<h2 style="margin-top:16px">Expenses for this date</h2>${renderExpenseList(ex)}`}
 function renderExpenseList(arr){return arr.length?arr.map(x=>`<div class="rowitem"><div class="grow"><b>${esc(x.name)} · ${money(x.amount)}</b><small>${x.date} · ${esc(x.shift)}${x.note?' · '+esc(x.note):''}</small></div><button class="btn ghost" onclick="deleteExpense('${x.id}')">Delete</button></div>`).join(''):'<div class="empty">No expenses recorded for this date.</div>'}
 function renderExpenses(){let date=$('expenseFilterDate').value,shift=$('expenseFilterShift').value,arr=expenses.filter(x=>(!date||x.date===date)&&(!shift||x.shift===shift));$('expenseTotal').textContent=money(arr.reduce((a,x)=>a+x.amount,0));$('expenseRows').innerHTML=renderExpenseList(arr)}
 function deleteExpense(id){if(confirm('Delete this expense record?')){expenses=expenses.filter(x=>x.id!==id);persist()}}
 $('expenseForm').onsubmit=e=>{e.preventDefault();expenses.unshift({id:String(Date.now())+Math.random(),name:$('expenseName').value.trim(),amount:Number($('expenseAmount').value),date:$('expenseDate').value,shift:$('expenseShift').value,note:$('expenseNote').value.trim()});$('expenseName').value='';$('expenseAmount').value='';$('expenseNote').value='';persist()};
 $('expenseDate').value=today();$('expenseFilterDate').value=today();$('expenseFilterDate').onchange=renderExpenses;$('expenseFilterShift').onchange=renderExpenses;
-function renderMonthly(){let month=$('monthDate').value||today().slice(0,7),arr=sales.filter(s=>s.date.startsWith(month)),gross=arr.reduce((a,s)=>a+s.total,0),cost=arr.reduce((a,s)=>a+s.cost,0);$('monthlyTotal').textContent=money(gross)+' sales';$('monthGross').textContent=money(gross);$('monthCost').textContent=money(cost);$('monthProfit').textContent=money(gross-cost);let counts={};arr.forEach(s=>counts[s.itemName]=(counts[s.itemName]||0)+s.qty);$('monthlySummary').innerHTML=tableSales(arr)+'<h2 style="margin-top:18px">Items sold</h2>'+Object.entries(counts).map(([n,q])=>`<div class="rowitem"><div class="grow">${esc(n)}</div><b>${q} units</b></div>`).join('')}
+function renderMonthly(){let month=$('monthDate').value||today().slice(0,7),arr=sales.filter(s=>s.date.startsWith(month)),gross=arr.reduce((a,s)=>a+s.total,0),cost=arr.reduce((a,s)=>a+s.cost,0),loads=gcashEntries.filter(x=>x.type==='Mobile Load'&&String(x.date||'').startsWith(month)),loadPrincipal=loads.reduce((a,x)=>a+Number(x.amount||0),0),loadFees=loads.reduce((a,x)=>a+Number(x.fee||0),0),loadCash=loads.reduce((a,x)=>a+Number(x.cashAmount??(Number(x.amount||0)+Number(x.fee||0))),0);$('monthlyTotal').textContent=money(gross)+' sales';$('monthGross').textContent=money(gross);$('monthCost').textContent=money(cost);$('monthProfit').textContent=money(gross-cost);let counts={};arr.forEach(s=>counts[s.itemName]=(counts[s.itemName]||0)+s.qty);$('monthlySummary').innerHTML=tableSales(arr)+`<h2 style="margin-top:18px">Mobile Load services</h2><div class="moneygrid"><div class="moneybox"><small>Mobile Load processed</small><b>${money(loadPrincipal)}</b></div><div class="moneybox"><small>Mobile Load fee income</small><b class="positive">${money(loadFees)}</b></div><div class="moneybox"><small>Mobile Load cash collected</small><b>${money(loadCash)}</b></div></div>${renderMobileLoadServiceSummary(loads)}<h2 style="margin-top:18px">Items sold</h2>`+Object.entries(counts).map(([n,q])=>`<div class="rowitem"><div class="grow">${esc(n)}</div><b>${q} units</b></div>`).join('')}
 $('dailyDate').value=today();$('dailyDate').onchange=renderDaily;$('monthDate').value=today().slice(0,7);$('monthDate').onchange=renderMonthly;$('utangDate').value=today();$('salaryDate').value=today();
 function renderItems(){let q=$('itemSearch').value.toLowerCase(),cat=$('itemCategoryFilter').value;let arr=items.filter(x=>x.name.toLowerCase().includes(q)&&(!cat||x.category===cat));$('itemRows').innerHTML=arr.length?arr.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.category)}</td><td>${x.stock}</td><td>${money(x.cost)}</td><td>${money(x.price)}</td><td>${money(x.nightPrice??x.price)}</td><td>${x.low}</td><td class="actions"><button class="btn ghost" onclick="openItemModal('${x.id}')">Edit</button><button class="btn ghost" onclick="delItem('${x.id}')">Delete</button></td></tr>`).join(''):'<tr><td colspan="8">No items found.</td></tr>'}
 $('itemSearch').oninput=renderItems;$('itemCategoryFilter').onchange=renderItems;
@@ -744,9 +1602,9 @@ function renderExternalPersonPage(){
 $('externalAccountSearch').oninput=renderExternalAccounts;
 $('externalDebtDate').value=today();
 
-function gcashEntryDelta(x){const amount=Number(x.amount||0);switch(x.type){case 'Wallet Add':case 'Add Balance':case 'Cash In':return amount;case 'Wallet Remove':case 'Remove Balance':case 'Cash Out':return -amount;case 'Customer Cash In':return -amount;case 'Customer Cash Out':return amount+(x.source==='POS'?Number(x.fee||0):0);default:return Number(x.delta||0)}}
+function gcashEntryDelta(x){const amount=Number(x.amount||0);switch(x.type){case 'Wallet Add':case 'Add Balance':case 'Cash In':return amount;case 'Wallet Remove':case 'Remove Balance':case 'Cash Out':return -amount;case 'Customer Cash In':return -amount;case 'Customer Cash Out':return amount+(x.source==='POS'?Number(x.fee||0):0);case 'Mobile Load':return -amount;default:return Number(x.delta||0)}}
 function calculateGcashBalance(){return gcashOpeningBalance+gcashEntries.reduce((sum,x)=>sum+gcashEntryDelta(x),0)+sales.filter(x=>x.paymentMethod==='GCash').reduce((sum,x)=>sum+Number(x.total||0),0)}
-function gcashLedgerEvents(){const entries=gcashEntries.map(x=>{let kind=x.type;if(x.type==='Wallet Add'||x.type==='Add Balance')kind='Added to GCash';else if(x.type==='Wallet Remove'||x.type==='Remove Balance')kind='Removed from GCash';else if(x.type==='Cash In')kind='Previous wallet addition';else if(x.type==='Cash Out')kind='Previous wallet removal';else if(x.type==='Customer Cash In')kind=x.source==='POS'?'POS Cash In':'Customer Cash In';else if(x.type==='Customer Cash Out')kind=x.source==='POS'?'POS Cash Out':'Customer Cash Out';return {id:x.id,date:x.date||'',shift:x.shift||'Unassigned',kind,amount:Number(x.amount||0),delta:gcashEntryDelta(x),note:x.note||'',source:x.source||'MANUAL',fee:Number(x.fee||0),sequence:Number(String(x.id||'').split('-')[0])||0}});const grouped=new Map();sales.filter(x=>x.paymentMethod==='GCash').forEach(x=>{const key=x.transactionId||x.id;if(!grouped.has(key))grouped.set(key,{id:'sale-'+key,date:x.date||'',shift:x.shift||'Unassigned',kind:'POS sale paid with GCash',amount:0,delta:0,note:'',source:'POS',sequence:Number(String(key).split('-')[0])||0});const row=grouped.get(key);row.amount+=Number(x.total||0);row.delta+=Number(x.total||0);row.note+=(row.note?', ':'')+`${x.itemName||'Item'} × ${x.qty||1}`});return [...entries,...grouped.values()].sort((a,b)=>(a.date||'').localeCompare(b.date||'')||a.sequence-b.sequence||String(a.id).localeCompare(String(b.id)))}
+function gcashLedgerEvents(){const entries=gcashEntries.map(x=>{let kind=x.type;if(x.type==='Wallet Add'||x.type==='Add Balance')kind='Added to GCash';else if(x.type==='Wallet Remove'||x.type==='Remove Balance')kind='Removed from GCash';else if(x.type==='Cash In')kind='Previous wallet addition';else if(x.type==='Cash Out')kind='Previous wallet removal';else if(x.type==='Customer Cash In')kind=x.source==='POS'?'POS Cash In':'Customer Cash In';else if(x.type==='Customer Cash Out')kind=x.source==='POS'?'POS Cash Out':'Customer Cash Out';else if(x.type==='Mobile Load')kind='Mobile Load (POS)';return {id:x.id,date:x.date||'',shift:x.shift||'Unassigned',kind,amount:Number(x.amount||0),delta:gcashEntryDelta(x),note:x.note||'',source:x.source||'MANUAL',fee:Number(x.fee||0),sequence:Number(String(x.id||'').split('-')[0])||0}});const grouped=new Map();sales.filter(x=>x.paymentMethod==='GCash').forEach(x=>{const key=x.transactionId||x.id;if(!grouped.has(key))grouped.set(key,{id:'sale-'+key,date:x.date||'',shift:x.shift||'Unassigned',kind:'POS sale paid with GCash',amount:0,delta:0,note:'',source:'POS',sequence:Number(String(key).split('-')[0])||0});const row=grouped.get(key);row.amount+=Number(x.total||0);row.delta+=Number(x.total||0);row.note+=(row.note?', ':'')+`${x.itemName||'Item'} × ${x.qty||1}`});return [...entries,...grouped.values()].sort((a,b)=>(a.date||'').localeCompare(b.date||'')||a.sequence-b.sequence||String(a.id).localeCompare(String(b.id)))}
 function renderGcash(){if(!$('gcashRows'))return;const balance=calculateGcashBalance();$('gcashRemainingBalance').textContent=money(balance);if($('gcashOpeningBalance')&&document.activeElement!==$('gcashOpeningBalance'))$('gcashOpeningBalance').value=gcashOpeningBalance;const all=gcashLedgerEvents();let running=gcashOpeningBalance;all.forEach(x=>{running+=x.delta;x.balanceAfter=running});const type=$('gcashHistoryType')?.value||'all',shift=$('gcashHistoryShift')?.value||'',from=$('gcashHistoryFrom')?.value||'',to=$('gcashHistoryTo')?.value||'',query=($('gcashHistorySearch')?.value||'').trim().toLowerCase();let rows=[...all].reverse().filter(x=>{if(type==='additions'&&x.delta<=0)return false;if(type==='removals'&&x.delta>=0)return false;if(type==='pos'&&x.source!=='POS')return false;if(type==='manual'&&x.source==='POS')return false;if(shift&&x.shift!==shift)return false;if(from&&x.date<from)return false;if(to&&x.date>to)return false;if(query&&!`${x.kind} ${x.note} ${x.date} ${x.shift}`.toLowerCase().includes(query))return false;return true});$('gcashCount').textContent=rows.length+' record'+(rows.length===1?'':'s');$('gcashRows').innerHTML=rows.length?rows.map(x=>`<div class="gcash-ledger-row"><div><div class="gcash-ledger-title"><strong>${esc(x.kind)}</strong><span class="pill">${esc(x.shift)}</span></div><small class="gcash-ledger-meta">${esc(x.date||'No date')}${x.note?' · '+esc(x.note):''}${x.fee?' · Fee '+money(x.fee):''}${x.source==='POS'?' · Automatically recorded from POS':''}</small></div><div class="gcash-ledger-amount"><strong class="${x.delta>=0?'positive':'negative'}">${x.delta>=0?'+':'−'} ${money(Math.abs(x.delta))}</strong><small>Balance ${money(x.balanceAfter)}</small></div></div>`).join(''):'<div class="empty">No transactions match these filters.</div>'}
 function clearGcashHistoryFilters(){['gcashHistoryType','gcashHistoryShift','gcashHistoryFrom','gcashHistoryTo','gcashHistorySearch'].forEach(id=>{const el=$(id);if(el)el.value=id==='gcashHistoryType'?'all':''});renderGcash()}
 
@@ -757,7 +1615,7 @@ $('gcashAddDate').value=today();$('gcashRemoveDate').value=today();
 $('gcashAddForm').onsubmit=e=>{e.preventDefault();const amount=Number($('gcashAddAmount').value),date=$('gcashAddDate').value,shift=$('gcashAddShift').value,note=$('gcashAddNote').value.trim();if(!Number.isFinite(amount)||amount<=0||!date||!note){alert('Enter a valid amount, date, and reason.');return}addGcashWalletEntry('add',amount,date,shift,note);$('gcashAddForm').reset();$('gcashAddDate').value=today();persist();alert('Balance addition recorded.')};
 $('gcashRemoveForm').onsubmit=e=>{e.preventDefault();const amount=Number($('gcashRemoveAmount').value),date=$('gcashRemoveDate').value,shift=$('gcashRemoveShift').value,note=$('gcashRemoveNote').value.trim(),balance=calculateGcashBalance();if(!Number.isFinite(amount)||amount<=0||!date||!note){alert('Enter a valid amount, date, and reason.');return}if(amount>balance){alert('The removal is greater than the current GCash balance. Check the amount or record a correct starting balance first.');return}addGcashWalletEntry('remove',amount,date,shift,note);$('gcashRemoveForm').reset();$('gcashRemoveDate').value=today();persist();alert('Balance removal recorded.')};
 ['gcashHistoryType','gcashHistoryShift','gcashHistoryFrom','gcashHistoryTo','gcashHistorySearch'].forEach(id=>$(id).addEventListener(id==='gcashHistorySearch'?'input':'change',renderGcash));
-function closingNumbers(date,shift,opening){let shiftSales=sales.filter(x=>x.date===date&&x.shift===shift&&(x.paymentMethod||'Cash')==='Cash').reduce((a,x)=>a+Number(x.total||0),0);let gcashSales=sales.filter(x=>x.date===date&&x.shift===shift&&x.paymentMethod==='GCash').reduce((a,x)=>a+Number(x.total||0),0);let shiftExpenses=expenses.filter(x=>x.date===date&&x.shift===shift).reduce((a,x)=>a+Number(x.amount||0),0);let wholeDayExpenses=expenses.filter(x=>x.date===date&&x.shift==='Whole Day').reduce((a,x)=>a+Number(x.amount||0),0);let serviceCashIn=gcashEntries.filter(x=>x.date===date&&x.shift===shift&&x.type==='Customer Cash In').reduce((a,x)=>a+Number(x.cashAmount||0),0);let serviceCashOut=gcashEntries.filter(x=>x.date===date&&x.shift===shift&&x.type==='Customer Cash Out').reduce((a,x)=>a+Number(x.cashAmount||0),0);let expected=Number(opening||0)+shiftSales+serviceCashIn-serviceCashOut-shiftExpenses;return {shiftSales,gcashSales,serviceCashIn,serviceCashOut,shiftExpenses,wholeDayExpenses,expected}}
+function closingNumbers(date,shift,opening){let shiftSales=sales.filter(x=>x.date===date&&x.shift===shift&&(x.paymentMethod||'Cash')==='Cash').reduce((a,x)=>a+Number(x.total||0),0);let gcashSales=sales.filter(x=>x.date===date&&x.shift===shift&&x.paymentMethod==='GCash').reduce((a,x)=>a+Number(x.total||0),0);let shiftExpenses=expenses.filter(x=>x.date===date&&x.shift===shift).reduce((a,x)=>a+Number(x.amount||0),0);let wholeDayExpenses=expenses.filter(x=>x.date===date&&x.shift==='Whole Day').reduce((a,x)=>a+Number(x.amount||0),0);let serviceCashIn=gcashEntries.filter(x=>x.date===date&&x.shift===shift&&(x.type==='Customer Cash In'||x.type==='Mobile Load')).reduce((a,x)=>a+Number(x.cashAmount||0),0);let serviceCashOut=gcashEntries.filter(x=>x.date===date&&x.shift===shift&&x.type==='Customer Cash Out').reduce((a,x)=>a+Number(x.cashAmount||0),0);let expected=Number(opening||0)+shiftSales+serviceCashIn-serviceCashOut-shiftExpenses;return {shiftSales,gcashSales,serviceCashIn,serviceCashOut,shiftExpenses,wholeDayExpenses,expected}}
 function updateClosingPreview(){if(!$('closingPreview'))return;let n=closingNumbers($('closingDate').value,$('closingShift').value,Number($('openingCash').value||0));$('closingPreview').innerHTML=`<div class="moneybox"><small>Shift sales</small><b>${money(n.shiftSales)}</b></div><div class="moneybox"><small>GCash sales (separate)</small><b>${money(n.gcashSales)}</b></div><div class="moneybox"><small>Shift expenses</small><b>${money(n.shiftExpenses)}</b></div><div class="moneybox"><small>Expected cash (sales + GCash service cash flow)</small><b>${money(n.expected)}</b></div><div class="moneybox"><small>Whole-day expenses (tracked separately)</small><b>${money(n.wholeDayExpenses)}</b></div>`}
 function renderClosing(){if(!$('closingRows'))return;updateClosingPreview();$('closingCount').textContent=shiftClosings.length+' closings';$('closingRows').innerHTML=shiftClosings.length?shiftClosings.map(c=>`<div class="rowitem"><div class="grow"><b>${esc(c.shift)} · ${c.date}</b><small>Opening ${money(c.opening)} · Cash sales ${money(c.sales)} · GCash sales ${money(c.gcashSales||0)} · GCash service cash received ${money(c.serviceCashIn||0)} · GCash service cash given ${money(c.serviceCashOut||0)} · Expenses ${money(c.expenses)} · Expected ${money(c.expected)} · Counted ${money(c.counted)}${c.note?' · '+esc(c.note):''}</small><small class="${c.difference<0?'negative':'positive'}">${c.difference===0?'Cash balanced':c.difference>0?'Over by '+money(c.difference):'Short by '+money(Math.abs(c.difference))}</small></div><button class="btn ghost" onclick="deleteClosing('${c.id}')">Delete</button></div>`).join(''):'<div class="empty">No shift closings recorded yet.</div>'}
 function deleteClosing(id){if(confirm('Delete this shift closing record?')){shiftClosings=shiftClosings.filter(x=>x.id!==id);persist()}}

@@ -1,15 +1,12 @@
-RABANAD’S EATERY — CIRCULAR LOGO ACROSS EVERY PAGE
+RABANAD’S EATERY — TABLET LANDSCAPE FULL-SCREEN UPDATE
 
-1. Back up your current app from Settings before replacing files.
+This update makes the admin workspace and cashier use the full available browser width on tablet landscape. The cashier uses a two-column full-height layout with a product/service panel and a separate checkout panel. Phone and tablet portrait breakpoints remain unchanged.
+
+Before deployment:
+1. Export a backup from the current app (Settings → Backup & Restore).
 2. Extract this ZIP.
-3. Upload the contents directly into the root of the existing GitHub repository.
-4. Replace the existing files when prompted, then commit the changes.
-5. Open the site after GitHub Pages deploys. Close and reopen the tab once so the updated service-worker cache loads.
+3. Upload the contents directly to the root of the existing GitHub repository, replacing the prior files.
+4. Commit and allow GitHub Pages to deploy.
+5. Reopen the app and refresh. The service-worker cache version was bumped to force the updated files to load.
 
-Do not clear browser site data. The app continues using the existing localStorage data keys.
-The supplied animated circular logo is used in page headings and branding. PWA icons use a still frame
-of the same logo for compatibility with home-screen icon requirements.
-
-
-ANIMATED BACKGROUND WATERMARK UPDATE
-A large circular animated Rabanad’s logo now sits behind every app page as a low-opacity watermark. The POS uses a lower opacity for readability. The watermark respects reduced-motion settings by using the still logo image.
+Do not clear site data or local storage; existing records are stored in this browser.
