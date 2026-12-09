@@ -1,0 +1,1182 @@
+:root {
+  --ink: #482719;
+  --muted: #76594c;
+  --pink: #ed548c;
+  --green: #5b9f25;
+  --purple: #a45be2;
+  --cream: rgba(255, 247, 236, .88);
+  --line: rgba(255, 255, 255, .94);
+  --shadow: 0 8px 24px rgba(85, 43, 50, .18);
+  --scene-image: url("assets/garden-sunset.gif");
+}
+
+* { box-sizing: border-box; }
+html { min-height: 100%; }
+body {
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0;
+  color: var(--ink);
+  font-family: Nunito, system-ui, sans-serif;
+  background: #f6d9e4;
+  isolation: isolate;
+}
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-image: var(--scene-image);
+  background-size: cover;
+  background-position: center 52%;
+  background-repeat: no-repeat;
+}
+.scene-shade {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 225, 238, .12), rgba(255, 239, 218, .16));
+}
+.app-shell {
+  position: relative;
+  z-index: 0;
+  width: min(920px, calc(100% - 32px));
+  margin: 14px auto 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.glass, .glass-modal {
+  border: 2px solid var(--line);
+  border-radius: 27px;
+  background: var(--cream);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(12px) saturate(1.12);
+  -webkit-backdrop-filter: blur(12px) saturate(1.12);
+}
+.topbar {
+  min-height: 76px;
+  padding: 8px 15px;
+  display: grid;
+  grid-template-columns: 54px 1fr 104px;
+  align-items: center;
+  gap: 8px;
+}
+.icon-btn {
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(143, 87, 56, .16);
+  border-radius: 18px;
+  background: rgba(255, 250, 239, .94);
+  color: #673b20;
+  font-size: 25px;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(139, 77, 50, .12);
+}
+.brand-wrap { text-align: center; }
+.brand {
+  font-family: "Baloo 2", Nunito, sans-serif;
+  font-size: clamp(27px, 3.5vw, 39px);
+  font-weight: 800;
+  line-height: .98;
+}
+.brand-pink { color: #ed548c; }
+.brand-green { color: #5a9f25; }
+.tagline { margin-top: 2px; font-size: 12px; font-weight: 800; letter-spacing: .3px; }
+.top-actions { display: flex; justify-content: flex-end; gap: 7px; }
+.notification-btn { position: relative; }
+.notification-btn i {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  top: 8px;
+  right: 8px;
+  border-radius: 50%;
+  background: #f04b83;
+}
+
+/* Full-width character banner. The GIF is kept intact and softly blended into the garden. */
+.hero-card {
+  position: relative;
+  isolation: isolate;
+  height: 264px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 31px;
+  background-image: linear-gradient(90deg, rgba(255, 238, 225, .16), rgba(255, 248, 235, .06), rgba(255, 229, 239, .16)), var(--scene-image);
+  background-size: cover;
+  background-position: center 46%;
+}
+.hero-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(255, 248, 236, .08), transparent 22%, transparent 78%, rgba(255, 248, 236, .08));
+}
+.character-art {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: auto;
+  max-width: 60%;
+  height: 132%;
+  object-fit: contain;
+  object-position: center;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: radial-gradient(ellipse 72% 112% at center, #000 61%, rgba(0,0,0,.92) 78%, transparent 100%);
+  mask-image: radial-gradient(ellipse 72% 112% at center, #000 61%, rgba(0,0,0,.92) 78%, transparent 100%);
+}
+.hero-sparkle { position: absolute; color: #fff4b6; text-shadow: 0 1px 7px #b97b38; pointer-events: none; }
+.sparkle-one { left: 15%; top: 22%; font-size: 27px; }
+.sparkle-two { right: 14%; bottom: 19%; font-size: 24px; color: #ffd3e2; }
+
+.welcome-card {
+  min-height: 80px;
+  padding: 11px 19px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.welcome-icon { min-width: 48px; font-size: 40px; line-height: 1; text-align: center; }
+.welcome-copy { flex: 1; min-width: 0; }
+.welcome-copy h1 {
+  margin: 0 0 2px;
+  font-family: "Baloo 2", Nunito, sans-serif;
+  font-size: 29px;
+  line-height: 1;
+}
+.welcome-copy p { margin: 0; font-size: 14px; font-weight: 700; }
+.date-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border: 1px solid #d3e6a8;
+  border-radius: 30px;
+  background: #eff8d8;
+  color: #3d741d;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.date-pill span { font-size: 20px; }
+
+.stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
+.stat-card { min-width: 0; min-height: 106px; padding: 13px 16px 12px; }
+.pink-stat { background: rgba(255, 228, 237, .92); }
+.green-stat { background: rgba(239, 250, 215, .93); }
+.purple-stat { background: rgba(245, 232, 255, .93); }
+.stat-head { position: relative; display: flex; align-items: center; gap: 10px; }
+.stat-icon { color: var(--pink); font-size: 31px; line-height: 1; }
+.green-stat .stat-icon { color: #5c9e25; }
+.purple-stat .stat-icon { color: var(--purple); }
+.stat-head h2 { margin: 0; font-size: 18px; line-height: 1.1; }
+.stat-head strong { font-size: 23px; line-height: 1.15; }
+.flower { margin-left: auto; color: #e78cac; font-size: 25px; }
+.progress-track {
+  height: 13px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: rgba(255,255,255,.94);
+  box-shadow: inset 0 1px 3px rgba(139,108,108,.2);
+}
+.progress-track span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: 20px;
+  background: linear-gradient(90deg, #f68eae, #ed4e86);
+  transition: width .25s ease;
+}
+.green-stat .progress-track span { background: linear-gradient(90deg, #a4d95b, #58a91c); }
+.purple-stat .progress-track span { background: linear-gradient(90deg, #c58bf4, #9955dc); }
+
+.panel { padding: 15px 19px; }
+.section-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
+.section-heading > div { display: flex; align-items: center; gap: 9px; }
+.section-heading h2 { margin: 0; font-family: "Baloo 2", Nunito, sans-serif; font-size: 23px; line-height: 1.1; }
+.heading-icon { color: #92501d; font-size: 27px; }
+.heading-icon.bolt { color: #e8a51b; font-size: 33px; }
+.text-btn { border: 0; background: transparent; color: #94604b; font-weight: 900; cursor: pointer; }
+.focus-card { min-height: 160px; }
+.focus-layout { display: flex; min-height: 106px; align-items: center; gap: 10px; }
+.focus-list { flex: 1; min-width: 0; display: grid; gap: 5px; }
+.focus-row {
+  display: flex;
+  min-height: 29px;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 0 4px;
+  border-bottom: 1px solid rgba(157,120,80,.13);
+  font-size: 16px;
+  font-weight: 800;
+}
+.focus-row:last-child { border-bottom: 0; }
+.focus-row input {
+  appearance: none;
+  flex: none;
+  width: 25px;
+  height: 25px;
+  margin: 0;
+  border: 2px solid #a36a27;
+  border-radius: 7px;
+  background: #fffdf7;
+  cursor: pointer;
+}
+.focus-row input:checked { border-color: #68bd31; background: #68bd31; }
+.focus-row input:checked::after { content: "✓"; display: block; color: white; text-align: center; font-weight: 900; line-height: 21px; }
+.focus-row.done .focus-text { color: #8b796d; text-decoration: line-through; }
+.focus-text { min-width: 0; }
+.focus-time { margin-left: 5px; padding: 3px 9px; border-radius: 20px; background: #ffe1e9; color: #a33c5c; font-size: 13px; font-weight: 900; white-space: nowrap; }
+.focus-art {
+  flex: none;
+  width: 170px;
+  height: 132px;
+  object-fit: contain;
+  object-position: center;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: radial-gradient(ellipse 78% 90% at center, #000 55%, transparent 100%);
+  mask-image: radial-gradient(ellipse 78% 90% at center, #000 55%, transparent 100%);
+}
+
+.quick-card { padding-bottom: 16px; }
+.quick-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
+.quick-action {
+  min-height: 104px;
+  padding: 8px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255,255,255,.98);
+  border-radius: 22px;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(112,64,42,.12);
+  transition: transform .15s ease;
+}
+.quick-action:hover { transform: translateY(-2px); }
+.quick-action > span { font-size: 33px; line-height: 1.1; }
+.quick-action b { font-family: "Baloo 2", Nunito, sans-serif; font-size: 19px; }
+.quick-action small { color: #795f53; font-size: 11px; font-weight: 700; }
+.pink-action { background: rgba(255,225,235,.94); }
+.pink-action > span { color: #ed4d87; }
+.purple-action { background: rgba(245,230,255,.95); }
+.purple-action > span { color: #a45be2; }
+.green-action { background: rgba(236,249,213,.95); }
+.green-action > span { color: #6cae24; }
+
+.bottom-nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; padding: 8px; }
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 3px;
+  border: 0;
+  border-radius: 25px;
+  background: transparent;
+  color: #5c351d;
+  cursor: pointer;
+}
+.nav-item span { font-size: 31px; line-height: 1.05; }
+.nav-item b { font-family: "Baloo 2", Nunito, sans-serif; font-size: 17px; }
+.nav-item.active { background: rgba(255,190,209,.67); color: #b62258; }
+
+.content-panel[hidden] { display: none; }
+.content-list { display: grid; gap: 9px; }
+.content-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #fff;
+  border-radius: 15px;
+  background: rgba(255,249,240,.75);
+}
+.content-item small { display: block; color: #866b5d; }
+.content-item button { padding: 7px 10px; border: 0; border-radius: 12px; background: #ffe2eb; color: #9e3e63; font-weight: 900; cursor: pointer; }
+.inline-form { display: flex; gap: 8px; margin: 10px 0; }
+.inline-form input, .inline-form select { min-width: 0; flex: 1; }
+.empty-state { padding: 12px 8px; color: #806a5f; font-weight: 700; }
+.journal-note { white-space: pre-wrap; }
+.setting-note { color: #866b5d; font-size: 12px; }
+.modal { width: 100%; max-width: min(440px, calc(100% - 28px)); padding: 0; overflow: visible; border: 0; background: transparent; }
+.modal::backdrop { background: rgba(56,32,45,.55); backdrop-filter: blur(4px); }
+.glass-modal form { position: relative; padding: 26px; border: 2px solid white; border-radius: 25px; background: rgba(255,247,236,.98); box-shadow: var(--shadow); }
+.modal-close { position: absolute; top: 10px; right: 14px; border: 0; background: transparent; color: #7d5543; font-size: 27px; cursor: pointer; }
+.modal-kicker { color: #a35b56; font-size: 10px; font-weight: 900; letter-spacing: 1.4px; }
+.modal h2 { margin: 4px 0 14px; font-family: "Baloo 2", Nunito, sans-serif; font-size: 27px; }
+.modal label { display: block; margin: 10px 0 6px; font-size: 13px; font-weight: 900; }
+.modal input, .modal textarea, .modal select, .inline-form input, .inline-form select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #e7cdbd;
+  border-radius: 13px;
+  outline-color: #ed8eae;
+  background: #fffdf9;
+  color: var(--ink);
+  font: inherit;
+}
+.modal textarea { resize: vertical; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.primary-btn, .secondary-btn { padding: 10px 16px; border: 0; border-radius: 14px; font: inherit; font-weight: 900; cursor: pointer; }
+.primary-btn { background: #ed6695; color: white; }
+.secondary-btn { background: #f3e7db; color: #714b38; }
+footer { padding-bottom: 4px; color: white; text-align: center; text-shadow: 0 1px 4px #653c46; font-size: 11px; font-weight: 900; }
+footer span { color: #ffd5e3; }
+.toast {
+  position: fixed;
+  z-index: 10;
+  bottom: 20px;
+  left: 50%;
+  transform: translate(-50%, 20px);
+  padding: 11px 17px;
+  border-radius: 30px;
+  background: #563527;
+  color: white;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  pointer-events: none;
+  font-size: 13px;
+  font-weight: 800;
+  transition: .25s;
+}
+.toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+@media (max-width: 700px) {
+  .app-shell { width: calc(100% - 16px); margin: 8px auto 14px; gap: 9px; }
+  .topbar { min-height: 65px; padding: 7px 9px; grid-template-columns: 42px 1fr 84px; border-radius: 22px; }
+  .icon-btn { width: 39px; height: 39px; border-radius: 14px; font-size: 21px; }
+  .top-actions { gap: 5px; }
+  .brand { font-size: 25px; }
+  .tagline { font-size: 10px; }
+  .hero-card { height: 194px; border-radius: 22px; }
+  .character-art { width: auto; max-width: 78%; height: 126%; }
+  .sparkle-one { left: 8%; top: 16%; }
+  .sparkle-two { right: 8%; bottom: 13%; }
+  .welcome-card { min-height: 68px; padding: 9px 11px; gap: 8px; border-radius: 20px; }
+  .welcome-icon { min-width: 32px; font-size: 29px; }
+  .welcome-copy h1 { font-size: 22px; }
+  .welcome-copy p { max-width: 190px; font-size: 10px; }
+  .date-pill { gap: 4px; padding: 8px 9px; font-size: 11px; }
+  .date-pill span { font-size: 16px; }
+  .stats-grid { gap: 6px; }
+  .stat-card { min-height: 82px; padding: 9px 8px; border-radius: 18px; }
+  .stat-head { gap: 5px; }
+  .stat-icon { font-size: 22px; }
+  .stat-head h2 { font-size: 13px; }
+  .stat-head strong { font-size: 17px; }
+  .flower { font-size: 16px; }
+  .progress-track { height: 8px; margin-top: 7px; }
+  .panel { padding: 11px 12px; border-radius: 20px; }
+  .section-heading h2 { font-size: 19px; }
+  .heading-icon { font-size: 21px; }
+  .focus-card { min-height: 130px; }
+  .focus-layout { min-height: 84px; gap: 4px; }
+  .focus-row { min-height: 24px; gap: 7px; font-size: 12px; }
+  .focus-row input { width: 21px; height: 21px; }
+  .focus-row input:checked::after { line-height: 17px; }
+  .focus-time { padding: 2px 6px; font-size: 10px; }
+  .focus-art { width: 100px; height: 90px; }
+  .quick-actions { gap: 6px; }
+  .quick-action { min-height: 82px; border-radius: 17px; }
+  .quick-action > span { font-size: 25px; }
+  .quick-action b { font-size: 14px; }
+  .quick-action small { font-size: 9px; }
+  .bottom-nav { padding: 6px; border-radius: 22px; }
+  .nav-item span { font-size: 25px; }
+  .nav-item b { font-size: 14px; }
+}
+@media (max-width: 370px) {
+  .brand { font-size: 22px; }
+  .tagline { font-size: 9px; }
+  .date-pill { font-size: 10px; }
+  .date-pill strong { max-width: 68px; overflow: hidden; text-overflow: ellipsis; }
+  .focus-art { width: 76px; }
+  .quick-action b { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
+
+
+/* -----------------------------------------------------------
+   AlphaLifaLouge visual refresh — matched to approved artwork
+   Keeps existing HTML data hooks, IDs, dialogs and JavaScript.
+------------------------------------------------------------ */
+:root {
+  --ink: #4b2d20;
+  --muted: #826457;
+  --pink: #ed548c;
+  --green: #5b9f25;
+  --purple: #a45be2;
+  --cream: rgba(255, 248, 238, .93);
+  --line: rgba(255, 255, 255, .98);
+  --shadow: 0 10px 28px rgba(85, 43, 50, .17);
+}
+
+/* Show the animated garden clearly behind the whole interface. */
+.scene {
+  background-size: cover;
+  background-position: center center;
+  transform: scale(1.015);
+  will-change: background-position;
+  animation: garden-drift 48s ease-in-out infinite alternate;
+}
+.scene-shade {
+  background:
+    linear-gradient(180deg, rgba(255, 235, 237, .025), rgba(255, 246, 226, .075)),
+    linear-gradient(90deg, rgba(255, 243, 236, .025), transparent 18%, transparent 82%, rgba(255, 243, 236, .025));
+}
+@keyframes garden-drift {
+  0% { background-position: 48% 50%; }
+  50% { background-position: 52% 53%; }
+  100% { background-position: 50% 48%; }
+}
+
+.glass, .glass-modal {
+  border: 2px solid rgba(255,255,255,.98);
+  border-radius: 30px;
+  background: rgba(255, 248, 239, .91);
+  box-shadow: 0 8px 24px rgba(90, 54, 42, .15);
+  backdrop-filter: blur(7px) saturate(1.12);
+  -webkit-backdrop-filter: blur(7px) saturate(1.12);
+}
+
+/* Header: central wordmark, leaves, tagline, menu and utilities. */
+.topbar {
+  min-height: 90px;
+  padding: 10px 20px;
+  grid-template-columns: 64px minmax(0,1fr) 126px;
+  gap: 12px;
+  border-radius: 30px;
+  background: rgba(255, 248, 239, .94);
+}
+.icon-btn {
+  width: 54px;
+  height: 54px;
+  border-radius: 19px;
+  border: 1.5px solid rgba(143, 87, 56, .16);
+  font-size: 27px;
+}
+.top-actions { gap: 9px; }
+.brand-wrap { min-width:0; }
+.brand {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:0;
+  font-family:"Baloo 2", Nunito, sans-serif;
+  font-size:clamp(32px,3vw,44px);
+  font-weight:900;
+  line-height:1;
+  letter-spacing:-.9px;
+  white-space:nowrap;
+}
+.brand-leaf {
+  display:inline-block;
+  margin:0 7px;
+  color:#5b9f25;
+  font-size:.63em;
+  filter:drop-shadow(0 1px 1px rgba(75,83,39,.18));
+  transform:translateY(-1px);
+}
+.brand-pink { color:#ed548c; }
+.brand-green { color:#5b9f25; }
+.tagline {
+  margin-top:4px;
+  font-size:13px;
+  color:#694535;
+  font-weight:900;
+  letter-spacing:.35px;
+}
+
+/* Large, wide animated bear banner over the same garden environment. */
+.hero-card {
+  height: 385px;
+  border-radius: 34px;
+  border-width: 3px;
+  background-image:
+    linear-gradient(90deg, rgba(255, 238, 225, .07), rgba(255, 248, 235, .015), rgba(255, 229, 239, .07)),
+    var(--scene-image);
+  background-size: cover;
+  background-position: center 48%;
+  box-shadow: 0 10px 28px rgba(77, 47, 37, .19);
+}
+.hero-card::before {
+  background:linear-gradient(90deg,rgba(255,248,236,.06),transparent 16%,transparent 84%,rgba(255,248,236,.06));
+}
+.character-art {
+  height: 150%;
+  max-width: 72%;
+  -webkit-mask-image: radial-gradient(ellipse 78% 115% at center, #000 64%, rgba(0,0,0,.94) 84%, transparent 100%);
+  mask-image: radial-gradient(ellipse 78% 115% at center, #000 64%, rgba(0,0,0,.94) 84%, transparent 100%);
+}
+.hero-sparkle { z-index:2; }
+
+/* Welcome strip and date badge. */
+.welcome-card {
+  min-height: 104px;
+  padding: 14px 23px;
+  gap: 17px;
+  border-radius: 28px;
+}
+.welcome-icon { min-width:58px; font-size:48px; }
+.welcome-copy h1 { font-size:35px; }
+.welcome-copy p { font-size:16px; }
+.date-pill {
+  padding:12px 18px;
+  font-size:15px;
+  border-width:1.5px;
+  box-shadow:0 3px 8px rgba(92,130,46,.08);
+}
+.date-pill span { font-size:22px; }
+
+/* Three colorful progress cards. */
+.stats-grid { gap:13px; }
+.stat-card {
+  min-height:132px;
+  padding:16px 19px 14px;
+  border-radius:26px;
+}
+.stat-head { gap:12px; }
+.stat-icon { font-size:36px; }
+.stat-head h2 { font-size:21px; }
+.stat-head strong { font-size:27px; }
+.flower { font-size:28px; }
+.progress-track { height:15px; margin-top:12px; }
+
+/* Today's Focus: wider checklist and visible character illustration. */
+.panel { padding:18px 22px; border-radius:28px; }
+.section-heading { margin-bottom:12px; }
+.section-heading h2 { font-size:27px; }
+.heading-icon { font-size:31px; }
+.text-btn { font-size:14px; }
+.focus-card { min-height:192px; }
+.focus-layout { min-height:130px; gap:14px; }
+.focus-list { gap:6px; }
+.focus-row {
+  min-height:34px;
+  gap:12px;
+  font-size:18px;
+  padding:3px 0 5px;
+}
+.focus-row input { width:27px;height:27px; }
+.focus-row input:checked::after { line-height:23px; }
+.focus-time { font-size:14px;padding:4px 10px; }
+.focus-art {
+  width:210px;
+  height:160px;
+}
+
+/* Quick actions with more prominent, touch-friendly cards. */
+.quick-card { padding-bottom:19px; }
+.quick-actions { gap:13px; }
+.quick-action {
+  min-height:128px;
+  padding:10px 8px;
+  border-radius:25px;
+}
+.quick-action > span { font-size:39px; }
+.quick-action b { font-size:22px; }
+.quick-action small { font-size:13px; }
+
+/* Clearer bottom navigation and no extra footer below the nav. */
+.bottom-nav {
+  padding:10px;
+  gap:8px;
+  border-radius:30px;
+  background:rgba(255,248,239,.96);
+}
+.nav-item { padding:8px 4px; border-radius:26px; }
+.nav-item span { font-size:36px; }
+.nav-item b { font-size:20px; }
+footer { display:none; }
+
+/* Tablet / desktop: expand the dashboard to match the wide reference layout. */
+@media (min-width: 701px) {
+  .app-shell {
+    width:min(1380px, calc(100% - 64px));
+    margin:12px auto 20px;
+    gap:14px;
+    min-height:calc(100svh - 24px);
+  }
+  .hero-card { height:385px; }
+  .focus-art { width:220px;height:170px; }
+  .bottom-nav {
+    position:sticky;
+    bottom:8px;
+    z-index:5;
+    margin-top:auto;
+  }
+}
+
+/* Keep phone layout portrait-friendly and avoid clipping the brand. */
+@media (max-width: 700px) {
+  .app-shell { width:calc(100% - 16px); gap:9px; }
+  .topbar {
+    min-height:68px;
+    grid-template-columns:42px minmax(0,1fr) 84px;
+    padding:7px 9px;
+    gap:5px;
+  }
+  .icon-btn { width:39px;height:39px;border-radius:14px;font-size:21px; }
+  .brand { font-size:clamp(20px,5.2vw,27px);letter-spacing:-.65px; }
+  .brand-leaf { margin:0 3px; font-size:.52em; }
+  .tagline { font-size:9px;letter-spacing:.1px;margin-top:2px; }
+  .hero-card { height:clamp(210px,56vw,290px);border-radius:23px; }
+  .character-art { height:140%;max-width:83%; }
+  .welcome-card { min-height:69px;padding:9px 11px;gap:8px; }
+  .welcome-icon { min-width:32px;font-size:29px; }
+  .welcome-copy h1 { font-size:22px; }
+  .welcome-copy p { max-width:190px;font-size:10px; }
+  .date-pill { gap:4px;padding:8px 9px;font-size:11px; }
+  .date-pill span { font-size:16px; }
+  .stats-grid { gap:6px; }
+  .stat-card { min-height:82px;padding:9px 8px;border-radius:18px; }
+  .stat-head { gap:5px; }
+  .stat-icon { font-size:22px; }
+  .stat-head h2 { font-size:13px; }
+  .stat-head strong { font-size:17px; }
+  .flower { font-size:16px; }
+  .progress-track { height:8px;margin-top:7px; }
+  .panel { padding:11px 12px;border-radius:20px; }
+  .section-heading { margin-bottom:9px; }
+  .section-heading h2 { font-size:19px; }
+  .heading-icon { font-size:21px; }
+  .focus-card { min-height:130px; }
+  .focus-layout { min-height:84px;gap:4px; }
+  .focus-row { min-height:24px;gap:7px;font-size:12px; }
+  .focus-row input { width:21px;height:21px; }
+  .focus-row input:checked::after { line-height:17px; }
+  .focus-time { padding:2px 6px;font-size:10px; }
+  .focus-art { width:100px;height:90px; }
+  .quick-card { padding-bottom:13px; }
+  .quick-actions { gap:6px; }
+  .quick-action { min-height:82px;border-radius:17px;padding:7px 4px; }
+  .quick-action > span { font-size:25px; }
+  .quick-action b { font-size:14px; }
+  .quick-action small { font-size:9px; }
+  .bottom-nav { padding:6px;border-radius:22px; }
+  .nav-item span { font-size:25px; }
+  .nav-item b { font-size:14px; }
+}
+@media (max-width: 370px) {
+  .brand { font-size:19px; }
+  .brand-leaf { margin:0 2px; }
+  .tagline { font-size:8px; }
+}
+
+/* Respect accessibility preferences even though the garden GIF remains animated. */
+@media (prefers-reduced-motion: reduce) {
+  .scene { animation:none!important; }
+  .quick-action { transition:none!important; }
+}
+
+
+/* Small ornamental details from the approved home reference. */
+.focus-card .section-heading > .text-btn { display:none; }
+.focus-card .section-heading::after {
+  content:"♡";
+  color:#f07898;
+  font-size:29px;
+  line-height:1;
+  font-weight:900;
+}
+.quick-action { position:relative; overflow:hidden; }
+.quick-action::after {
+  content:"✿";
+  position:absolute;
+  top:7px;
+  right:10px;
+  color:rgba(222,130,160,.78);
+  font-size:19px;
+  pointer-events:none;
+}
+@media (max-width:700px) {
+  .focus-card .section-heading::after { font-size:20px; }
+  .quick-action::after { font-size:13px;top:4px;right:6px; }
+}
+
+
+/* -----------------------------------------------------------
+   Approved AlphaLifaLouge Home reference — final visual pass
+   Keeps the existing app behavior and IDs intact.
+------------------------------------------------------------ */
+.app-shell {
+  width: min(960px, calc(100% - 34px));
+  gap: 11px;
+}
+.topbar {
+  min-height: 78px;
+  grid-template-columns: 58px minmax(0,1fr) 112px;
+  padding: 8px 17px;
+  border-radius: 28px;
+}
+.icon-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgba(255,250,242,.97);
+}
+.brand {
+  font-size: clamp(30px, 3.4vw, 42px);
+  letter-spacing: -.7px;
+}
+.brand-leaf {
+  margin: 0 6px;
+  font-size: .62em;
+}
+.tagline {
+  font-size: 11px;
+  margin-top: 2px;
+}
+
+/* The supplied transparent GIF sits naturally over the garden,
+   rather than being cropped or blended into a second rectangular photo. */
+.hero-card {
+  height: clamp(250px, 29vw, 315px);
+  border-radius: 28px;
+  border-width: 2px;
+  background-image: none;
+  background-color: rgba(255,247,235,.06);
+  box-shadow: 0 7px 22px rgba(77,47,37,.10);
+}
+.hero-card::before,
+.hero-glow,
+.hero-sparkle { display:none; }
+.character-art {
+  position:absolute;
+  inset:0;
+  left:50%;
+  top:50%;
+  width: min(100%, 850px);
+  max-width: 100%;
+  height: 100%;
+  transform:translate(-50%,-50%);
+  object-fit:contain;
+  object-position:center bottom;
+  mix-blend-mode:normal;
+  -webkit-mask-image:none;
+  mask-image:none;
+  filter:drop-shadow(0 5px 7px rgba(75,42,30,.08));
+}
+.welcome-card {
+  min-height:82px;
+  border-radius:24px;
+  padding:10px 18px;
+}
+.welcome-icon { font-size:43px; }
+.welcome-copy h1 { font-size:31px; }
+.welcome-copy p { font-size:14px; }
+.date-pill { padding:10px 15px; }
+.stats-grid { gap:10px; }
+.stat-card {
+  min-height:106px;
+  padding:13px 15px 11px;
+  border-radius:24px;
+}
+.stat-head h2 { font-size:20px; }
+.stat-head strong { font-size:25px; }
+.progress-track { height:13px; }
+.panel { padding:15px 19px; border-radius:25px; }
+.focus-card { min-height:154px; }
+.focus-layout { min-height:108px; }
+.focus-row { min-height:31px; font-size:16px; }
+.focus-art {
+  width:175px;
+  height:132px;
+  mix-blend-mode:normal;
+  -webkit-mask-image:none;
+  mask-image:none;
+}
+.quick-card { padding-bottom:15px; }
+.quick-action {
+  min-height:100px;
+  border-radius:21px;
+}
+.quick-action > span { font-size:35px; }
+.quick-action b { font-size:19px; }
+.quick-action small { font-size:11px; }
+.bottom-nav {
+  padding:8px;
+  border-radius:26px;
+}
+.nav-item span { font-size:31px; }
+.nav-item b { font-size:17px; }
+
+@media (min-width:701px) {
+  .app-shell {
+    width:min(960px, calc(100% - 48px));
+    margin:10px auto 16px;
+    gap:11px;
+    min-height:0;
+  }
+  .hero-card { height:clamp(270px, 25vw, 320px); }
+  .focus-art { width:185px; height:140px; }
+  .bottom-nav { position:sticky; bottom:8px; }
+}
+@media (max-width:700px) {
+  .app-shell { width:calc(100% - 16px); gap:8px; }
+  .topbar {
+    min-height:66px;
+    grid-template-columns:39px minmax(0,1fr) 82px;
+    padding:6px 8px;
+    gap:4px;
+  }
+  .icon-btn { width:36px; height:36px; font-size:20px; border-radius:50%; }
+  .brand { font-size:clamp(20px,5vw,27px); letter-spacing:-.7px; }
+  .brand-leaf { margin:0 2px; font-size:.52em; }
+  .tagline { font-size:8px; letter-spacing:0; }
+  .hero-card {
+    height:clamp(190px,53vw,250px);
+    border-radius:22px;
+  }
+  .character-art {
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    object-position:center bottom;
+  }
+  .welcome-card { min-height:66px; padding:8px 10px; gap:7px; }
+  .welcome-icon { min-width:31px; font-size:28px; }
+  .welcome-copy h1 { font-size:21px; }
+  .welcome-copy p { font-size:10px; }
+  .date-pill { padding:7px 8px; font-size:10px; }
+  .date-pill span { font-size:15px; }
+  .stats-grid { gap:6px; }
+  .stat-card { min-height:80px; padding:8px 8px; border-radius:17px; }
+  .stat-head { gap:5px; }
+  .stat-icon { font-size:21px; }
+  .stat-head h2 { font-size:13px; }
+  .stat-head strong { font-size:17px; }
+  .flower { font-size:15px; }
+  .progress-track { height:8px; margin-top:6px; }
+  .panel { padding:10px 11px; border-radius:19px; }
+  .section-heading h2 { font-size:19px; }
+  .focus-card { min-height:125px; }
+  .focus-layout { min-height:82px; gap:3px; }
+  .focus-row { min-height:24px; font-size:12px; gap:7px; }
+  .focus-row input { width:20px; height:20px; }
+  .focus-row input:checked::after { line-height:16px; }
+  .focus-time { font-size:9px; padding:2px 5px; }
+  .focus-art { width:94px; height:82px; }
+  .quick-actions { gap:6px; }
+  .quick-action { min-height:78px; border-radius:16px; padding:6px 3px; }
+  .quick-action > span { font-size:24px; }
+  .quick-action b { font-size:13px; }
+  .quick-action small { font-size:8px; }
+  .bottom-nav { padding:5px; border-radius:20px; }
+  .nav-item span { font-size:24px; }
+  .nav-item b { font-size:13px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .scene { animation:none!important; }
+}
+
+
+/* ============================================================
+   v16 — match approved reference: larger, warmer, more balanced
+   The layout is still responsive; only the visual scale changes.
+============================================================ */
+@media (min-width: 701px) {
+  .app-shell {
+    width: min(1380px, calc(100% - 48px));
+    margin: 12px auto 18px;
+    gap: 13px;
+  }
+
+  .topbar {
+    min-height: 100px;
+    grid-template-columns: 76px minmax(0, 1fr) 150px;
+    padding: 10px 22px;
+    gap: 14px;
+    border-radius: 32px;
+  }
+  .icon-btn {
+    width: 62px;
+    height: 62px;
+    border-radius: 22px;
+    font-size: 32px;
+  }
+  .top-actions { gap: 12px; }
+  .brand {
+    font-size: clamp(44px, 4vw, 58px);
+    letter-spacing: -1.2px;
+  }
+  .brand-leaf {
+    margin: 0 10px;
+    font-size: .64em;
+  }
+  .tagline {
+    margin-top: 4px;
+    font-size: 16px;
+    letter-spacing: .45px;
+  }
+
+  /* Hero: transparent character GIF, full-width, no empty inner frame. */
+  .hero-card {
+    height: clamp(370px, 31vw, 450px);
+    min-height: 370px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    background-image: none;
+    box-shadow: none;
+    overflow: visible;
+    isolation: auto;
+  }
+  .hero-card::before,
+  .hero-glow,
+  .hero-sparkle { display: none !important; }
+  .character-art {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 100%;
+    max-width: 1320px;
+    height: 100%;
+    transform: translate(-50%, -50%);
+    object-fit: contain;
+    object-position: center center;
+    mix-blend-mode: normal;
+    -webkit-mask-image: none;
+    mask-image: none;
+    filter: drop-shadow(0 8px 10px rgba(82, 45, 33, .09));
+  }
+
+  .welcome-card {
+    min-height: 116px;
+    padding: 17px 26px;
+    gap: 19px;
+    border-radius: 31px;
+  }
+  .welcome-icon { min-width: 70px; font-size: 58px; }
+  .welcome-copy h1 { font-size: clamp(34px, 3vw, 44px); }
+  .welcome-copy p { font-size: clamp(15px, 1.25vw, 19px); }
+  .date-pill {
+    padding: 14px 20px;
+    gap: 10px;
+    font-size: 17px;
+    border-radius: 28px;
+  }
+  .date-pill span { font-size: 25px; }
+
+  .stats-grid { gap: 14px; }
+  .stat-card {
+    min-height: 150px;
+    padding: 17px 21px 15px;
+    border-radius: 29px;
+  }
+  .stat-head { gap: 14px; }
+  .stat-icon { font-size: 42px; }
+  .stat-head h2 { font-size: 25px; }
+  .stat-head strong { font-size: 32px; }
+  .flower { font-size: 31px; }
+  .progress-track { height: 16px; margin-top: 14px; }
+
+  .panel { padding: 20px 25px; border-radius: 30px; }
+  .section-heading { margin-bottom: 13px; }
+  .section-heading h2 { font-size: 30px; }
+  .heading-icon { font-size: 34px; }
+  .focus-card { min-height: 220px; }
+  .focus-layout {
+    min-height: 145px;
+    align-items: center;
+    gap: 18px;
+  }
+  .focus-list { gap: 7px; }
+  .focus-row {
+    min-height: 38px;
+    gap: 13px;
+    padding: 3px 0 5px;
+    font-size: 19px;
+  }
+  .focus-row input { width: 29px; height: 29px; }
+  .focus-row input:checked::after { line-height: 25px; }
+  .focus-time { font-size: 15px; padding: 4px 11px; }
+
+  /* Give the small focus character its own generous space. */
+  .focus-art {
+    flex: 0 0 auto;
+    width: clamp(250px, 23vw, 320px);
+    height: 180px;
+    object-fit: contain;
+    object-position: center bottom;
+    mix-blend-mode: normal;
+    -webkit-mask-image: none;
+    mask-image: none;
+    filter: drop-shadow(0 4px 6px rgba(82,45,33,.09));
+  }
+
+  .quick-card { padding-bottom: 21px; }
+  .quick-actions { gap: 15px; }
+  .quick-action {
+    min-height: 145px;
+    padding: 12px 10px;
+    border-radius: 27px;
+  }
+  .quick-action > span { font-size: 44px; }
+  .quick-action b { font-size: 25px; }
+  .quick-action small { font-size: 14px; }
+
+  .bottom-nav {
+    padding: 11px;
+    gap: 9px;
+    border-radius: 32px;
+    min-height: 100px;
+    position: sticky;
+    bottom: 8px;
+  }
+  .nav-item { padding: 9px 5px; border-radius: 27px; }
+  .nav-item span { font-size: 39px; }
+  .nav-item b { font-size: 22px; }
+}
+
+/* Very wide displays: preserve the reference's centered, not edge-to-edge, stack. */
+@media (min-width: 1500px) {
+  .app-shell { width: min(1380px, calc(100% - 90px)); }
+}
+
+/* Phone layout stays compact and vertical; the tablet reference proportions
+   must not make phone screens too tall or force horizontal scrolling. */
+@media (max-width: 700px) {
+  .app-shell { width: calc(100% - 16px); }
+  .hero-card {
+    height: clamp(220px, 60vw, 285px);
+    min-height: 0;
+    border: 0;
+    border-radius: 17px;
+    background: transparent;
+    background-image: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+  .hero-card::before,
+  .hero-glow,
+  .hero-sparkle { display: none !important; }
+  .character-art {
+    left: 50%;
+    top: 50%;
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    transform: translate(-50%, -50%);
+    object-fit: contain;
+    object-position: center;
+    mix-blend-mode: normal;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .focus-art {
+    width: 116px;
+    height: 96px;
+    object-fit: contain;
+    object-position: center;
+    mix-blend-mode: normal;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+/* Motion settings and operating-system preferences remain respected. */
+@media (prefers-reduced-motion: reduce) {
+  .scene { animation: none !important; }
+  .quick-action { transition: none !important; }
+}
+
+
+/* v18 — give Bubu and Dudu a visible garden floor, and zoom the scenery out */
+.scene {
+  background-size: cover;
+  background-position: center center;
+}
+.scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--scene-image);
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: auto 100%;
+  opacity: .96;
+}
+
+/* The hero illustration now sits on a little grassy garden mound.
+   The layered gradients create grass, soil, and a soft contact shadow. */
+.hero-card::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 18%;
+  right: 18%;
+  bottom: 1.5%;
+  height: 18%;
+  border-radius: 50% 50% 42% 42% / 70% 70% 35% 35%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(255,255,255,.28) 0 10%, transparent 38%),
+    radial-gradient(ellipse at 50% 42%, #a8c96c 0 34%, #7eaa4e 57%, transparent 75%);
+  box-shadow:
+    0 10px 12px rgba(64, 54, 34, .18),
+    inset 0 4px 5px rgba(255,255,255,.25);
+  filter: blur(.2px);
+}
+.hero-card .character-art {
+  z-index: 1;
+  bottom: 7% !important;
+  height: 94% !important;
+  width: auto !important;
+  max-width: 82% !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  filter: drop-shadow(0 8px 4px rgba(49, 43, 29, .18)) !important;
+}
+
+/* At tablet/desktop sizes, keep the full landscape visible over a blurred
+   cover layer instead of cropping the garden into an extreme close-up. */
+@media (min-width: 701px) {
+  .scene {
+    background-size: cover;
+    background-position: center center;
+  }
+  .scene::after {
+    background-size: auto 100%;
+    background-position: center center;
+  }
+  .hero-card::after {
+    left: 19%;
+    right: 19%;
+    height: 17%;
+    bottom: 1%;
+  }
+  .hero-card .character-art {
+    bottom: 7% !important;
+    height: 96% !important;
+    max-width: 78% !important;
+  }
+}
+@media (max-width: 700px) {
+  .scene::after {
+    background-size: auto 100%;
+    background-position: center center;
+  }
+  .hero-card::after {
+    left: 10%;
+    right: 10%;
+    height: 16%;
+    bottom: 1%;
+  }
+  .hero-card .character-art {
+    bottom: 6% !important;
+    height: 92% !important;
+    max-width: 94% !important;
+  }
+}
