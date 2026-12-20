@@ -1,88 +1,15 @@
-# AlphaLifaLouge
+# Rabanad’s Eatery — Responsive App Update
 
-A cozy, responsive personal dashboard designed for GitHub Pages.
+This project builds on the latest Rabanad’s Eatery appearance-settings package and keeps the existing local-first data model, animated circular logo, GCash wallet ledger, adjustable text size, and watermark controls.
 
-## Included
+## Cross-device layout updates
 
-- Automatic **Good morning / Good afternoon / Good evening** greeting based on the device's local time.
-- Matching garden background and Bubu & Dudu animated GIF scene for each time period.
-- Full-width animated character banner, translucent cream cards, pastel progress cards, and bottom navigation.
-- Tasks, habits, schedule, journal notes, and Time In actions.
-- Browser-local saving using `localStorage`.
-- Background selector with automatic or manual garden selection.
-- Responsive layout for phones, tablets, and desktop screens.
+- Android phones and iPhones: compact app header, slide-out navigation drawer, horizontally scrollable POS categories, compact Cash In/Cash Out service tiles, stacked cart and checkout, and iOS safe-area support.
+- Tablets: compact cashier header and responsive product/checkout layout for portrait and landscape use.
+- Desktop: two-column POS layout remains available on wide screens.
+- Touch controls use larger tap targets, form fields avoid iOS auto-zoom, and wide tables stay within horizontal scroll containers.
+- Text-size preferences remain supported, including Extra Large, with responsive wrapping.
 
-## Publish on GitHub Pages
+## Important
 
-1. Extract this ZIP.
-2. Open your `AlphaLifaLouge` GitHub repository.
-3. Upload/replace `index.html`, `styles.css`, `app.js`, and the complete `assets` folder at the repository root.
-4. Commit the changes to the `main` branch.
-5. In **Settings → Pages**, select **Deploy from a branch**, choose `main` and `/ (root)`, then save.
-6. Wait for GitHub Pages to finish deploying, then refresh the site.
-
-If the old version remains visible, refresh the page or clear the browser's cached copy. The CSS and JavaScript include a version query (`?v=4`) to help avoid stale files.
-
-## Local data
-
-Tasks, habits, schedule items, journal entries, and Time In records are stored in the current browser on the current device. They do not automatically sync between devices. Use **More → Export** to download a JSON backup.
-
-## Time periods
-
-- Morning: 5:00 AM–11:59 AM
-- Afternoon: 12:00 PM–5:59 PM
-- Evening: 6:00 PM–4:59 AM
-
-
-## AlphaLifaLouge visual refresh
-This refresh changes the presentation to match the approved garden dashboard reference while keeping the existing app's data and interactions intact:
-- Corrected the brand spelling to **AlphaLifaLouge**.
-- Widened and enlarged the tablet/desktop dashboard.
-- Kept the full-page animated garden background and time-based background selection.
-- Enlarged the hero bear scene and redesigned the header, welcome strip, stat cards, Today's Focus, Quick Actions and bottom navigation.
-- Preserved the existing task, habit, schedule, journal, Time In, export and garden-settings behavior.
-- Kept the phone layout responsive.
-
-
-## Asset quality
-The three full-page garden GIFs were upscaled to approximately 800px wide with light sharpening while retaining their animation frames. This reduces the softness caused by enlarging the original small portrait GIFs across a wide tablet/desktop background. All character GIFs are kept unchanged.
-
-
-## Approved Home visual update
-- Matched the supplied Home reference with a centered branded header, a wide transparent Bubu & Dudu animation, compact greeting/date strip, three pastel progress cards, focus checklist, quick-action cards, and rounded bottom navigation.
-- Replaced the three hero character GIFs with the user's newly supplied transparent animations: tea picnic (morning), reading together (afternoon), and beach-ball play (evening).
-- Kept the existing garden background GIFs and existing app data/interaction logic.
-- Preserved the `alphaLifaData` local-storage key and all existing Home, Plan, Journal, More, Settings, task, habit, schedule, record, and Time In behavior.
-
-
-## v14 — corrected character scene order
-- Morning: Bubu and Dudu reading together.
-- Afternoon: Bubu and Dudu playing together.
-- Evening: Bubu and Dudu having tea.
-The user-provided character GIF files are stored with semantic filenames: `characters-reading.gif`, `characters-playing.gif`, and `characters-tea.gif`.
-
-
-## v15 — character GIF path fix
-Fixed a duplicated `assets/` prefix in the time-of-day character scene mapping. The helper already prepends `assets/`, so scene values now contain only filenames. This restores the hero character animation and the small focus illustration. The CSS and JavaScript query versions were bumped to refresh GitHub Pages browser caches.
-
-
-## v16 — live-home visual correction
-This update targets the approved second screenshot rather than changing app behavior:
-- Expanded the centered tablet/desktop dashboard width and increased the proportions of the header, hero, greeting, progress cards, focus card, quick actions, and bottom navigation.
-- Removed the outlined/empty hero panel treatment; the transparent time-of-day bear animation now sits directly over the full-page garden background.
-- Kept all three character scenes mapped as morning reading, afternoon playing, evening tea.
-- Enlarged the separate Today's Focus character illustration using the playing GIF.
-- Kept phone layout compact and vertical.
-- Preserved the existing `alphaLifaData` local-storage key, data model, views, dialogs, and action handlers.
-
-
-## v17 — grounded character placement
-- Added a soft garden-floor contact shadow beneath the hero animation and aligned the animated characters to the bottom of the hero region, so the picnic scene feels seated in the garden rather than floating.
-- Removed sticky overlap from the tablet bottom navigation so the Today's Focus content is not hidden behind it.
-- Kept the responsive phone navigation behavior and existing data/actions unchanged.
-
-
-## v18 — visible ground and wider garden view
-- Added a distinct grassy garden mound with layered green ground, highlight, and contact shadow directly beneath the Bubu and Dudu animation. The bears are aligned to sit on the mound rather than float.
-- Added a centered, full-height background image layer over the existing cover layer. This reveals more of the garden composition while retaining a softly filled screen behind it.
-- Updated cache query version to v9.
+The app still stores records in the browser on the device. Back up the current app before replacing project files. Do not clear the existing site data when updating.

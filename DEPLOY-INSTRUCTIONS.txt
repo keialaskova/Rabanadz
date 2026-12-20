@@ -1,12 +1,13 @@
-RABANAD’S EATERY — TABLET LANDSCAPE FULL-SCREEN UPDATE
+RABANAD’S EATERY — ANDROID, IPHONE, TABLET & DESKTOP RESPONSIVE UPDATE
 
-This update makes the admin workspace and cashier use the full available browser width on tablet landscape. The cashier uses a two-column full-height layout with a product/service panel and a separate checkout panel. Phone and tablet portrait breakpoints remain unchanged.
-
-Before deployment:
-1. Export a backup from the current app (Settings → Backup & Restore).
+1. Open the existing app and export a backup from Settings / Backup & Restore.
 2. Extract this ZIP.
-3. Upload the contents directly to the root of the existing GitHub repository, replacing the prior files.
-4. Commit and allow GitHub Pages to deploy.
-5. Reopen the app and refresh. The service-worker cache version was bumped to force the updated files to load.
+3. Upload the extracted project files directly to the root of the existing GitHub repository.
+4. Replace the existing files when prompted, then commit the changes.
+5. After GitHub Pages deploys, close and reopen the app once so the updated service-worker cache (v11) loads.
 
-Do not clear site data or local storage; existing records are stored in this browser.
+Do not clear browser site data. The existing localStorage keys and app records are retained.
+
+Responsive updates include a compact mobile navigation drawer, safer phone header sizing, mobile-friendly POS shift controls and categories, compact service cards, tablet portrait/landscape cashier layouts, safe-area spacing for iPhone, and overflow checks across the app sections with Extra Large text selected.
+
+The app has been browser-layout tested at Android-style 360px, iPhone-style 390px, iPad portrait 768px, iPad landscape 1024px, and desktop 1440px viewports. This is emulator/browser validation, not a guarantee of identical behavior on every physical device or in every embedded browser.
