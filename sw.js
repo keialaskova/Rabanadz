@@ -1,4 +1,4 @@
-const CACHE='rabanads-offline-20261224-2';
+const CACHE='rabanads-offline-20261224-3';
 const assets=['index.html','inventory.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','rabanads-eatery-logo.png','rabanads-eatery-logo.gif','inventory-import-template.xlsx'];
 const urls=assets.map(name=>new URL(name,self.registration.scope).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{
