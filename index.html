@@ -784,6 +784,66 @@ button,.btn,.navbtn,.category-chip,.shift-choice{min-height:40px}
 }
 </style>
 
+<style media="screen">
+#cashDisplay{margin:0 0 18px;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+#cashDisplay h2{margin:0 0 12px}
+#cashDisplay div{display:flex;flex-wrap:wrap;gap:9px;margin:8px 0 16px}
+#cashDisplay button{border-radius:12px;min-height:48px;border:1px solid var(--line);padding:10px 16px;color:var(--ink);background:var(--surface);cursor:pointer}
+#cashDisplay [aria-pressed=true]{background:var(--green);color:var(--surface);font-weight:700}
+#cashDisplay [aria-pressed=true]::before{content:'✓ '}
+body.pos-mode :is(.app,.layout,.layout>main,#sales.active){width:100%!important;max-width:none!important;margin:0!important;min-width:0!important}
+body.pos-mode .app .layout>main{padding: max(10px,env(safe-area-inset-top)) max(1.2vw,env(safe-area-inset-right),10px) max(16px,env(safe-area-inset-bottom)) max(1.2vw,env(safe-area-inset-left),10px)!important;min-height:100dvh}
+#sales{--fs:clamp(18px,1.22vw,24px)}
+html[data-csize=too] #sales{--fs:clamp(21px,1.52vw,30px)}
+html[data-csize=super] #sales{--fs:clamp(24px,1.82vw,38px)}
+body.pos-mode #sales.active :is(.pos-screen-head,.posgrid) *{font-family:system-ui,sans-serif!important;font-size:var(--fs)!important;line-height:1.26!important;letter-spacing:normal!important}
+body.pos-mode #sales.active .pos-screen-head{display:flex!important;flex-wrap:wrap!important;justify-content:space-between!important;align-items:center!important;gap:10px!important;padding:12px 16px!important;margin:0 0 14px!important;height:auto!important}
+body.pos-mode #sales.active .pos-brand{display:flex!important;flex:auto!important;min-width:0!important;max-width:none!important;gap:12px!important}
+body.pos-mode #sales.active .pos-brand img{width:54px!important;height:54px!important}
+body.pos-mode #sales.active .pos-brand strong,body.pos-mode #sales.active .panelhead h2{font-size:calc(var(--fs)*1.23)!important;font-weight:750!important;white-space:normal!important}
+body.pos-mode #sales.active .pos-head-actions,body.pos-mode #sales.active .shift-switcher{display:flex!important;flex-flow:row wrap!important;gap:6px!important;max-width:100%!important;width:auto!important;flex:0 1 auto!important}
+body.pos-mode #sales.active :is(.shift-caption,.pos-screen-title,.panelhead .sub){display:none!important}
+body.pos-mode #sales.active :is(.pos-head-actions button,.btn,.field,.category-chip){height:auto!important;min-height:48px!important;max-width:100%!important;padding:10px 14px!important;white-space:normal!important;overflow-wrap:anywhere!important;border-radius:12px!important}
+body.pos-mode #sales.active .pos-head-actions button{width:auto!important;flex:auto!important;min-width:0!important;font-size:calc(var(--fs)*.91)!important}
+body.pos-mode #sales.active .posgrid{display:grid!important;grid-template-columns:minmax(0,1.45fr) minmax(365px,1fr)!important;gap:14px!important}
+body.pos-mode #sales.active .posgrid>.panel{padding:clamp(12px,1.1vw,24px)!important;position:static!important;border-radius:18px!important}
+body.pos-mode #sales.active .panelhead{align-items:center!important;flex-wrap:wrap!important;margin-bottom:10px!important}
+body.pos-mode #sales.active :is(.sub,small,.pill,.checkoutline:not(.total,.change) *,#paymentMessage){font-size:calc(var(--fs)*.88)!important}
+body.pos-mode #sales.active #posCategoryChips{flex-wrap:wrap!important;overflow:visible!important;gap:7px!important}
+body.pos-mode #sales.active #posProducts{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(var(--fs)*10)),1fr))!important;gap:12px!important;max-height:none!important}
+body.pos-mode #sales.active #posProducts .producttile{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:6px!important;padding:16px!important;min-height:calc(var(--fs)*6.5)!important;height:auto!important;text-align:left!important;white-space:normal!important;border-radius:15px!important}
+body.pos-mode #sales.active #posProducts .producttile *{white-space:normal!important;overflow-wrap:anywhere!important;max-width:100%;margin:0!important}
+body.pos-mode #sales.active #posProducts .producttile small:first-of-type{font-weight:750!important;font-size:var(--fs)!important}
+body.pos-mode #sales.active .qtytools button{width:44px!important;height:44px!important}
+body.pos-mode #sales.active .checkout{padding:12px!important;margin-top:10px!important}
+body.pos-mode #sales.active .checkoutline{flex-wrap:wrap;gap:4px;margin:5px 0!important}
+body.pos-mode #sales.active :is(.total,.change) b{font-size:calc(var(--fs)*1.36)!important}
+body.pos-mode #sales.active .checkout label{display:block;margin:8px 0 3px}
+body.pos-mode #sales.active #completeSaleBtn{font-size:var(--fs)!important;font-weight:bold!important;min-height:54px!important}
+html[data-cash=forest] body.pos-mode{--ink:#122f28;--muted:#49635b;--green:#125943;--surface:#fff;--line:#cfdfd8;background:#eef4ef!important;color:#122f28!important}
+html[data-cash=forest] body.pos-mode .app .layout>main{background:#edf4ef!important}
+html[data-cash=forest] #sales.active .pos-screen-head{background:linear-gradient(110deg,#0e352d,#185644)!important;color:white!important}
+html[data-cash=forest] #sales.active .pos-brand *{color:#fff!important}
+html[data-cash=forest] #sales.active .pos-head-actions button{background:#ffffff17!important;color:white!important;border:1px solid #ffffff44!important}
+html[data-cash=forest] #sales.active .shift-switcher{background:#092e27!important}
+html[data-cash=forest] #sales.active .shift-switcher button[aria-pressed=true]{background:#f6d895!important;color:#26382c!important}
+html[data-cash=forest] #sales.active .posgrid :is(.panel,.field,.producttile,.cartline){background:white!important;border:1px solid #d3e2da!important;color:#142f28!important;box-shadow:0 3px 10px #183b2d08!important}
+html[data-cash=forest] #sales.active .posgrid :is(h2,b,span,label,small,.sub){color:#24483c!important}
+html[data-cash=forest] #sales.active .posgrid :is(.checkout,.empty){background:#f1f7f3!important;border-color:#d7e5da!important;color:#39594b!important}
+html[data-cash=forest] #sales.active .posgrid :is(.btn,.category-chip,.pill,.qtytools button){background:#e3f1e8!important;color:#174b37!important;border:1px solid #c9dfd0!important}
+html[data-cash=forest] #sales.active .posgrid :is(.category-chip.active,#completeSaleBtn){background:#126048!important;color:white!important}
+html[data-cash=forest] #sales.active .posgrid :is(#posChange,.producttile small:first-of-type){color:#08724c!important}
+html[data-cash=forest] #sales.active #posProducts .producttile:hover{background:#f0faf3!important;border-color:#238461!important}
+@media(max-width:860px){
+body.pos-mode #sales.active .posgrid{grid-template-columns:minmax(0,1fr)!important}
+body.pos-mode #sales.active .pos-head-actions{width:100%!important;flex:auto!important}
+body.pos-mode #sales.active .shift-switcher{width:100%!important;flex:auto!important}
+body.pos-mode #sales.active .pos-action-row{grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr))!important}
+body.pos-mode #sales.active .pos-head-actions button{padding:9px!important}
+}
+body.pos-mode #sales.active .cartline .grow small{display:block!important;margin-top:3px!important}
+body.pos-mode #sales.active .cartline .grow{overflow-wrap:anywhere!important}
+</style>
 </head>
 <body><div class="app">
 <header class="app-header">
@@ -856,10 +916,10 @@ button,.btn,.navbtn,.category-chip,.shift-choice{min-height:40px}
 </section>
 <section class="section" id="inventory"><div class="welcome"><h1>Inventory</h1><p>Monitor current stock, stock value, and items that need restocking.</p></div><div class="stats"><div class="card stat"><small>Total units</small><strong id="invUnits">0</strong></div><div class="card stat"><small>Stock value</small><strong id="invValue">₱0.00</strong></div><div class="card stat"><small>Low stock</small><strong id="invLow">0</strong></div><div class="card stat"><small>Products</small><strong id="invProducts">0</strong></div></div><div class="panel"><div class="panelhead"><h2>Stock overview</h2><button class="btn" onclick="showPage('items')">Manage items</button></div><div class="inventory-card-list" id="inventoryCardRows"></div><div class="tablewrap"><table><thead><tr><th>Item</th><th>Category</th><th>Stock</th><th>Cost</th><th>Day price</th><th>Night price</th><th>Stock value</th><th>Status</th></tr></thead><tbody id="inventoryRows"></tbody></table></div></div></section>
 <section class="section" id="sales">
-<div class="pos-screen-head"><div class="pos-brand"><img class="pos-logo" src="rabanads-eatery-logo.gif" alt="Rabanad’s Eatery logo"/><div><strong>Rabanad’s Eatery</strong><small>Customer checkout counter</small></div></div><div class="pos-head-actions"><div class="shift-switcher" role="group" aria-label="Choose active shift"><span class="shift-caption">ACTIVE SHIFT</span><button class="shift-choice" id="dayShiftButton" type="button" aria-pressed="false" onclick="setActiveShift('Day Shift')">☀ Day Shift</button><button class="shift-choice" id="nightShiftButton" type="button" aria-pressed="false" onclick="setActiveShift('Night Shift')">☾ Night Shift</button></div><button class="btn secondary" onclick="showPage('home')" type="button">Exit cashier</button></div></div>
+<div class="pos-screen-head"><div class="pos-brand"><img class="pos-logo" src="rabanads-eatery-logo.gif" alt="Rabanad’s Eatery logo"/><div><strong>Rabanad’s Eatery</strong><small>Sales counter</small></div></div><div class="pos-head-actions"><div class="shift-switcher" role="group" aria-label="Choose active shift"><span class="shift-caption">ACTIVE SHIFT</span><button class="shift-choice" id="dayShiftButton" type="button" aria-pressed="false" onclick="setActiveShift('Day Shift')">☀ Day Shift</button><button class="shift-choice" id="nightShiftButton" type="button" aria-pressed="false" onclick="setActiveShift('Night Shift')">☾ Night Shift</button></div><button class="btn secondary screenToggle" onclick="toggleScreen()">Full screen</button><button class="btn secondary" onclick="showPage('home')" type="button">Exit cashier</button></div></div>
 <div class="pos-screen-title"><h1>Sales counter</h1><p>Select products, review the order, then collect payment.</p></div>
 <div class="posgrid">
-<div class="panel"><div class="panelhead"><div><h2>Choose products or GCash services</h2><div class="sub">Select a product, or choose GCash to add Cash In / Cash Out to this order</div></div><span class="pill" id="posProductCount">0 products</span></div>
+<div class="panel"><div class="panelhead"><div><h2>Products &amp; services</h2><div class="sub">Select a product, or choose GCash to add Cash In / Cash Out to this order</div></div><span class="pill" id="posProductCount">0 products</span></div>
 <div class="pos-category-chips" id="posCategoryChips" aria-label="Product categories"></div>
 <div class="pos-products-head"><input class="field" id="posSearch" oninput="renderPosProducts()" placeholder="Search product or service..."/><select class="field" id="posCategoryFilter" onchange="renderPosProducts()" style="display:none"><option value="">All categories</option></select></div>
 <div class="productgrid" id="posProducts"></div>
@@ -872,7 +932,7 @@ button,.btn,.navbtn,.category-chip,.shift-choice{min-height:40px}
 <div class="checkoutline change"><span>Change</span><b id="posChange">₱0.00</b></div>
 <div class="pos-action-row"><button class="btn secondary" onclick="holdCurrentOrder()" type="button">Hold order</button><button class="btn ghost" onclick="toggleHeldOrders()" type="button">Held orders (<span id="heldOrderCount">0</span>)</button></div>
 <div class="held-orders" id="heldOrderList" style="display:none"></div>
-<button class="btn" id="completeSaleBtn" onclick="completePosSale()" style="width:100%;margin-top:14px;padding:14px">Complete sale &amp; generate receipt</button><div class="sub" id="paymentMessage" style="margin-top:8px">Enter the customer's payment to continue.</div>
+<button class="btn" id="completeSaleBtn" onclick="completePosSale()" style="width:100%;margin-top:14px;padding:14px">Complete sale &amp; receipt</button><div class="sub" id="paymentMessage" style="margin-top:8px">Enter the customer's payment to continue.</div>
 </div>
 </div>
 </div>
@@ -966,7 +1026,11 @@ button,.btn,.navbtn,.category-chip,.shift-choice{min-height:40px}
 <section class="section" id="utang"><div class="welcome"><h1>Employee Utang</h1><p>Track employee advances or credit and record payments.</p></div><div class="panel"><h2>Record employee utang</h2><form id="utangForm"><div class="formrow"><select class="field" id="utangEmployee" required=""></select><input class="field" id="utangAmount" min=".01" placeholder="Amount (₱)" required="" step=".01" type="number"/></div><div class="formrow"><input class="field" id="utangDate" required="" type="date"/><input class="field" id="utangNote" placeholder="Note (optional)"/></div><button class="btn">Add utang</button></form></div><div class="panel"><div class="panelhead"><div><h2>Employee debt trackers</h2><div class="sub">Each employee has a separate balance and payment history.</div></div><span class="pill" id="utangOutstanding">₱0.00</span></div><div id="utangRows"></div></div></section>
 <section class="section" id="salary"><div class="welcome"><h1>Employee Salary</h1><p>Record salary payments and see payment history.</p></div><div class="panel"><h2>Record salary payment</h2><form id="salaryForm"><div class="formrow"><select class="field" id="salaryEmployee" required=""></select><input class="field" id="salaryAmount" min=".01" placeholder="Amount (₱)" required="" step=".01" type="number"/></div><div class="formrow"><input class="field" id="salaryDate" required="" type="date"/><input class="field" id="salaryPeriod" placeholder="Period (e.g. Nov 1–15)"/></div><button class="btn">Save salary payment</button></form></div><div class="panel"><h2>Salary history</h2><div id="salaryRows"></div></div></section>
 <section class="section" id="settings"><div class="welcome"><div><h1>Store settings</h1><p>Customize the app display, readability, and store preferences.</p></div></div>
-<div class="panel appearance-panel"><div class="panelhead"><div><h2>Appearance &amp; readability</h2><div class="sub">These preferences apply across the dashboard, POS, inventory, GCash, accounts, reports, and other pages.</div></div><span class="pill">Saved on this device</span></div>
+<section id="cashDisplay"><h2>Cashier display</h2>
+<b>Cashier text size</b><div><button data-size="large">Large</button><button data-size="too">Too Large</button><button data-size="super">Super Large</button></div>
+<b>Cashier theme</b><div><button data-palette="forest">Forest Green</button><button data-palette="classic">Classic Brown</button></div>
+<button onclick="showPage('sales')">Open cashier →</button> <button class="screenToggle" onclick="toggleScreen()">Full screen</button>
+</section><div class="panel appearance-panel"><div class="panelhead"><div><h2>Appearance &amp; readability</h2><div class="sub">Cashier text size is controlled separately above.</div></div><span class="pill">Saved on this device</span></div>
   <div class="appearance-setting-block"><div class="appearance-setting-copy"><b>Background logo watermark</b><small>Show the circular Rabanad’s Eatery logo behind each page.</small></div><button id="watermarkEnabledButton" class="appearance-switch" type="button" aria-pressed="true" onclick="setWatermarkEnabled(!appearanceSettings.watermarkEnabled)"><span></span><b id="watermarkEnabledLabel">On</b></button></div>
   <div class="appearance-setting-block appearance-block-column"><div class="appearance-setting-copy"><b>Background logo size</b><small>Choose how large the animated circular logo appears behind the content.</small></div><div class="appearance-choice-grid three" id="watermarkSizeChoices">
     <button type="button" class="appearance-choice" data-watermark-size="small" onclick="setWatermarkSize('small')"><span class="watermark-choice-icon small"></span><b>Small</b></button>
@@ -1012,7 +1076,7 @@ const WATERMARK_DIAMETERS={small:'min(50vw,58vmin,700px)',medium:'min(72vw,80vmi
 let currentAppTextScale=1;
 function normalizeAppearanceSettings(){
   if(!appearanceSettings||typeof appearanceSettings!=='object')appearanceSettings={};
-  appearanceSettings={watermarkEnabled:appearanceSettings.watermarkEnabled!==false,watermarkSize:['small','medium','large'].includes(appearanceSettings.watermarkSize)?appearanceSettings.watermarkSize:'medium',watermarkOpacity:Math.min(20,Math.max(3,Number(appearanceSettings.watermarkOpacity??10)||10)),watermarkAnimation:appearanceSettings.watermarkAnimation!==false,textSize:Object.prototype.hasOwnProperty.call(APP_TEXT_SCALES,appearanceSettings.textSize)?appearanceSettings.textSize:'Normal'};
+  appearanceSettings={watermarkEnabled:appearanceSettings.watermarkEnabled!==false,watermarkSize:['small','medium','large'].includes(appearanceSettings.watermarkSize)?appearanceSettings.watermarkSize:'medium',watermarkOpacity:Math.min(20,Math.max(3,Number(appearanceSettings.watermarkOpacity??10)||10)),watermarkAnimation:appearanceSettings.watermarkAnimation!==false,cashSize:['large','too','super'].includes(appearanceSettings.cashSize)?appearanceSettings.cashSize:'large',cashTheme:appearanceSettings.cashTheme==='classic'?'classic':'forest',textSize:Object.prototype.hasOwnProperty.call(APP_TEXT_SCALES,appearanceSettings.textSize)?appearanceSettings.textSize:'Normal'};
 }
 function collectTextElements(root){
   if(!root)return [];
@@ -1026,7 +1090,7 @@ function collectTextElements(root){
 function scaleTextElements(root=document.body){
   const scale=APP_TEXT_SCALES[appearanceSettings.textSize]||1;
   for(const el of collectTextElements(root)){
-    if(el.closest('script,style,svg,canvas,.receipt,.receipt *'))continue;
+    if(el.closest('script,style,svg,canvas,.receipt,.receipt *,#sales,#cashDisplay'))continue;
     let base=Number(el.dataset.appFontBase||0);
     if(!base){
       const current=parseFloat(getComputedStyle(el).fontSize)||14;
@@ -1050,6 +1114,9 @@ function applyAppearanceSettings(){
   root.style.setProperty('--watermark-pos-opacity',Math.max(.018,appearanceSettings.watermarkOpacity/100*.62).toFixed(3));
   root.style.setProperty('--watermark-animation',appearanceSettings.watermarkAnimation?'rabanadsWatermarkFloat 54s ease-in-out infinite alternate':'none');
   document.body.classList.toggle('watermark-off',!appearanceSettings.watermarkEnabled);
+  root.dataset.csize=appearanceSettings.cashSize;
+  root.dataset.cash=appearanceSettings.cashTheme;
+  document.querySelectorAll('#cashDisplay [data-size],#cashDisplay [data-palette]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.size===appearanceSettings.cashSize||b.dataset.palette===appearanceSettings.cashTheme)));
   root.dataset.textSize=appearanceSettings.textSize.toLowerCase().replace(/\s+/g,'-');
   scaleTextElements(document.body);
   currentAppTextScale=scale;
@@ -1066,6 +1133,24 @@ function renderAppearanceSettings(){
   if($('watermarkOpacityInput'))$('watermarkOpacityInput').value=a.watermarkOpacity;
   if($('watermarkOpacityValue'))$('watermarkOpacityValue').textContent=a.watermarkOpacity+'%';
 }
+document.querySelectorAll('#cashDisplay [data-size],#cashDisplay [data-palette]').forEach(b=>b.onclick=()=>{
+ if(b.dataset.size)appearanceSettings.cashSize=b.dataset.size;else appearanceSettings.cashTheme=b.dataset.palette;
+ saveAppearanceSettings();
+});
+function updateScreen(){
+ const active=document.fullscreenElement||document.webkitFullscreenElement;
+ document.querySelectorAll('.screenToggle').forEach(b=>b.textContent=active?'Exit full screen':'Full screen');
+}
+async function toggleScreen(){
+ const el=document.documentElement;
+ try{
+ if(document.fullscreenElement||document.webkitFullscreenElement)await (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+ else await (el.requestFullscreen||el.webkitRequestFullscreen).call(el);
+ }catch{alert('This browser cannot enter full screen here. The cashier still uses the full page width. Try installing the app from your browser menu.')}
+ updateScreen();
+}
+document.addEventListener('fullscreenchange',updateScreen);
+document.addEventListener('webkitfullscreenchange',updateScreen);
 function saveAppearanceSettings(){save('appearanceSettings',appearanceSettings);applyAppearanceSettings()}
 function setWatermarkEnabled(v){appearanceSettings.watermarkEnabled=!!v;saveAppearanceSettings()}
 function setWatermarkAnimation(v){appearanceSettings.watermarkAnimation=!!v;saveAppearanceSettings()}
