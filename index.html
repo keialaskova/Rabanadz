@@ -844,7 +844,87 @@ body.pos-mode #sales.active .pos-head-actions button{padding:9px!important}
 body.pos-mode #sales.active .cartline .grow small{display:block!important;margin-top:3px!important}
 body.pos-mode #sales.active .cartline .grow{overflow-wrap:anywhere!important}
 </style>
-</head>
+<style>
+#posGcashModal{--size:clamp(18px,1.4vw,24px);padding:12px}
+html[data-csize=too] #posGcashModal{--size:clamp(21px,1.65vw,28px)}
+html[data-csize=super] #posGcashModal{--size:clamp(24px,2vw,36px)}
+#posGcashModal .modal{width:min(100%,calc(36 * var(--size)))!important;max-width:none!important;max-height:92dvh;overflow:auto;padding:clamp(16px,2vw,32px)!important}
+#posGcashModal .modal *{font-size:var(--size)!important;line-height:1.35!important}
+#posGcashModal .modal :is(h2,b){font-size:calc(var(--size)*1.2)!important}
+#posGcashModal .modal :is(input,button,select){min-height:52px!important;height:auto!important;padding:10px 12px!important;width:100%;min-width:0}
+#posGcashModal label{display:block;margin:12px 0 6px}
+#posGcashModal #posGcashPreview,#posGcashModal .modalactions{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,9em),1fr))!important;gap:10px;margin-top:16px}
+#posGcashModal .moneybox{overflow-wrap:anywhere}
+#posGcashModal #feeBreakdown{font-weight:700;margin:12px 0}
+html[data-cash=forest] #posGcashModal .modal{background:#fff!important;color:#153d32!important}
+html[data-cash=forest] #posGcashModal .modal :is(label,h2,b,small,.sub){color:#174837!important}
+html[data-cash=forest] #posGcashModal .modal :is(.moneybox,.secondary,.field){color:#153d32!important;background:#edf6f0!important;border-color:#bfd8cb!important}
+html[data-cash=forest] #posGcashModal #posGcashAddButton{background:#125943!important;color:white!important}
+</style><style>@media screen and (min-width:700px) and (max-width:1366px) {
+ body:not(.pos-mode) .app .layout{display:block!important;width:100%!important;max-width:none!important}
+ body:not(.pos-mode) .app .layout>main{width:100%!important;margin:0!important;padding:16px!important}
+ body:not(.pos-mode) .app .menu-toggle{display:grid!important;place-items:center}
+ body:not(.pos-mode) .app .layout nav{position:fixed!important;width:min(315px,80vw)!important;transform:translateX(-110%)!important;visibility:hidden;top:var(--app-header-height)!important;height:calc(100dvh - var(--app-header-height))!important}
+ body.nav-open:not(.pos-mode) .app .layout nav{transform:none!important;visibility:visible}
+ body.nav-open:not(.pos-mode) .app .nav-backdrop{display:block!important}
+ body .modalback{z-index:500!important}
+ body.pos-mode .app .layout>main{padding:8px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left))!important}
+ body.pos-mode #sales.active .pos-screen-head{padding:6px 12px!important;margin-bottom:8px!important;gap:6px!important}
+ body.pos-mode #sales.active .pos-brand img{width:44px!important;height:44px!important}
+ body.pos-mode #sales.active .pos-brand small{display:none!important}
+ body.pos-mode #sales.active .pos-head-actions button{padding:7px 10px!important;min-height:44px!important;font-size:clamp(16px,calc(var(--fs)*.9),21px)!important}
+ body.pos-mode #sales.active .posgrid{grid-template-columns:minmax(0,1.35fr) minmax(370px,1fr)!important;gap:10px!important}
+ body.pos-mode #sales.active .posgrid>.panel{padding:12px!important;min-width:0!important}
+ body.pos-mode #sales.active .posgrid>.panel:nth-child(2){display:flex;flex-direction:column}
+ body.pos-mode #sales.active .panelhead{margin:0 0 6px!important;gap:6px!important}
+ body.pos-mode #sales.active :is(.btn,.field,.category-chip){padding:7px 10px!important;min-height:44px!important;min-width:0!important}
+ body.pos-mode #sales.active #posCategoryChips{margin:0!important;gap:5px!important}
+ body.pos-mode #sales.active #posProducts{grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(var(--fs)*9.4)),1fr))!important;gap:8px!important}
+ body.pos-mode #sales.active #posProducts .producttile{padding:12px!important;min-height:calc(var(--fs)*5.6)!important}
+ body.pos-mode #sales.active #posCart .empty{padding:12px!important;min-height:0!important}
+ body.pos-mode #sales.active #posCart .cartline{padding:6px 8px!important;margin:0 0 5px!important}
+ body.pos-mode #sales.active .checkout{padding:9px!important;margin-top:5px!important}
+ body.pos-mode #sales.active .checkoutline{padding:3px 0!important;margin:1px 0!important;overflow-wrap:anywhere}
+ body.pos-mode #sales.active .checkout .field{margin:2px 0!important;width:100%!important}
+ body.pos-mode #sales.active .checkout label{margin:5px 0 1px!important}
+ body.pos-mode #sales.active .pos-action-row{margin:6px 0!important;gap:6px!important}
+ body.pos-mode #sales.active #completeSaleBtn{min-height:48px!important;margin:3px 0!important}
+ body.pos-mode #sales.active #paymentMessage{margin-top:4px!important}
+ body.pos-mode #sales.active .checkout .total{border-top:1px solid var(--line)}
+ body.pos-mode #sales.active .checkout .checkoutline:nth-child(2){display:none!important}
+ body.pos-mode #sales.active .payEnd{position:sticky;bottom:0;z-index:3;background:var(--surface);padding:3px;border-radius:12px}
+ body.pos-mode #sales.active #splitFields[hidden]{display:none!important}
+ body.pos-mode #sales.active #posCart{flex-shrink:0}
+ body.pos-mode footer{display:none!important}
+ #posGcashModal.show{padding:10px!important;align-items:center!important}
+ #posGcashModal .modal{width:min(94vw,740px)!important;max-height:calc(var(--usable,100dvh) - 22px)!important;padding:18px!important;overflow-y:auto!important}
+ #posGcashModal .modal h2{margin:0 0 8px!important}
+ #posGcashModal #posGcashPreview{grid-template-columns:repeat(2,minmax(0,1fr))!important;margin:10px 0!important}
+ #posGcashModal .modalactions{position:sticky;bottom:0;background:var(--surface);padding:5px 0;margin-top:8px!important}
+ #posGcashModal .field{width:100%!important}
+ #posGcashModal .modal #feeMethod{font-size:min(var(--size),22px)!important}
+}
+@media screen and (min-width:700px) and (max-width:1366px) and (min-height:560px) {
+ body.pos-mode #sales.active .posgrid>.panel{max-height:calc(100dvh - var(--counterTop,100px));overflow-y:auto;scroll-padding-bottom:105px;scrollbar-width:thin}
+ body.pos-mode #sales.active .posgrid>.panel:nth-child(2) .checkout{flex:none}
+}
+@media screen and (min-width:700px) and (max-width:970px) {
+ body.pos-mode #sales.active .posgrid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)!important}
+ body.pos-mode #sales.active .pos-head-actions{width:100%!important;display:grid!important;grid-template-columns:2fr 1fr 1fr!important}
+ body.pos-mode #sales.active .shift-switcher{display:grid!important;grid-template-columns:1fr 1fr!important;width:100%!important}
+ body.pos-mode #sales.active .pos-brand{justify-content:center!important}
+ body.pos-mode #sales.active #posProducts{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html:not([data-csize=large]) body.pos-mode #sales.active #posProducts{grid-template-columns:1fr!important}
+ body.pos-mode #sales.active .posgrid>.panel{padding:9px!important}
+ body.pos-mode #sales.active #posProducts .producttile{padding:9px!important}
+ body.pos-mode #sales.active .qtytools{max-width:100%}
+ body.pos-mode #sales.active .pos-action-row{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))!important}
+}
+@media screen and (min-width:700px) and (max-width:1366px) and (max-height:559px){
+ body.pos-mode #sales.active .posgrid>.panel{max-height:none!important;overflow:visible!important}
+ body.pos-mode #sales.active .payEnd,#posGcashModal .modalactions{position:static!important}
+}
+</style></head>
 <body><div class="app">
 <header class="app-header">
 <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" onclick="document.body.classList.toggle('nav-open')">☰</button>
@@ -929,14 +1009,14 @@ body.pos-mode #sales.active .cartline .grow{overflow-wrap:anywhere!important}
 <div class="checkout"><div class="checkoutline"><span>Items in order</span><b id="posQtyTotal">0</b></div><div class="checkoutline"><span>Subtotal</span><b id="posSubtotal">₱0.00</b></div><div class="checkoutline total"><span>Total amount</span><b id="posTotal">₱0.00</b></div>
 <label class="sub" for="salePaymentMethod">Payment method</label><select class="field" id="salePaymentMethod" onchange="resetTender(this.value);updateChange()"><option value="Cash">Cash</option><option value="GCash">GCash</option><option value="Cash + GCash">Cash + GCash</option></select>
 <div id="splitFields" hidden>
-<label class="sub" for="walletPaid">GCash received (₱)</label>
+<label class="sub" for="walletPaid">GCash amount (₱) · Verify transfer</label>
 <input class="field" id="walletPaid" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" oninput="updateChange()">
 <div class="sub" id="splitHint"></div><div class="checkoutline"><span>Cash due</span><b id="cashDue"></b></div></div>
 <label class="sub" id="cashLabel" for="cashReceived">Cash received (₱)</label><input class="field" id="cashReceived" min="0" oninput="updateChange()" placeholder="Enter amount received" step="0.01" type="number"/>
 <div class="checkoutline change"><span>Change</span><b id="posChange">₱0.00</b></div>
 <div class="pos-action-row"><button class="btn secondary" onclick="holdCurrentOrder()" type="button">Hold order</button><button class="btn ghost" onclick="toggleHeldOrders()" type="button">Held orders (<span id="heldOrderCount">0</span>)</button></div>
 <div class="held-orders" id="heldOrderList" style="display:none"></div>
-<button class="btn" id="completeSaleBtn" onclick="completePosSale()" style="width:100%;margin-top:14px;padding:14px">Complete sale &amp; receipt</button><div class="sub" id="paymentMessage" style="margin-top:8px">Enter the customer's payment to continue.</div>
+<div class="payEnd"><button class="btn" id="completeSaleBtn" onclick="completePosSale()" style="width:100%;margin-top:14px;padding:14px">Complete sale &amp; receipt</button><div class="sub" id="paymentMessage" style="margin-top:8px">Enter the customer's payment to continue.</div></div>
 </div>
 </div>
 </div>
@@ -1056,7 +1136,8 @@ body.pos-mode #sales.active .cartline .grow{overflow-wrap:anywhere!important}
 </main></div><footer>Rabanad’s Eatery · Local-first store management</footer></div>
 <div class="modalback" id="itemModal"><div class="modal"><h2 id="itemModalTitle">Add item</h2><form id="itemForm"><input id="itemId" type="hidden"/><label>Item name</label><input class="field" id="itemName" required=""/><label>Category</label><select class="field" id="itemCategory" required=""></select><div class="formrow"><div><label>Quantity in stock</label><input class="field" id="itemStock" min="0" required="" step="1" type="number"/></div><div><label>Low stock alert at</label><input class="field" id="itemLow" min="0" required="" step="1" type="number" value="5"/></div></div><div class="formrow"><div><label>Day shift selling price (₱)</label><input class="field" id="itemPrice" min="0" required="" step=".01" type="number"/></div><div><label>Night shift selling price (₱)</label><input class="field" id="itemNightPrice" min="0" required="" step=".01" type="number"/></div></div><div class="modalactions"><button class="btn secondary" onclick="closeModal('itemModal')" type="button">Cancel</button><button class="btn">Save item</button></div></form></div></div>
 <div class="modalback" id="employeeModal"><div class="modal"><h2 id="employeeModalTitle">Add employee</h2><form id="employeeForm"><input id="employeeId" type="hidden"/><label>Employee name</label><input class="field" id="employeeName" required=""/><label>Contact (optional)</label><input class="field" id="employeeContact"/><div class="modalactions"><button class="btn secondary" onclick="closeModal('employeeModal')" type="button">Cancel</button><button class="btn">Save employee</button></div></form></div></div>
- <div class="modalback" id="posGcashModal"><div class="modal"><h2 id="posGcashModalTitle">GCash service</h2><form id="posGcashForm"><label id="posGcashAmountLabel" for="posGcashAmount">GCash amount (₱)</label><input class="field" id="posGcashAmount" type="number" min="0.01" step="0.01" placeholder="Enter amount" required/><div class="moneygrid" id="posGcashPreview"><div class="moneybox"><small>Service fee</small><b>₱0.00</b></div><div class="moneybox"><small>Added to checkout</small><b>₱0.00</b></div></div><div class="sub" id="posGcashRateMessage" style="margin:8px 0">Fee is calculated from the shared GCash service fee rates.</div><div class="modalactions"><button class="btn secondary" onclick="closeModal('posGcashModal')" type="button">Cancel</button><button class="btn" id="posGcashAddButton" type="submit">Add to order</button></div></form></div></div>
+ <div class="modalback" id="posGcashModal"><div class="modal"><h2 id="posGcashModalTitle">GCash service</h2><form id="posGcashForm"><label id="posGcashAmountLabel" for="posGcashAmount">GCash amount (₱)</label><input class="field" id="posGcashAmount" type="number" min="0.01" step="0.01" placeholder="Enter amount" required/><label for="feeMethod">Payment method</label><select class="field" id="feeMethod" onchange="updatePosGcashPreview()"></select>
+<div class="moneygrid" id="posGcashPreview"><div class="moneybox"><small>Service fee</small><b>₱0.00</b></div><div class="moneybox"><small>Added to checkout</small><b>₱0.00</b></div></div><div id="feeBreakdown" aria-live="polite"></div><div class="sub" id="posGcashRateMessage" style="margin:8px 0">Fee is calculated from the shared GCash service fee rates.</div><div class="modalactions"><button class="btn secondary" onclick="closeModal('posGcashModal')" type="button">Cancel</button><button class="btn" id="posGcashAddButton" type="submit">Add to order</button></div></form></div></div>
  <script src="inventory.js"></script>
 <script>
 const themeRoot=document.documentElement;
@@ -1094,7 +1175,7 @@ function collectTextElements(root){
 function scaleTextElements(root=document.body){
   const scale=APP_TEXT_SCALES[appearanceSettings.textSize]||1;
   for(const el of collectTextElements(root)){
-    if(el.closest('script,style,svg,canvas,.receipt,.receipt *,#sales,#cashDisplay'))continue;
+    if(el.closest('script,style,svg,canvas,.receipt,.receipt *,#sales,#cashDisplay,#posGcashModal'))continue;
     let base=Number(el.dataset.appFontBase||0);
     if(!base){
       const current=parseFloat(getComputedStyle(el).fontSize)||14;
@@ -1188,11 +1269,34 @@ function renderPosCategoryChips(){let sel=$('posCategoryFilter'),root=$('posCate
 function renderPosProducts(){renderPosCategoryChips();let q=($('posSearch')?.value||'').toLowerCase(),cat=$('posCategoryFilter')?.value||'',shift=getActiveShift();if(cat==='__gcash_services__'){let services=[{type:'Customer Cash In',label:'Cash In',description:'Customer receives GCash',icon:'↓'},{type:'Customer Cash Out',label:'Cash Out',description:'Customer sends GCash',icon:'↑'}].filter(x=>!q||('gcash '+x.label+' '+x.description).toLowerCase().includes(q));$('posProductCount').textContent=services.length+' GCash services';$('posProducts').innerHTML=services.map(x=>`<button class="producttile gcash-service-tile" type="button" onclick="openPosGcashService('${x.type}')"><span class="service-icon" aria-hidden="true">${x.icon}</span><span class="service-copy"><b>${x.label}</b><small>GCash service</small><small>${x.description}</small></span></button>`).join('')||'<div class="empty">No matching GCash service.</div>';return}let list=items.filter(x=>x.name.toLowerCase().includes(q)&&(!cat||x.category===cat));$('posProductCount').textContent=list.length+' products';$('posProducts').innerHTML=list.map(x=>`<button class="producttile" ${x.stock<=0?'disabled':''} onclick="addToCart('${x.id}')"><b>${esc(x.name)}</b><small>${esc(x.category)} · ${money(activeShiftPrice(x,shift))}</small><small>${x.stock} in stock</small></button>`).join('')||(items.length?'<div class="empty">No matches. Try another category or search term.</div>':`<div class="empty" style="grid-column:1/-1">Add your first product to start taking orders.<br><button type="button" style="margin-top:12px" onclick="showPage('items')">Products &amp; pricing →</button></div>`)}
 
 function addToCart(id){let item=items.find(x=>x.id===id);if(!item||item.stock<=0)return;let line=posCart.find(x=>x.id===id);if(line){if(line.qty>=item.stock){alert('Not enough stock available.');return}line.qty++}else posCart.push({id:item.id,name:item.name,price:activeShiftPrice(item),shift:getActiveShift(),qty:1});renderPosCart()}
-function openPosGcashService(type){if(!['Customer Cash In','Customer Cash Out'].includes(type))return;$('posGcashForm').dataset.type=type;$('posGcashModalTitle').textContent=type==='Customer Cash In'?'GCash Cash In':'GCash Cash Out';$('posGcashAmountLabel').textContent=type==='Customer Cash In'?'GCash amount customer will receive (₱)':'Cash amount to release to customer (₱)';$('posGcashAmount').value='';updatePosGcashPreview();$('posGcashModal').classList.add('show')}
-function updatePosGcashPreview(){let type=$('posGcashForm').dataset.type||'Customer Cash In',amount=Number($('posGcashAmount').value||0),fee=feeForGcashAmount(amount),ready=amount>0&&fee!==null;$('posGcashPreview').innerHTML=`<div class="moneybox"><small>Service fee</small><b>${fee===null?'Not set':money(fee)}</b></div><div class="moneybox"><small>Added to checkout</small><b>${money(amount+(fee||0))}</b></div>`;$('posGcashRateMessage').textContent=fee===null?'No fee rate covers this amount. Add a matching range in Settings → GCash service fee rates.':type==='Customer Cash In'?'Customer pays Cash; the customer receives the GCash amount entered above.':'Customer pays through GCash; the store releases the cash amount entered above.';$('posGcashAddButton').disabled=!ready;$('posGcashAddButton').style.opacity=ready?'1':'.5'}
+function openPosGcashService(type){if(!['Customer Cash In','Customer Cash Out'].includes(type))return;$('posGcashForm').dataset.type=type;$('posGcashModalTitle').textContent=type==='Customer Cash In'?'GCash Cash In':'GCash Cash Out';$('posGcashAmountLabel').textContent=type==='Customer Cash In'?'GCash amount customer will receive (₱)':'Cash amount to release to customer (₱)';$('posGcashAmount').value='';
+const incoming=type==='Customer Cash In';
+$('feeMethod').innerHTML=incoming?'<option value="Cash">Cash</option><option value="Cash + GCash">Cash + GCash (fee via GCash)</option>':'<option value="GCash">GCash</option><option value="Cash + GCash">Cash + GCash (fee in cash)</option>';
+updatePosGcashPreview();$('posGcashModal').classList.add('show')}
+function updatePosGcashPreview(){
+ const input=$('posGcashAmount'),amount=Number(input.value),valid=amount>0&&input.validity.valid;
+ const fee=valid?feeForGcashAmount(amount):null,ready=fee!==null;
+ const incoming=$('posGcashForm').dataset.type==='Customer Cash In',split=$('feeMethod').value==='Cash + GCash';
+ const cash=(incoming?amount:0)+(incoming!==split?fee:0);
+ $('posGcashPreview').innerHTML='<div class="moneybox"><small>Service fee</small><b>'+(ready?money(fee):'—')+'</b></div><div class="moneybox"><small>Service total</small><b>'+(ready?money(amount+fee):'—')+'</b></div>';
+ $('feeBreakdown').textContent=ready?'Customer pays '+money(amount+fee-cash)+' via GCash + '+money(cash)+' in cash.':'';
+ $('posGcashRateMessage').textContent=!valid?'Enter the amount to calculate the service fee.':!ready?'No matching fee. Check Settings → GCash service fee rates.':split&&!fee?'This service has no fee. Choose a single payment method.':incoming?'Send '+money(amount)+' to the customer via GCash.':'Verify the transfer before releasing '+money(amount)+' in cash.';
+ $('posGcashAddButton').disabled=!ready||(split&&!fee);
+ $('posGcashAddButton').style.opacity=$('posGcashAddButton').disabled?'.5':'1';
+}
+function serviceTender(){
+ const lines=posCart.filter(x=>x.type==='gcash_service');
+ if(!lines.length){resetTender();return}
+ const mixed=lines.some(x=>x.splitFee);
+ resetTender(mixed?'Cash + GCash':lines[0].paymentMethod);
+ if(mixed){
+  const expected=lines.reduce((sum,x)=>sum+(x.paymentMethod==='GCash'?cents(x.price):0)+((x.paymentMethod==='GCash')!==!!x.splitFee?cents(x.fee):0),0);
+  $('walletPaid').value=(expected/100).toFixed(2);
+ }
+}
 $('posGcashAmount').addEventListener('input',updatePosGcashPreview);
-$('posGcashForm').onsubmit=e=>{e.preventDefault();let type=$('posGcashForm').dataset.type,amount=Number($('posGcashAmount').value),fee=feeForGcashAmount(amount);if(!amount||amount<=0||fee===null){alert('Enter an amount covered by your GCash fee schedule in Settings.');return}let method=type==='Customer Cash In'?'Cash':'GCash',existingService=posCart.find(x=>x.type==='gcash_service');if(existingService&&existingService.paymentMethod!==method){alert('Cash In and Cash Out cannot be mixed in the same order because they use different payment methods. Complete or clear this order first.');return}let id='gcash-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);posCart.push({id,name:type==='Customer Cash In'?'GCash Cash In':'GCash Cash Out',price:amount,fee,qty:1,type:'gcash_service',serviceType:type,paymentMethod:method,shift:getActiveShift()});resetTender(method);closeModal('posGcashModal');renderPosCart()};
-function removePosService(id){posCart=posCart.filter(x=>x.id!==id);renderPosCart()}
+$('posGcashForm').onsubmit=e=>{e.preventDefault();let type=$('posGcashForm').dataset.type,amount=Number($('posGcashAmount').value),fee=feeForGcashAmount(amount);if(!amount||amount<=0||fee===null){alert('Enter an amount covered by your GCash fee schedule in Settings.');return}let method=type==='Customer Cash In'?'Cash':'GCash',existingService=posCart.find(x=>x.type==='gcash_service');if(existingService&&existingService.paymentMethod!==method){alert('Cash In and Cash Out cannot be mixed in the same order because they use different payment methods. Complete or clear this order first.');return}let id='gcash-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);posCart.push({id,name:type==='Customer Cash In'?'GCash Cash In':'GCash Cash Out',price:amount,fee,qty:1,type:'gcash_service',serviceType:type,paymentMethod:method,splitFee:$('feeMethod').value==='Cash + GCash',shift:getActiveShift()});serviceTender();closeModal('posGcashModal');renderPosCart()};
+function removePosService(id){posCart=posCart.filter(x=>x.id!==id);serviceTender();renderPosCart()}
 function changeCartQty(id,delta){let line=posCart.find(x=>x.id===id),item=items.find(x=>x.id===id);if(!line||line.type==='gcash_service')return;line.qty+=delta;if(line.qty<=0)posCart=posCart.filter(x=>x.id!==id);else if(item&&line.qty>item.stock){line.qty=item.stock;alert('Quantity limited to available stock.')}renderPosCart()}
 function cartTotal(){return posCart.reduce((a,x)=>a+x.price*x.qty+(x.type==='gcash_service'?Number(x.fee||0):0),0)}
 function renderPosCart(){let el=$('posCart');el.innerHTML=posCart.length?posCart.map(x=>x.type==='gcash_service'?`<div class="cartline"><div class="grow"><b>${esc(x.name)}</b><small>Service amount ${money(x.price)} · Fee ${money(x.fee)} · Line total ${money(x.price+x.fee)}</small></div><div class="qtytools"><button type="button" title="Remove service" onclick="removePosService('${x.id}')">×</button></div></div>`:`<div class="cartline"><div class="grow"><b>${esc(x.name)}</b><small>${money(x.price)} each · ${money(x.price*x.qty)}</small></div><div class="qtytools"><button onclick="changeCartQty('${x.id}',-1)">−</button><b>${x.qty}</b><button onclick="changeCartQty('${x.id}',1)">+</button></div></div>`).join(''):'<div class="empty">No items added yet.</div>';$('posSubtotal').textContent=money(cartTotal());$('posTotal').textContent=money(cartTotal());$('posQtyTotal').textContent=posCart.reduce((a,x)=>a+x.qty,0);updateChange()}
@@ -1228,7 +1332,7 @@ function tenderPlan(lines,method,amount,wallet){
  let remaining=g-min;
  if(!error){
   // Reserve service principal first, then cover fees before distributing the rest over products.
-  for(const a of allocations.filter(a=>a.line.type==='gcash_service')){
+  for(const a of allocations.filter(a=>a.line.type==='gcash_service').sort((a,b)=>Number((b.line.paymentMethod==='GCash')!==!!b.line.splitFee)-Number((a.line.paymentMethod==='GCash')!==!!a.line.splitFee))){
    const extra=Math.min(remaining,a.total-a.c-a.g);a.g+=extra;remaining-=extra;
   }
   const products=allocations.filter(a=>a.line.type!=='gcash_service');
@@ -1256,6 +1360,7 @@ function updateChange(){
 }
 function clearCart(){posCart=[];resetTender();renderPosCart()}
 function completePosSale(){const p=updateChange();if(p.error){alert(p.error);return}
+if(p.g&&posCart.some(x=>x.splitFee)&&!confirm('Have you verified receipt of '+money(p.g/100)+' via GCash?'))return;
 const total=p.total/100,paid=(p.c+p.g)/100,paymentMethod=p.method;
 for(let line of posCart){if(line.type==='gcash_service')continue;let item=items.find(x=>x.id===line.id);if(!item||item.stock<line.qty){alert('Stock changed for '+line.name+'. Please review the order.');return}}
 let tx=String(Date.now()),date=today(),change=p.change/100,shift=getActiveShift(),receiptLines=posCart.map(x=>({...x}));let productLines=posCart.filter(line=>line.type!=='gcash_service').map(line=>{let item=items.find(x=>x.id===line.id);let sale={id:tx+'-'+line.id+'-'+Math.random(),transactionId:tx,itemId:item.id,itemName:item.name,qty:line.qty,unitPrice:line.price,unitCost:Number(item.cost),total:line.qty*line.price,cost:line.qty*Number(item.cost),date,shift,note:'POS checkout',cashReceived:p.c/100,change,paymentMethod,...p.parts.get(line)};item.stock-=line.qty;return sale});sales.unshift(...productLines);let serviceLines=posCart.filter(line=>line.type==='gcash_service').map(line=>({id:tx+'-'+line.id,type:line.serviceType,amount:Number(line.price),cashAmount:line.serviceType==='Customer Cash In'?Number(line.price)+Number(line.fee):Number(line.price),fee:Number(line.fee),date,shift,note:'POS checkout',source:'POS',transactionId:tx,paymentMethod,...p.parts.get(line)}));gcashEntries.unshift(...serviceLines);let receipt={id:tx,date,shift,paymentMethod,lines:receiptLines,subtotal:total,total,paid,change,cash:p.c/100,wallet:p.g/100};persist();showReceipt(receipt);posCart=[];resetTender();renderPosCart();renderPosProducts()}
@@ -1663,7 +1768,7 @@ function saveShiftSettings(){let chosen=$('defaultShiftSelect')?.value||'Day Shi
 function holdCurrentOrder(){if(!posCart.length){alert('Add products before holding an order.');return}let id=String(Date.now());heldOrders.unshift({id,createdAt:new Date().toISOString(),shift:getActiveShift(),lines:posCart.map(x=>({...x})),total:cartTotal()});save('heldOrders',heldOrders);posCart=[];resetTender();renderPosCart();renderHeldOrders();if($('heldOrderList'))$('heldOrderList').style.display='block'}
 function toggleHeldOrders(){let el=$('heldOrderList');if(!el)return;el.style.display=el.style.display==='none'?'block':'none';renderHeldOrders()}
 function renderHeldOrders(){if(!$('heldOrderList'))return;$('heldOrderCount').textContent=heldOrders.length;$('heldOrderList').innerHTML=heldOrders.length?'<b>Held orders</b>'+heldOrders.map(o=>`<div class="rowitem"><div class="grow"><b>${o.lines.map(x=>esc(x.name)).join(', ')}</b><small>${o.shift} · ${new Date(o.createdAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})} · ${money(o.total)}</small></div><button class="btn secondary" onclick="resumeHeldOrder('${o.id}')">Resume</button><button class="btn ghost" onclick="removeHeldOrder('${o.id}')">Remove</button></div>`).join(''):'<div class="empty">No held orders.</div>'}
-function resumeHeldOrder(id){if(posCart.length&&!confirm('Replace the current order with this held order?'))return;let o=heldOrders.find(x=>x.id===id);if(!o)return;if(posCart.length)posCart=[];if(o.shift&&o.shift!==activeShift){activeShift=o.shift;save('activeShift',activeShift);refreshActiveShift();renderPosProducts()}resetTender();posCart=o.lines.map(x=>({...x}));heldOrders=heldOrders.filter(x=>x.id!==id);save('heldOrders',heldOrders);renderPosCart();renderHeldOrders()}
+function resumeHeldOrder(id){if(posCart.length&&!confirm('Replace the current order with this held order?'))return;let o=heldOrders.find(x=>x.id===id);if(!o)return;if(posCart.length)posCart=[];if(o.shift&&o.shift!==activeShift){activeShift=o.shift;save('activeShift',activeShift);refreshActiveShift();renderPosProducts()}resetTender();posCart=o.lines.map(x=>({...x}));if(posCart.some(x=>x.type==="gcash_service"))serviceTender();heldOrders=heldOrders.filter(x=>x.id!==id);save('heldOrders',heldOrders);renderPosCart();renderHeldOrders()}
 function removeHeldOrder(id){heldOrders=heldOrders.filter(x=>x.id!==id);save('heldOrders',heldOrders);renderHeldOrders()}
 async function importInventoryFile(){let file=$('inventoryImportFile')?.files?.[0];if(!file){alert('Choose an Excel or CSV inventory file first.');return}let status=$('importStatus');if(status)status.textContent='Reading file…';let ext=file.name.split('.').pop().toLowerCase();let processRows=rows=>{if(!rows.length){alert('No product rows found.');return}let head=rows.shift().map(x=>String(x||'').trim().toLowerCase());let find=(...names)=>head.findIndex(h=>names.includes(h));let ix={name:find('product name','name'),cat:find('category'),cost:find('cost price (php)','cost'),day:find('day shift price (php)','selling price (php)','day price','price'),night:find('night shift price (php)','night price'),stock:find('opening stock','stock','quantity'),low:find('low stock alert','low stock'),unit:find('unit'),sku:find('sku (optional)','sku'),barcode:find('barcode (optional)','barcode')};if(ix.name<0||ix.cat<0||ix.day<0||ix.stock<0){alert('The file must include Product Name, Category, Day Shift Price and Opening Stock columns.');return}let added=0,updatedCats=new Set();for(let r of rows){let name=String(r[ix.name]??'').trim();if(!name)continue;let category=String(ix.cat>=0?r[ix.cat]||'General':'General').trim()||'General';let day=Number(r[ix.day]||0),night=Number(ix.night>=0?(r[ix.night]===''?day:r[ix.night]??day):day);let stock=Math.max(0,Number(r[ix.stock]||0));let existing=items.find(x=>x.name.toLowerCase()===name.toLowerCase());let obj={id:existing?.id||String(Date.now()+Math.random()),name,category,cost:Number(ix.cost>=0?r[ix.cost]||0:0),price:day,nightPrice:night,stock,low:Number(ix.low>=0?r[ix.low]||5:5),unit:String(ix.unit>=0?r[ix.unit]||'piece':'piece'),sku:String(ix.sku>=0?r[ix.sku]||'':''),barcode:String(ix.barcode>=0?r[ix.barcode]||'':'')};if(!categories.includes(category)){categories.push(category);updatedCats.add(category)}if(existing){/* preserve stock on re-import to avoid accidental stock reset */existing.category=obj.category;existing.cost=obj.cost;existing.price=obj.price;existing.nightPrice=obj.nightPrice;existing.low=obj.low;existing.unit=obj.unit;existing.sku=obj.sku;existing.barcode=obj.barcode}else{items.push(obj)}added++}persist();if(status)status.textContent=`Imported ${added} product row(s). New categories: ${[...updatedCats].join(', ')||'none'}. Existing stock counts were preserved.`;alert(`Imported ${added} product row(s). Review the item list.`)};
 let rows;
@@ -1684,6 +1789,22 @@ $('restoreBtn').onclick=()=>{let f=$('restoreFile').files[0];if(!f){alert('Choos
 $('themeToggle').onclick=()=>applyStoreTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
 $('headerDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
 renderAll();refreshActiveShift();renderHeldOrders();
+function fitCounter(){
+ const header=document.querySelector('#sales .pos-screen-head');
+ if(header.offsetHeight)document.documentElement.style.setProperty('--counterTop',(header.offsetHeight+26)+'px');
+ const vv=window.visualViewport;
+ if(vv&&vv.scale===1){
+ const modal=$('posGcashModal');
+ modal.style.setProperty('--usable',vv.height+'px');
+ if(innerWidth>=700&&innerWidth<=1366){modal.style.top=vv.offsetTop+'px';modal.style.height=vv.height+'px';modal.style.bottom='auto'}
+ else{modal.style.top=modal.style.height=modal.style.bottom=''}
+ }
+}
+if(window.ResizeObserver)new ResizeObserver(fitCounter).observe(document.querySelector('#sales .pos-screen-head'));
+window.addEventListener('resize',fitCounter);
+window.visualViewport?.addEventListener('resize',fitCounter);
+window.visualViewport?.addEventListener('scroll',fitCounter);
+fitCounter();
 
 (async()=>{
   const badge=$('offlineState');
