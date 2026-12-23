@@ -1,0 +1,13 @@
+Installable offline app for phones, tablets and computers
+
+1. Serve all files from one dedicated HTTPS folder. For an existing installation, export a backup first and keep the same address. Use the same browser profile.
+2. Open index.html while connected. Wait for “Ready offline” on the dashboard. For an older cached version, close all its tabs and reopen it once online.
+3. Use Install app or Add to Home Screen in your browser. Launch from the installed shortcut once online and check the status again. Import your backup in the installed app if needed.
+4. Turn on airplane mode, close and reopen the app, and verify products before going live. Keep the site data. Reconnect if the browser removes the cached files.
+
+Local desktop alternative with Python 3 already installed
+From the extracted folder run
+python -m http.server 8765 --bind 127.0.0.1
+Open http://127.0.0.1:8765/index.html on the same computer. No internet connection is needed. Keep using that exact address and browser profile. Restart the command if the app cache is cleared.
+
+For future builds change the CACHE version in sw.js whenever assets change.
